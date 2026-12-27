@@ -9,6 +9,7 @@
 # https://github.com/Linuxfabrik/monitoring-plugins/blob/main/CONTRIBUTING.md
 
 import sys
+import time
 
 sys.path.insert(0, '..')
 
@@ -23,7 +24,72 @@ from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 # Fedora 43 (systemd 258), including the empty UnitFileState line that a
 # .scope or a .device has.
 
+RECENT = lib.lftest.shift_fixture(
+    'pattern-one-instance-stopped',
+    lambda text: text.replace(
+        'ActiveState=inactive',
+        f'ActiveState=inactive\nStateChangeTimestampMonotonic={time.monotonic_ns() // 1000}',
+    ).replace(
+        'ActiveState=active', 'ActiveState=active\nStateChangeTimestampMonotonic=1'
+    ),
+)
+RECENT_FAILURE = lib.lftest.shift_fixture(
+    'loaded-failed-disabled',
+    lambda text: f'StateChangeTimestampMonotonic={time.monotonic_ns() // 1000}\n{text}',
+)
+
 TESTS = [
+    {
+        'id': 'ok-recent-failure',
+        'test': f'{RECENT_FAILURE},,0',
+        'params': '--unit=lftest.service --activestate=active --age=60 --severity=crit',
+        'assert-retc': STATE_OK,
+        'assert-in': ['failed, failed (within grace period:'],
+    },
+    {
+        'id': 'crit-zero-age-alerts-immediately',
+        'test': f'{RECENT_FAILURE},,0',
+        'params': '--unit=lftest.service --activestate=active --age=0 --severity=crit',
+        'assert-retc': STATE_CRIT,
+        'assert-in': ['ActiveState is "failed"'],
+        'assert-not-in': ['within grace', 'state age'],
+    },
+    {
+        'id': 'ok-pattern-stopped-within-grace',
+        'test': f'{RECENT},,0',
+        'params': '--unit=tomcat@*.service --activestate=active --substate=running --age=60',
+        'assert-retc': STATE_OK,
+        'assert-in': ['tomcat@author.service is loaded, inactive, dead (within grace'],
+        'assert-not-in': ['in the expected state'],
+    },
+    {
+        'id': 'crit-pattern-grace-applies-per-unit',
+        'test': f'{RECENT},,0',
+        'params': '--unit=tomcat@*.service --substate=exited --age=60 --severity=crit',
+        'assert-retc': STATE_CRIT,
+        'assert-in': ['1 of 2 units', 'state age', 'within grace period'],
+    },
+    {
+        'id': 'warn-grace-does-not-hide-configuration',
+        'test': f'{RECENT},,0',
+        'params': '--unit=tomcat@*.service --unitfilestate=disabled --age=60 --activestate=active',
+        'assert-retc': STATE_WARN,
+        'assert-in': ['2 of 2 units', 'UnitFileState is "enabled"'],
+    },
+    {
+        'id': 'warn-age-unavailable',
+        'test': 'stdout/loaded-failed-disabled,,0',
+        'params': '--unit=lftest.service --activestate=active --age=60',
+        'assert-retc': STATE_WARN,
+        'assert-in': ['state age unavailable'],
+    },
+    {
+        'id': 'unknown-negative-age',
+        'test': 'stdout/loaded-active-running-enabled,,0',
+        'params': '--unit=lftest.service --age=-1',
+        'assert-retc': STATE_UNKNOWN,
+        'assert-in': ['--age'],
+    },
     # --machine takes a container name only. The `user@container` form makes
     # this root check act for an arbitrary account, so it is refused before
     # anything is run, fixture or not.

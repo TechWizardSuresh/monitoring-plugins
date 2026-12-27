@@ -12,6 +12,7 @@
 
 import argparse
 import sys
+import time
 
 import lib.args
 import lib.base
@@ -23,7 +24,7 @@ import lib.version
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026120701'
+__version__ = '2026122701'
 
 DESCRIPTION = """Checks the state of a specific systemd unit (service, socket, device, mount, timer,
 scope, etc.) via systemctl. Verifies the active state, sub-state, load state, and
@@ -65,10 +66,8 @@ def get_log_lines(unit, test):
     return lib.systemd.log_lines(stdout, LOG_LINES, LOG_LINE_LENGTH)
 
 
-def check_unit(name, props, args):
-    """Return what keeps the unit `name` with the properties `props` from the expected
-    states, as one string with every finding followed by "; ", or an empty string.
-    """
+def check_unit(name, props, args, now_us):
+    """Return the findings and a note for any runtime mismatch still within grace."""
     loadstate = props.get('LoadState', '')
     activestate = props.get('ActiveState', '')
     substate = props.get('SubState', '')
@@ -78,29 +77,45 @@ def check_unit(name, props, args):
             f'Unit {name} not found, so check with '
             f'`systemctl cat {name}` if service file is '
             f'missing, and/or try re-installing the '
-            f'{name} application; '
+            f'{name} application; ',
+            '',
         )
     problem_msg = ''
     if args.LOADSTATE is not None and loadstate != args.LOADSTATE:
         problem_msg += (
             f'LoadState is "{loadstate}", but supposed to be "{args.LOADSTATE}"; '
         )
+    runtime_msg = ''
     if args.ACTIVESTATE and activestate not in args.ACTIVESTATE:
-        # ACTIVESTATE is not None and not empty
-        problem_msg += (
+        runtime_msg += (
             f'ActiveState is "{activestate}", but supposed to be "{args.ACTIVESTATE}"; '
         )
     if args.SUBSTATE and substate not in args.SUBSTATE:
-        # SUBSTATE is not None and not empty
-        problem_msg += (
+        runtime_msg += (
             f'SubState is "{substate}", but supposed to be "{args.SUBSTATE}"; '
         )
+    note = ''
+    if runtime_msg and args.AGE:
+        try:
+            changed = int(props.get('StateChangeTimestampMonotonic', ''))
+        except ValueError:
+            changed = 0
+        if 0 < changed <= now_us:
+            age = now_us - changed
+            if age <= args.AGE * 1_000_000:
+                note = f' (within grace period: {age / 1_000_000:.1f}s of {args.AGE}s)'
+                runtime_msg = ''
+            else:
+                runtime_msg += f'state age {age / 1_000_000:.1f}s; '
+        else:
+            runtime_msg += 'state age unavailable; '
+    problem_msg += runtime_msg
     if args.UNITFILESTATE is not None and unitfilestate != args.UNITFILESTATE:
         problem_msg += (
             f'UnitFileState is "{unitfilestate}", but supposed '
             f'to be "{args.UNITFILESTATE}"; '
         )
-    return problem_msg
+    return problem_msg, note
 
 
 def describe_problem(name, props, problem_msg, args):
@@ -163,6 +178,16 @@ def parse_args():
             'failed',
             'inactive',
         ],
+    )
+
+    parser.add_argument(
+        '--age',
+        help='Allow an unexpected ActiveState or SubState for this many seconds '
+        'after the last state change (0 alerts immediately). '
+        'Default: %(default)s',
+        dest='AGE',
+        type=int,
+        default=0,
     )
 
     parser.add_argument(
@@ -337,6 +362,9 @@ def main():
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
 
+    if args.AGE < 0:
+        lib.base.cu('--age must be a non-negative number of seconds.')
+
     # set default values for append parameters that were not specified
     if args.ACTIVESTATE is None:
         args.ACTIVESTATE = DEFAULT_ACTIVESTATE
@@ -386,12 +414,13 @@ def main():
     lib.base.coe(lib.shell.safe_cli_value(args.UNIT, '--unit'))
     is_pattern = any(char in args.UNIT for char in '*?[')
 
+    age_property = ',StateChangeTimestampMonotonic' if args.AGE else ''
     command = [
         'systemctl',
         *options,
         'show',
         '--property=Id,LoadState,ActiveState,SubState,UnitFileState,'
-        f'{lib.systemd.SHOW_PROPERTIES}',
+        f'{lib.systemd.SHOW_PROPERTIES}{age_property}',
         '--',
         args.UNIT,
     ]
@@ -429,6 +458,7 @@ def main():
     # "UnitFileState=". Verified on systemd 239 (ubi8), 252 (ubi9), 257 (ubi10,
     # Debian 13) and 259 (Ubuntu 26.04).
     units = lib.systemd.parse_show(stdout)
+    now_us = time.monotonic_ns() // 1000
 
     # build the message
     if not is_pattern:
@@ -439,7 +469,8 @@ def main():
         )
         if args.UNITFILESTATE is not None:
             msg += f', UnitFileState is "{props.get("UnitFileState", "")}".'
-        problem_msg = check_unit(args.UNIT, props, args)
+        problem_msg, note = check_unit(args.UNIT, props, args, now_us)
+        msg += note
         if problem_msg:
             msg = describe_problem(args.UNIT, props, problem_msg, args)
             state = problem_state
@@ -454,16 +485,20 @@ def main():
     else:
         problems = []
         lines = []
+        pending = []
         for props in units:
             name = props.get('Id', '')
-            problem_msg = check_unit(name, props, args)
+            problem_msg, note = check_unit(name, props, args, now_us)
             if problem_msg:
                 problems.append(describe_problem(name, props, problem_msg, args))
             else:
-                lines.append(
+                line = (
                     f'* {name} is {props.get("LoadState", "")}, '
-                    f'{props.get("ActiveState", "")}, {props.get("SubState", "")}'
+                    f'{props.get("ActiveState", "")}, {props.get("SubState", "")}{note}'
                 )
+                lines.append(line)
+                if note:
+                    pending.append(line)
         count = f'{len(units)} {lib.txt.pluralize("unit", len(units))}'
         if problems:
             state = problem_state
@@ -471,6 +506,11 @@ def main():
                 f'{len(problems)} of {count} matching `{args.UNIT}` not in the '
                 'expected state:\n\n' + '\n\n'.join(f'* {p}' for p in problems)
             )
+            if pending:
+                msg += '\n\n' + '\n'.join(pending)
+        elif pending:
+            msg = f'{len(pending)} of {count} matching `{args.UNIT}` within grace period:\n'
+            msg += '\n'.join(lines)
         else:
             msg = f'{count} matching `{args.UNIT}` in the expected state:\n'
             msg += '\n'.join(lines)

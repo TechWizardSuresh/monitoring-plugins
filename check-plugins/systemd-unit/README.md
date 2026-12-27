@@ -15,6 +15,7 @@ Checks the state of a specific systemd unit (service, socket, device, mount, tim
 **Data Collection:**
 
 * Executes `systemctl show --property=Id,LoadState,ActiveState,SubState,UnitFileState,Result,ExecMainCode,ExecMainStatus <unit>`
+* With `--age`, also reads `StateChangeTimestampMonotonic` in microseconds and compares it with the local monotonic clock for each unit. Every state change restarts the grace period, even if the next state is also unexpected. Use this only when the manager shares the check's monotonic clock.
 * If the unit is not in the expected state and failed, or waits to be restarted after a failure, the check says why from `Result`, `ExecMainCode` and `ExecMainStatus`. Exit statuses from 200 on are set by systemd itself and are shown with their name, for example `203/EXEC`, see [systemd.exec(5)](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#Process%20Exit%20Codes)
 * Then it reads the last three lines the unit wrote itself with `journalctl --boot=0 --output=cat --lines=3 _SYSTEMD_UNIT=<unit>`, and ends with the `journalctl` command that shows the whole log. Not with `--machine` or `--user`, whose journal is elsewhere
 * Optionally supports `--machine` to query units inside local containers (requires systemd >= 209)
@@ -38,7 +39,7 @@ Checks the state of a specific systemd unit (service, socket, device, mount, tim
 ```text
 usage: systemd-unit [-h] [-V]
                     [--activestate {None,activating,active,deactivating,failed,inactive}]
-                    [--always-ok]
+                    [--age AGE] [--always-ok]
                     [--loadstate {None,activating,active,deactivating,failed,inactive,loaded,maintenance,masked,not-found,reloading}]
                     [--machine MACHINE] [--severity {warn,crit}]
                     [--substate {None,abandoned,activating,activating-done,active,auto-restart,cleaning,condition,deactivating,deactivating-sigkill,deactivating-sigterm,dead,elapsed,exited,failed,final-sigkill,final-sigterm,final-watchdog,listening,mounted,mounting,mounting-done,plugged,reload,remounting,remounting-sigkill,remounting-sigterm,running,start,start-chown,start-post,start-pre,stop,stop-post,stop-pre,stop-pre-sigkill,stop-pre-sigterm,stop-sigkill,stop-sigterm,stop-watchdog,tentative,unmounting,unmounting-sigkill,unmounting-sigterm,waiting}]
@@ -63,6 +64,9 @@ options:
                         activation state, i.e. generalization of SUB). Can be
                         specified multiple times. If omitted or set to "None",
                         the unit's active state will not be checked.
+  --age AGE             Allow an unexpected ActiveState or SubState for this
+                        many seconds after the last state change (0 alerts
+                        immediately). Default: 0
   --always-ok           Always returns OK.
   --loadstate {None,activating,active,deactivating,failed,inactive,loaded,maintenance,masked,not-found,reloading}
                         Expected systemd LoadState, reflecting whether the
@@ -100,6 +104,12 @@ https://linuxfabrik.github.io/monitoring-plugins/check-plugins/systemd-unit/
 
 
 ## Usage Examples
+
+Allow up to 60 seconds for a service to return to active after a restart:
+
+```bash
+./systemd-unit --unit=firewalld.service --activestate=active --age=60
+```
 
 Does the service exist (and nothing more)?
 
@@ -209,9 +219,9 @@ Show the log with `sudo journalctl --boot=0 --unit=httpd.service`
 
 ## States
 
-* OK if all checked states match the expected values.
-* WARN (default) if any checked state does not match the expected value, or if a pattern in `--unit` matches no loaded unit.
-* CRIT if `--severity=crit` is set and any checked state does not match.
+* OK if all checked states match or only `ActiveState` or `SubState` differs for at most `--age` seconds.
+* WARN (default) for a runtime mismatch beyond that period, immediately if `--age` is zero or the timestamp is missing, invalid, zero or in the future. Load state, unit file state and missing units or pattern matches always alert immediately when checked.
+* CRIT instead of WARN with `--severity=crit`.
 * UNKNOWN if `--machine` carries a user name part (`user@container`), or if `--unit` starts with `-`.
 
 
