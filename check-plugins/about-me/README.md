@@ -3,17 +3,19 @@
 
 ## Overview
 
-Collects and displays key system information: OS and kernel version, CPU configuration (physical, logical, and usable cores plus frequency), RAM, disk count, virtualization type, network interfaces, listening ports, systemd services and timers, cron jobs, installed packages, and user accounts. Optionally queries dmidecode for firmware and hardware details, and fetches the public IP address. This check is purely informational and never raises alerts. Requires root or sudo.
+Collects and displays key system information: OS and kernel version, CPU configuration (physical, logical, and usable cores plus frequency), RAM, disk count, virtualization type, network interfaces, listening ports, services, scheduled jobs, installed software and user accounts. Optionally queries dmidecode on Linux and fetches the public IP address. Does not alert on inventory changes. On Linux, requires root or sudo.
 
 **Important Notes:**
 
 * Plugin execution may take up to 30 seconds, depending on the amount or type of installed software
-* The `--dmidecode` option requires sudo permissions
+* The `--dmidecode` option is Linux-only and requires sudo permissions
+* On Windows, the check sees only the tasks and software visible to the agent. A service account may not see an administrator's scheduled tasks. Increase `--inventory-timeout` on slow hosts and keep it below the Director command timeout of 60 seconds.
 * If `psutil` is not installed, some metrics (CPU frequency, network interfaces) will be unavailable
 
 **Data Collection:**
 
-* Gathers hardware and OS data via `psutil` (if available), `lsblk`, `stat`, `/proc/mounts`, and various `systemctl` commands
+* On Windows, uses Windows PowerShell, CIM and the registry to list enabled features, machine-wide software, selected tools on PATH, automatic services, enabled scheduled tasks and local users other than built-in accounts. Reports the installation date, GUI or Core installation, and BIOS or UEFI boot. The manufacturer and model identify common virtual machines; an unknown model is not proof of bare metal.
+* On Linux, gathers hardware and OS data via `psutil` (if available), `lsblk`, `stat`, `/proc/mounts`, and various `systemctl` commands
 * Optionally runs `dmidecode` (via `--dmidecode`) to retrieve BIOS, chassis, base board, processor, and system boot information
 * Optionally fetches the public IP address from one or more configurable "what is my IP" services (via `--public-ip-url`)
 * Lists all network interfaces with IPv4 addresses, listening TCP/UDP ports, non-default packages, non-default users, systemd services/mounts/automounts/timers, and cron jobs
@@ -28,8 +30,9 @@ Collects and displays key system information: OS and kernel version, CPU configu
 | Nagios/Icinga Check Name              | `check_about_me` |
 | Check Interval Recommendation         | Every day |
 | Can be called without parameters      | Yes |
-| Runs on                               | Linux |
-| Compiled for Windows                  | No |
+| Runs on                               | Linux and Windows |
+| Compiled for Windows                  | Yes |
+| Requirements                          | Windows PowerShell 5.1 on Windows; root or sudo on Linux |
 | 3rd Party Python modules              | `psutil` (optional) |
 
 
@@ -37,27 +40,29 @@ Collects and displays key system information: OS and kernel version, CPU configu
 
 ```text
 usage: about-me [-h] [-V] [--always-ok] [--dmidecode] [--insecure]
-                [--no-perfdata] [--no-proxy] [--proxy PROXY]
-                [--public-ip-url PUBLIC_IP_URL] [--tags] [--timeout TIMEOUT]
+                [--inventory-timeout INVENTORY_TIMEOUT] [--no-perfdata]
+                [--no-proxy] [--proxy PROXY] [--public-ip-url PUBLIC_IP_URL]
+                [--tags] [--timeout TIMEOUT]
 
 Collects and displays key system information: OS and kernel version, CPU
 configuration (physical, logical, and usable cores plus frequency), RAM, disk
-count, virtualization type, network interfaces, listening ports, systemd
-services and timers, cron jobs, installed packages, and user accounts.
-Optionally queries dmidecode for firmware and hardware details, and fetches
-the public IP address. This check is purely informational and never raises
-alerts. Requires root or sudo.
+count, virtualization type, network interfaces, listening ports, services,
+scheduled jobs, installed software and user accounts. Optionally queries
+dmidecode on Linux and fetches the public IP address. Does not alert on
+inventory changes. On Linux, requires root or sudo.
 
-options:
+optional arguments:
   -h, --help            show this help message and exit
   -V, --version         show program's version number and exit
   --always-ok           Always returns OK.
-  --dmidecode           Gather additional hardware information via the
-                        `dmidecode` command, such as system components, serial
-                        numbers, and BIOS revisions. Requires sudo
+  --dmidecode           Linux only. Gather additional hardware information via
+                        the `dmidecode` command, such as system components,
+                        serial numbers, and BIOS revisions. Requires sudo
                         permissions.
   --insecure            This option explicitly allows insecure SSL
                         connections.
+  --inventory-timeout INVENTORY_TIMEOUT
+                        Windows inventory timeout in seconds. Default: 8
   --no-perfdata         Suppress the performance data section from the output.
                         The status message and the exit code are unaffected,
                         so alerting keeps working while trending data is
@@ -90,6 +95,16 @@ https://linuxfabrik.github.io/monitoring-plugins/check-plugins/about-me/
 
 
 ## Usage Examples
+
+```powershell
+.\about-me.exe --tags
+```
+
+```text
+Linuxfabrik's Icinga Director Tags:
+* OS - Windows Server 2022
+* DNS Server (Windows)
+```
 
 ```bash
 ./about-me --dmidecode
@@ -171,7 +186,10 @@ crontab:
 
 ## States
 
-* Always returns OK.
+* OK for a completed inventory, regardless of its contents.
+* WARN if Windows inventory collection times out.
+* UNKNOWN if PowerShell fails, returns invalid data or cannot read an inventory section.
+* `--always-ok` forces OK for inventory results, including collection failures.
 
 
 ## Perfdata / Metrics
@@ -183,7 +201,7 @@ crontab:
 | cpu_physical | Number | Number of physical CPU cores. |
 | cpu_usable | Number | Number of usable CPUs (may differ from total due to CPU affinity, cgroups, or processor groups). |
 | disks | Number | Number of disks. |
-| osversion | None | OS version as a comparable number, e.g. "Fedora 33" becomes "33", "CentOS 7.4.1708" becomes "741708". |
+| osversion | Number | OS version without dots, e.g. Windows `10.0.20348` becomes `10020348`. |
 | ram | Bytes | Total RAM size. |
 
 

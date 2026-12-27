@@ -18,13 +18,19 @@ compares them; what `about-me` detects on a host is not covered.
 """
 
 import ast
+import contextlib
+import io
 import json
 import os
+import runpy
 import sys
 import unittest
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.realpath(sys.argv[0]))
 PLUGIN = os.path.join(HERE, '..', 'about-me')
+sys.path.insert(0, os.path.dirname(PLUGIN))
+check = runpy.run_path(PLUGIN)
 TAG_LIST = os.path.join(
     HERE,
     '..',
@@ -77,6 +83,95 @@ class TestCheck(unittest.TestCase):
             'about-me --tags suggests tags the tag_list in all-the-rest.json'
             ' does not offer under that name',
         )
+
+
+class TestWindows(unittest.TestCase):
+    def setUp(self):
+        self.data = {
+            'Caption': 'Microsoft Windows Server 2022 Standard',
+            'Version': '10.0.20348',
+            'Installed': '2024-02-01',
+            'Model': 'Microsoft Corporation Virtual Machine',
+            'Installation': 'Server Core',
+            'Disks': ['SSD', 'SSD'],
+            'Automatic services': ['DNS'],
+            'Enabled scheduled tasks': [r'\Backup'],
+            'Non-default local users': ['Jörg'],
+            'Errors': [],
+        }
+
+    def invoke(self, *args, result=None):
+        if result is None:
+            result = True, (json.dumps(self.data), '', 0)
+        output = io.StringIO()
+        with (
+            patch.object(sys, 'argv', [PLUGIN, *args]),
+            patch('lib.base.WINDOWS', True),
+            patch('lib.shell.shell_exec', return_value=result) as execute,
+            patch.dict(
+                check['main'].__globals__,
+                {
+                    'windows_boot_mode': lambda: 'UEFI',
+                    'get_sys_dimensions': lambda: {'cpu_logical': 4, 'ram': 4096},
+                },
+            ),
+            contextlib.redirect_stdout(output),
+            self.assertRaises(SystemExit) as exit_code,
+        ):
+            check['main']()
+        execute.assert_called_once()
+        self.assertEqual(execute.call_args.args[0][0], 'powershell.exe')
+        self.assertEqual(execute.call_args.kwargs['timeout'], 8)
+        return exit_code.exception.code, output.getvalue()
+
+    def test_ok_server_core(self):
+        code, output = self.invoke()
+        self.assertEqual(code, 0)
+        for text in (
+            'Hyper-V',
+            'no GUI',
+            'UEFI',
+            'Jörg',
+            r'\Backup',
+            '2024-02-01',
+            "'disks'=2",
+            "'ram'=4096B",
+            "'osversion'=10020348",
+        ):
+            self.assertIn(text, output)
+
+    def test_ok_tags_only(self):
+        code, output = self.invoke('--tags')
+        self.assertEqual(code, 0)
+        labels = set(output.splitlines()[1:])
+        self.assertEqual(
+            labels, {'* OS - Windows Server 2022', '* DNS Server (Windows)'}
+        )
+        self.assertLessEqual({s[2:] for s in labels}, get_tag_list_values())
+
+    def test_unknown_incomplete_inventory(self):
+        self.data['Errors'] = ['Features: Access denied']
+        code, output = self.invoke('--no-perfdata')
+        self.assertEqual(code, 3)
+        self.assertIn('Features: Access denied', output)
+        self.assertNotIn('|', output)
+
+    def test_unknown_invalid_output(self):
+        code, output = self.invoke(result=(True, ('not JSON', '', 0)))
+        self.assertEqual(code, 3)
+        self.assertIn('Invalid Windows inventory', output)
+
+    def test_warn_timeout(self):
+        code, output = self.invoke(result=(False, 'Timeout after 8 seconds.'))
+        self.assertEqual(code, 1)
+        self.assertIn('Timeout', output)
+
+    def test_ok_always_ok_on_command_failure(self):
+        code, output = self.invoke(
+            '--always-ok', result=(True, ('', 'Access denied', 1))
+        )
+        self.assertEqual(code, 0)
+        self.assertIn('Access denied', output)
 
 
 if __name__ == '__main__':

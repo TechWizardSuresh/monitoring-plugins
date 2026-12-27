@@ -11,6 +11,9 @@
                 "--insecure": {
                     "set_if": "$about_me_insecure$"
                 },
+                "--inventory-timeout": {
+                    "value": "$about_me_inventory_timeout$"
+                },
                 "--no-perfdata": {
                     "set_if": "$about_me_no_perfdata$"
                 },
@@ -77,6 +80,11 @@
                     "datafield_id": 9,
                     "is_required": "n",
                     "var_filter": null
+                },
+                {
+                    "datafield_id": 10,
+                    "is_required": "n",
+                    "var_filter": null
                 }
             ],
             "imports": [],
@@ -88,6 +96,103 @@
             "vars": {},
             "zone": null,
             "uuid": "d624853d-8a26-43c7-bd75-aca8e4b8ab87"
+        },
+        "cmd-check-about-me-windows": {
+            "arguments": {
+                "--always-ok": {
+                    "set_if": "$about_me_windows_always_ok$"
+                },
+                "--dmidecode": {
+                    "set_if": "$about_me_windows_dmidecode$"
+                },
+                "--insecure": {
+                    "set_if": "$about_me_windows_insecure$"
+                },
+                "--inventory-timeout": {
+                    "value": "$about_me_windows_inventory_timeout$"
+                },
+                "--no-perfdata": {
+                    "set_if": "$about_me_windows_no_perfdata$"
+                },
+                "--no-proxy": {
+                    "set_if": "$about_me_windows_no_proxy$"
+                },
+                "--proxy": {
+                    "value": "$about_me_windows_proxy$"
+                },
+                "--public-ip-url": {
+                    "value": "$about_me_windows_public_ip_url$"
+                },
+                "--tags": {
+                    "set_if": "$about_me_windows_tags$"
+                },
+                "--timeout": {
+                    "value": "$about_me_windows_timeout$"
+                }
+            },
+            "command": "C:\\Program Files\\icinga2\\sbin\\linuxfabrik\\about-me.exe",
+            "disabled": false,
+            "fields": [
+                {
+                    "datafield_id": 11,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 12,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 13,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 14,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 15,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 16,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 17,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 18,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 19,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 20,
+                    "is_required": "n",
+                    "var_filter": null
+                }
+            ],
+            "imports": [],
+            "is_string": null,
+            "methods_execute": "PluginCheck",
+            "object_name": "cmd-check-about-me-windows",
+            "object_type": "object",
+            "timeout": 60,
+            "vars": {},
+            "zone": null,
+            "uuid": "8ab96bd4-3009-40a8-8718-8c234cac4cc8"
         }
     },
     "ServiceTemplate": {
@@ -120,7 +225,7 @@
                 "tpl-service-generic"
             ],
             "max_check_attempts": 5,
-            "notes": "Collects and displays key system information: OS and kernel version, CPU configuration (physical, logical, and usable cores plus frequency), RAM, disk count, virtualization type, network interfaces, listening ports, systemd services and timers, cron jobs, installed packages, and user accounts. Optionally queries dmidecode for firmware and hardware details, and fetches the public IP address. This check is purely informational and never raises alerts. Requires root or sudo.",
+            "notes": "Collects and displays key system information: OS and kernel version, CPU configuration (physical, logical, and usable cores plus frequency), RAM, disk count, virtualization type, network interfaces, listening ports, services, scheduled jobs, installed software and user accounts. Optionally queries dmidecode on Linux and fetches the public IP address. Does not alert on inventory changes. On Linux, requires root or sudo.",
             "notes_url": "https://linuxfabrik.github.io/monitoring-plugins/check-plugins/about-me/",
             "object_name": "tpl-service-about-me",
             "object_type": "template",
@@ -134,6 +239,7 @@
                 "about_me_always_ok": false,
                 "about_me_dmidecode": true,
                 "about_me_insecure": false,
+                "about_me_inventory_timeout": 8,
                 "about_me_no_perfdata": false,
                 "about_me_no_proxy": false,
                 "about_me_tags": false,
@@ -142,6 +248,59 @@
             "volatile": null,
             "zone": null,
             "uuid": "4452f374-221c-43e6-98c6-0016d42e76e5"
+        },
+        "tpl-service-about-me-windows": {
+            "action_url": null,
+            "apply_for": null,
+            "assign_filter": null,
+            "check_command": "cmd-check-about-me-windows",
+            "check_interval": 86400,
+            "check_period": null,
+            "check_timeout": null,
+            "command_endpoint": null,
+            "disabled": false,
+            "display_name": null,
+            "enable_active_checks": null,
+            "enable_event_handler": null,
+            "enable_flapping": null,
+            "enable_notifications": true,
+            "enable_passive_checks": null,
+            "enable_perfdata": true,
+            "event_command": null,
+            "fields": [],
+            "flapping_threshold_high": null,
+            "flapping_threshold_low": null,
+            "groups": [],
+            "host": null,
+            "icon_image": "about-me.svg",
+            "icon_image_alt": null,
+            "imports": [
+                "tpl-service-generic"
+            ],
+            "max_check_attempts": 5,
+            "notes": "Collects and displays key system information: OS and kernel version, CPU configuration (physical, logical, and usable cores plus frequency), RAM, disk count, virtualization type, network interfaces, listening ports, services, scheduled jobs, installed software and user accounts. Optionally queries dmidecode on Linux and fetches the public IP address. Does not alert on inventory changes. On Linux, requires root or sudo.",
+            "notes_url": "https://linuxfabrik.github.io/monitoring-plugins/check-plugins/about-me/",
+            "object_name": "tpl-service-about-me-windows",
+            "object_type": "template",
+            "retry_interval": 3600,
+            "service_set": null,
+            "template_choice": null,
+            "use_agent": null,
+            "use_var_overrides": null,
+            "vars": {
+                "criticality": "C",
+                "about_me_windows_always_ok": false,
+                "about_me_windows_dmidecode": false,
+                "about_me_windows_insecure": false,
+                "about_me_windows_inventory_timeout": 8,
+                "about_me_windows_no_perfdata": false,
+                "about_me_windows_no_proxy": false,
+                "about_me_windows_tags": false,
+                "about_me_windows_timeout": 3
+            },
+            "volatile": null,
+            "zone": null,
+            "uuid": "0873afb7-9039-4e96-b5d6-0b92e35d34fb"
         }
     },
     "Datafield": {
@@ -157,7 +316,7 @@
         "2": {
             "varname": "about_me_dmidecode",
             "caption": "About Me: Dmidecode?",
-            "description": "Gather additional hardware information via the `dmidecode` command, such as system components, serial numbers, and BIOS revisions. Requires sudo permissions.",
+            "description": "Linux only. Gather additional hardware information via the `dmidecode` command, such as system components, serial numbers, and BIOS revisions. Requires sudo permissions.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
             "format": null,
             "settings": {},
@@ -173,6 +332,17 @@
             "uuid": "42dbeb20-a8c7-43ff-89d2-771e8c8fc5d0"
         },
         "4": {
+            "varname": "about_me_inventory_timeout",
+            "caption": "About Me: Inventory Timeout",
+            "description": "Windows inventory timeout in seconds.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "3aa2994c-8eb7-4892-8f8c-e56f6c707c23"
+        },
+        "5": {
             "varname": "about_me_no_perfdata",
             "caption": "About Me: No Perfdata?",
             "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
@@ -181,7 +351,7 @@
             "settings": {},
             "uuid": "bd716868-92da-4d49-8634-c04a59848110"
         },
-        "5": {
+        "6": {
             "varname": "about_me_no_proxy",
             "caption": "About Me: No Proxy?",
             "description": "Do not use a proxy, not even one the environment names. Overrides `--proxy`.",
@@ -190,7 +360,7 @@
             "settings": {},
             "uuid": "1ef7aa98-4d41-4973-aecc-bf0f438f6f57"
         },
-        "6": {
+        "7": {
             "varname": "about_me_proxy",
             "caption": "About Me: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -201,7 +371,7 @@
             },
             "uuid": "b673312a-5ec4-474b-972c-2c44ea8244b8"
         },
-        "7": {
+        "8": {
             "varname": "about_me_public_ip_url",
             "caption": "About Me: Public Ip URL",
             "description": "One or more comma-separated URLs to \"what is my ip\" online services for fetching the public IP address. Example: `https://ip.linuxfabrik.ch,https://ipv4.icanhazip.com,https://ipecho.net/plain,https://ipinfo.io/ip`.",
@@ -212,7 +382,7 @@
             },
             "uuid": "d8dad468-3de3-4ffd-9db8-ff414b55e619"
         },
-        "8": {
+        "9": {
             "varname": "about_me_tags",
             "caption": "About Me: Tags?",
             "description": "Guess a list of tags to apply in Icinga Director (Linuxfabrik Basket config).",
@@ -221,7 +391,7 @@
             "settings": {},
             "uuid": "c1687513-03a9-4599-bac4-468e29b45ae2"
         },
-        "9": {
+        "10": {
             "varname": "about_me_timeout",
             "caption": "About Me: Timeout",
             "description": "Network timeout in seconds.",
@@ -231,6 +401,104 @@
                 "visibility": "visible"
             },
             "uuid": "668587d7-7297-4fa0-b42f-b7d2697aa356"
+        },
+        "11": {
+            "varname": "about_me_windows_always_ok",
+            "caption": "About Me: Always OK?",
+            "description": "Always returns OK.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "cd200640-3c5d-42ad-a567-cf9f92a903d8"
+        },
+        "12": {
+            "varname": "about_me_windows_dmidecode",
+            "caption": "About Me: Dmidecode?",
+            "description": "Linux only. Gather additional hardware information via the `dmidecode` command, such as system components, serial numbers, and BIOS revisions. Requires sudo permissions.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "9e5eb3c7-e443-43b3-bb9f-fd6dac1af6e9"
+        },
+        "13": {
+            "varname": "about_me_windows_insecure",
+            "caption": "About Me: Insecure?",
+            "description": "This option explicitly allows insecure SSL connections.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "e5dbab23-3cd5-43ac-83e2-ac6992bac020"
+        },
+        "14": {
+            "varname": "about_me_windows_inventory_timeout",
+            "caption": "About Me: Inventory Timeout",
+            "description": "Windows inventory timeout in seconds.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "1a2721d9-a4a1-4aae-8195-cb597a16e952"
+        },
+        "15": {
+            "varname": "about_me_windows_no_perfdata",
+            "caption": "About Me: No Perfdata?",
+            "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "61ee53f4-59c5-40e0-b11f-e80a62141e81"
+        },
+        "16": {
+            "varname": "about_me_windows_no_proxy",
+            "caption": "About Me: No Proxy?",
+            "description": "Do not use a proxy, not even one the environment names. Overrides `--proxy`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "44c9a492-aa1b-44f9-a856-8276dff9a592"
+        },
+        "17": {
+            "varname": "about_me_windows_proxy",
+            "caption": "About Me: Proxy",
+            "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "ca348b07-fbe8-4297-a6f0-5ec19b87e997"
+        },
+        "18": {
+            "varname": "about_me_windows_public_ip_url",
+            "caption": "About Me: Public Ip URL",
+            "description": "One or more comma-separated URLs to \"what is my ip\" online services for fetching the public IP address. Example: `https://ip.linuxfabrik.ch,https://ipv4.icanhazip.com,https://ipecho.net/plain,https://ipinfo.io/ip`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "a193fbb7-982f-4935-b8de-c98696abdf06"
+        },
+        "19": {
+            "varname": "about_me_windows_tags",
+            "caption": "About Me: Tags?",
+            "description": "Guess a list of tags to apply in Icinga Director (Linuxfabrik Basket config).",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "cc63e128-e650-48b8-bac3-5c15fdf01c81"
+        },
+        "20": {
+            "varname": "about_me_windows_timeout",
+            "caption": "About Me: Timeout",
+            "description": "Network timeout in seconds.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "18174282-70f1-43bc-a7d6-635407e0af8b"
         }
     }
 }

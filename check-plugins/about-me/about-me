@@ -12,6 +12,7 @@
 
 import argparse
 import glob
+import json
 import os
 import re
 import socket
@@ -31,7 +32,7 @@ import lib.time
 import lib.txt
 import lib.url
 import lib.wordpress
-from lib.globals import STATE_OK, STATE_UNKNOWN
+from lib.globals import STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 try:
     import psutil
@@ -45,21 +46,220 @@ except ImportError:
 
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026122301 / v8.1.0'
+__version__ = '2026122701 / v8.1.0'
 
 DESCRIPTION = """Collects and displays key system information: OS and kernel version, CPU
 configuration (physical, logical, and usable cores plus frequency), RAM, disk count,
-virtualization type, network interfaces, listening ports, systemd services and timers,
-cron jobs, installed packages, and user accounts. Optionally queries dmidecode for
-firmware and hardware details, and fetches the public IP address. This check is purely
-informational and never raises alerts.
-Requires root or sudo."""
+virtualization type, network interfaces, listening ports, services, scheduled jobs,
+installed software and user accounts. Optionally queries dmidecode on Linux and
+fetches the public IP address. Does not alert on inventory changes. On Linux,
+requires root or sudo."""
 
 DEFAULT_DMIDECODE = False
 DEFAULT_INSECURE = False
 DEFAULT_NO_PROXY = False
 DEFAULT_PUBLIC_IP_URL = None
 DEFAULT_TIMEOUT = 3
+
+# A single PowerShell process keeps startup costs independent of the number of sections.
+WINDOWS_INVENTORY = r"""
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$os = Get-CimInstance Win32_OperatingSystem
+$system = Get-CimInstance Win32_ComputerSystem
+$inventory = [ordered]@{
+    Caption = $os.Caption
+    Version = $os.Version
+    Installed = $os.InstallDate.ToString('yyyy-MM-dd')
+    Model = "$($system.Manufacturer) $($system.Model)"
+    Installation = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+}
+$sections = [ordered]@{
+    Disks = { (Get-CimInstance Win32_DiskDrive).Model }
+    Features = {
+        Get-CimInstance Win32_OptionalFeature -Filter 'InstallState=1' | ForEach-Object Name
+        if ($os.ProductType -ne 1) {
+            Get-CimInstance Win32_ServerFeature | ForEach-Object Name
+        }
+    }
+    Interfaces = {
+        Get-CimInstance Win32_NetworkAdapterConfiguration -Filter 'IPEnabled=True' |
+            ForEach-Object { "$($_.Description): $($_.IPAddress -join ', ')" }
+    }
+    'Listening TCP ports' = { (Get-NetTCPConnection -State Listen).LocalPort }
+    'UDP ports' = { (Get-NetUDPEndpoint).LocalPort }
+    Software = {
+        foreach ($key in 'SOFTWARE', 'SOFTWARE\WOW6432Node') {
+            $path = "HKLM:\$key\Microsoft\Windows\CurrentVersion\Uninstall\*"
+            Get-ItemProperty $path | Where-Object DisplayName | ForEach-Object {
+                "$($_.DisplayName) $($_.DisplayVersion)".Trim()
+            }
+        }
+    }
+    Tools = {
+        Get-Command 7z,git,java,openssl,psql,pwsh,python,ssh,tar -CommandType Application `
+            -ErrorAction SilentlyContinue | ForEach-Object Name
+    }
+    'Non-default local users' = {
+        Get-CimInstance Win32_UserAccount -Filter 'LocalAccount=True' |
+            Where-Object { $_.SID -notmatch '-(500|501|503|504)$' } | ForEach-Object Name
+    }
+    'Automatic services' = {
+        Get-CimInstance Win32_Service -Filter "StartMode='Auto'" | ForEach-Object Name
+    }
+    'Enabled scheduled tasks' = {
+        Get-ScheduledTask | Where-Object { $_.Settings.Enabled } |
+            ForEach-Object { "$($_.TaskPath)$($_.TaskName)" }
+    }
+}
+$inventory.Errors = @()
+foreach ($section in $sections.Keys) {
+    try { $inventory[$section] = @(& $sections[$section]) }
+    catch { $inventory.Errors += "${section}: $($_.Exception.Message)" }
+}
+$inventory | ConvertTo-Json -Compress
+"""
+
+
+def windows_boot_mode():
+    """Read firmware type without requiring access to the secure boot settings."""
+    import ctypes
+
+    firmware = ctypes.c_ulong()
+    if ctypes.windll.kernel32.GetFirmwareType(ctypes.byref(firmware)):
+        return {1: 'Legacy BIOS', 2: 'UEFI'}.get(firmware.value, 'unknown')
+    return 'unknown'
+
+
+def windows_virtualization(model):
+    """Identify common guests by their SMBIOS strings, not Hyper-V host capabilities."""
+    for signature, name in (
+        ('microsoft corporation virtual machine', 'Hyper-V'),
+        ('vmware', 'VMware'),
+        ('virtualbox', 'VirtualBox'),
+        ('kvm', 'KVM'),
+        ('qemu', 'QEMU'),
+        ('xen', 'Xen'),
+        ('google compute engine', 'Google Compute Engine'),
+        ('amazon ec2', 'Amazon EC2'),
+    ):
+        if signature in model.casefold():
+            return name
+    return 'bare metal or unrecognized hypervisor'
+
+
+def windows_tags(data):
+    """Suggest only labels offered by the Director tag list."""
+    labels = []
+    for edition in (
+        'Server 2016',
+        'Server 2019',
+        'Server 2022',
+        'Server 2025',
+        '10',
+        '11',
+    ):
+        if f'Windows {edition}' in data['Caption']:
+            labels.append(f'OS - Windows {edition}')
+            break
+    services = data.get('Automatic services', [])
+    for service, label in (
+        ('DHCPServer', 'DHCP Server (Windows)'),
+        ('DNS', 'DNS Server (Windows)'),
+        ('NTDS', 'Active Directory Domain (Windows)'),
+        ('W3SVC', 'Microsoft IIS (Windows)'),
+        ('WinDefend', 'Windows Defender Antivirus (Windows)'),
+    ):
+        if service in services:
+            labels.append(label)
+    if not labels:
+        return 'No matching Windows tags.'
+    return "Linuxfabrik's Icinga Director Tags:\n" + '\n'.join(f'* {s}' for s in labels)
+
+
+def windows_inventory(args):
+    """Collect Windows inventory without invoking Linux tools."""
+    success, result = lib.shell.shell_exec(
+        [
+            'powershell.exe',
+            '-NoProfile',
+            '-NonInteractive',
+            '-Command',
+            WINDOWS_INVENTORY,
+        ],
+        timeout=args.INVENTORY_TIMEOUT,
+    )
+    if not success:
+        state = STATE_WARN if result.startswith('Timeout') else STATE_UNKNOWN
+        lib.base.oao(f'Windows inventory: {result}', state, always_ok=args.ALWAYS_OK)
+    stdout, stderr, retc = result
+    if retc:
+        lib.base.oao(
+            f'Windows inventory: {stderr or stdout}',
+            STATE_UNKNOWN,
+            always_ok=args.ALWAYS_OK,
+        )
+    try:
+        data = json.loads(stdout)
+        tags = windows_tags(data)
+        version = data['Version']
+        model = data['Model']
+        installation = data['Installation']
+        installed = data['Installed']
+        errors = data['Errors']
+    except (KeyError, TypeError, ValueError) as exc:
+        lib.base.oao(
+            f'Invalid Windows inventory: {exc}', STATE_UNKNOWN, always_ok=args.ALWAYS_OK
+        )
+
+    state = STATE_UNKNOWN if errors else STATE_OK
+    if errors:
+        tags += '\nUnavailable: ' + '; '.join(errors)
+    if args.TAGS:
+        lib.base.oao(tags, state, always_ok=args.ALWAYS_OK)
+
+    gui = (
+        'no GUI'
+        if 'core' in installation.lower() or 'nano' in installation.lower()
+        else 'GUI'
+    )
+    lines = [
+        f'{socket.gethostname()}: {data["Caption"]} Kernel {version}',
+        f'{model} ({windows_virtualization(model)}), {windows_boot_mode()} boot, '
+        f'{installation} ({gui}), born {installed}.',
+    ]
+    metrics = {'osversion': version.replace('.', '')}
+    if 'Disks' in data:
+        metrics['disks'] = len(data['Disks'])
+    dimensions = get_sys_dimensions()
+    for key in ('cpu_physical', 'cpu_logical', 'cpu_usable', 'ram'):
+        if dimensions.get(key) is not None:
+            metrics[key] = dimensions[key]
+    if dimensions.get('cpu_freq'):
+        metrics['cpu_freq'] = int(dimensions['cpu_freq'][0])
+    if 'ram' in metrics:
+        lines.append(
+            f'{metrics.get("cpu_logical", "n/a")} logical CPUs, {lib.human.bytes2human(metrics["ram"])} RAM'
+        )
+    if args.PUBLIC_IP_URL:
+        lines.append(get_public_ip(args).rstrip(', '))
+    for section, values in data.items():
+        if isinstance(values, list) and section != 'Errors':
+            names = sorted({str(v) for v in values}, key=_natural_key)
+            lines.append(f'{section}: {", ".join(names) or "none"}')
+    lines.append(tags)
+    perfdata = ''.join(
+        lib.base.get_perfdata(key, value, uom='B' if key == 'ram' else None, _min=0)
+        for key, value in metrics.items()
+    )
+    lib.base.oao(
+        '\n'.join(lines),
+        state,
+        perfdata,
+        always_ok=args.ALWAYS_OK,
+        no_perfdata=args.NO_PERFDATA,
+    )
 
 
 def _natural_key(s):
@@ -99,7 +299,7 @@ def parse_args():
 
     parser.add_argument(
         '--dmidecode',
-        help='Gather additional hardware information via the `dmidecode` command, '
+        help='Linux only. Gather additional hardware information via the `dmidecode` command, '
         'such as system components, serial numbers, and BIOS revisions. '
         'Requires sudo permissions.',
         dest='DMIDECODE',
@@ -113,6 +313,14 @@ def parse_args():
         dest='INSECURE',
         action='store_true',
         default=DEFAULT_INSECURE,
+    )
+
+    parser.add_argument(
+        '--inventory-timeout',
+        help='Windows inventory timeout in seconds. Default: %(default)s',
+        dest='INVENTORY_TIMEOUT',
+        type=int,
+        default=8,
     )
 
     parser.add_argument(
@@ -1777,6 +1985,12 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if lib.base.WINDOWS:
+        if args.INVENTORY_TIMEOUT <= 0:
+            lib.base.oao('--inventory-timeout must be positive.', STATE_UNKNOWN)
+        windows_inventory(args)
+        return
 
     # fetch data
     distro = lib.distro.get_distribution_facts()
