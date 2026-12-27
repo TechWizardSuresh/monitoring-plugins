@@ -16,9 +16,15 @@ Monitors a Valkey server via the `INFO` command, reporting memory usage, fragmen
 
 * Executes `valkey-cli info default` to collect server, memory, keyspace, replication, persistence, CPU, and stats sections
 * Reads OS kernel parameters (`/proc/sys/vm/overcommit_memory`, `/sys/kernel/mm/transparent_hugepage/enabled`, `/proc/sys/net/core/somaxconn`, `/proc/sys/net/ipv4/tcp_max_syn_backlog`) to verify system-level configuration
-* Supports TLS connections via `--tls` and `--cacert`
+* Supports TLS connections via `--tls` and optional `--cacert`
 * Supports Unix socket connections via `--socket`
 * Supports ACL-based authentication via `--username` and `--password`
+
+### TLS and Icinga Director
+
+Use `--tls` alone to let `valkey-cli` use its default trust store. For a private CA, pass `--tls --cacert=/etc/valkey/ca.pem`. The monitoring user must be able to read the file.
+
+Re-import the updated Director basket and clear any inherited `valkey_status_cacert` override of `/etc/pki/tls/certs/rootCA.pem` unless you need that CA. Leave the field unset for plain connections and for TLS with the default trust store.
 
 
 ## Fact Sheet
@@ -57,8 +63,8 @@ options:
   -h, --help            show this help message and exit
   -V, --version         show program's version number and exit
   --always-ok           Always returns OK.
-  --cacert CACERT       CA certificate file for TLS verification. Requires
-                        `--tls`. Default: /etc/pki/tls/certs/rootCA.pem
+  --cacert CACERT       Optional CA certificate file for TLS verification.
+                        Requires `--tls`.
   -c, --critical CRIT   CRIT threshold for memory usage as a percentage.
                         Default: >= None
   -H, --hostname HOSTNAME
@@ -130,6 +136,7 @@ not set to 1
 * WARN if replicas were denied a partial resync since the previous check and had to fall back to a full sync, unless suppressed via `--ignore-sync-partial-err`. A denial before the previous check, still counted by the server until its restart, does not warn again.
 * WARN if the server holds memory beyond its data (RSS the data does not explain, client buffers, replica buffers, Lua scripts) of at least 100 MiB and 20% of `maxmemory`, or of the system memory without `maxmemory`.
 * WARN if `valkey-cli` cannot reach the server, or gets no answer within `--timeout`.
+* UNKNOWN if `--cacert` is supplied without `--tls` or does not point to a readable file.
 * UNKNOWN if the login fails, because `--password` is missing or Valkey rejects the username or password.
 * `--always-ok` suppresses all alerts and always returns OK.
 

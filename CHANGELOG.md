@@ -193,6 +193,7 @@ Monitoring Plugins:
 * sshd-logfile: Reads the sshd journal on Debian and Ubuntu, so a host without recent logins no longer ends in UNKNOWN ([#1742](https://github.com/Linuxfabrik/monitoring-plugins/issues/1742)).
 * statuspal: Times are in the time zone of the status page instead of UTC, and a maintenance that just started is reported as ongoing.
 * swap-usage: Top processes no longer count swap shared by forked workers repeatedly with sudo; without, a note says so.
+* valkey-status: TLS uses the default trust store unless a CA file is specified, including in Director ([#1635](https://github.com/Linuxfabrik/monitoring-plugins/issues/1635)).
 * wildfly-version: The graph no longer has gaps while the installation is up to date ([#1779](https://github.com/Linuxfabrik/monitoring-plugins/issues/1779)).
 
 Icinga Director:

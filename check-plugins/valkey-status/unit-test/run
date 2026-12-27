@@ -8,7 +8,13 @@
 
 # https://github.com/Linuxfabrik/monitoring-plugins/blob/main/CONTRIBUTING.md
 
+import io
+import json
+import runpy
 import sys
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, '..')
 
@@ -177,6 +183,75 @@ TESTS = [
 
 class TestCheck(unittest.TestCase):
     check = '../valkey-status'
+
+    def test_director_optional_cacert(self):
+        basket = json.loads(
+            Path('../icingaweb2-module-director/valkey-status.json').read_text()
+        )
+        template = basket['ServiceTemplate']['tpl-service-valkey-status']
+        command = basket['Command']['cmd-check-valkey-status']
+        self.assertNotIn('valkey_status_cacert', template['vars'])
+        self.assertEqual(
+            command['arguments']['--cacert']['value'], '$valkey_status_cacert$'
+        )
+
+    @patch('lib.db_sqlite.per_second_deltas', return_value=None)
+    @patch('lib.shell.shell_exec')
+    def run_check(self, params, shell, _deltas):
+        # --test bypasses the command, so intercept it at the shell boundary.
+        info = Path('stdout/valkey-8.1-standalone').read_text()
+        shell.return_value = (True, (info, '', 0))
+        output = io.StringIO()
+        with (
+            patch('sys.argv', [self.check, *params]),
+            redirect_stdout(output),
+            self.assertRaises(SystemExit) as exit_info,
+        ):
+            runpy.run_path(self.check, run_name='__main__')
+        commands = [call.args[0] for call in shell.call_args_list]
+        return exit_info.exception.code, output.getvalue(), commands
+
+    def check_argv(self, *params):
+        state, output, commands = self.run_check(params)
+        self.assertEqual(state, STATE_WARN, output)  # unlimited maxmemory
+        base = ['valkey-cli', '-h', '127.0.0.1', '-p', '6379', *params]
+        self.assertEqual(commands, [[*base, 'info', 'default']])
+
+    def test_plain_connection(self):
+        self.check_argv()
+
+    def test_tls_default_trust(self):
+        self.check_argv('--tls')
+
+    def test_tls_explicit_ca(self):
+        self.check_argv('--tls', '--cacert', 'stdout/valkey-8.1-standalone')
+
+    def check_invalid_ca(self, message, *params):
+        state, output, commands = self.run_check(params)
+        self.assertEqual(state, STATE_UNKNOWN, output)
+        self.assertIn(message, output)
+        self.assertEqual(commands, [])
+
+    def test_unknown_ca_without_tls(self):
+        self.check_invalid_ca(
+            '`--cacert` requires `--tls`', '--cacert', 'stdout/valkey-8.1-standalone'
+        )
+
+    def test_unknown_missing_ca(self):
+        self.check_invalid_ca(
+            'not found or not readable', '--tls', '--cacert=missing.pem'
+        )
+
+    def test_unknown_empty_ca(self):
+        self.check_invalid_ca('not found or not readable', '--tls', '--cacert=')
+
+    def test_unknown_unreadable_ca(self):
+        with patch('os.access', return_value=False):
+            self.check_invalid_ca(
+                'not found or not readable',
+                '--tls',
+                '--cacert=stdout/valkey-8.1-standalone',
+            )
 
 
 lib.lftest.attach_tests(TestCheck, TESTS)
