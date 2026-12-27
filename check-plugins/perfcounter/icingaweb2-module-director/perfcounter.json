@@ -1,0 +1,263 @@
+{
+    "Command": {
+        "cmd-check-perfcounter-windows": {
+            "arguments": {
+                "--always-ok": {
+                    "set_if": "$perfcounter_windows_always_ok$"
+                },
+                "--brief": {
+                    "set_if": "$perfcounter_windows_brief$"
+                },
+                "--count": {
+                    "value": "$perfcounter_windows_count$"
+                },
+                "--no-perfdata": {
+                    "set_if": "$perfcounter_windows_no_perfdata$"
+                },
+                "--number-critical": {
+                    "value": "$perfcounter_windows_number_critical$"
+                },
+                "--number-warning": {
+                    "value": "$perfcounter_windows_number_warning$"
+                },
+                "--percent-critical": {
+                    "value": "$perfcounter_windows_percent_critical$"
+                },
+                "--percent-warning": {
+                    "value": "$perfcounter_windows_percent_warning$"
+                },
+                "--perfcounter": {
+                    "value": "$perfcounter_windows_perfcounter$",
+                    "repeat_key": true
+                },
+                "--timeout": {
+                    "value": "$perfcounter_windows_timeout$"
+                }
+            },
+            "command": "C:\\Program Files\\icinga2\\sbin\\linuxfabrik\\perfcounter.exe",
+            "disabled": false,
+            "fields": [
+                {
+                    "datafield_id": 1,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 2,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 3,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 4,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 5,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 6,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 7,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 8,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 9,
+                    "is_required": "y",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 10,
+                    "is_required": "n",
+                    "var_filter": null
+                }
+            ],
+            "imports": [],
+            "is_string": null,
+            "methods_execute": "PluginCheck",
+            "object_name": "cmd-check-perfcounter-windows",
+            "object_type": "object",
+            "timeout": 15,
+            "vars": {},
+            "zone": null,
+            "uuid": "d3466f7e-5c72-4e08-a7f8-a58b6ddf94f1"
+        }
+    },
+    "ServiceTemplate": {
+        "tpl-service-perfcounter-windows": {
+            "action_url": null,
+            "apply_for": null,
+            "assign_filter": null,
+            "check_command": "cmd-check-perfcounter-windows",
+            "check_interval": 60,
+            "check_period": null,
+            "check_timeout": null,
+            "command_endpoint": null,
+            "disabled": false,
+            "display_name": null,
+            "enable_active_checks": null,
+            "enable_event_handler": null,
+            "enable_flapping": null,
+            "enable_notifications": true,
+            "enable_passive_checks": null,
+            "enable_perfdata": true,
+            "event_command": null,
+            "fields": [],
+            "flapping_threshold_high": null,
+            "flapping_threshold_low": null,
+            "groups": [],
+            "host": null,
+            "icon_image": "perfcounter.svg",
+            "icon_image_alt": null,
+            "imports": [
+                "tpl-service-generic"
+            ],
+            "max_check_attempts": 5,
+            "notes": "Monitors local Windows performance counters, including wildcard instances. Alerts when a counter's weighted average over the last --count measurements (default: 5) violates its percentage or numeric thresholds. Recent measurements carry more weight.",
+            "notes_url": "https://linuxfabrik.github.io/monitoring-plugins/check-plugins/perfcounter/",
+            "object_name": "tpl-service-perfcounter-windows",
+            "object_type": "template",
+            "retry_interval": 15,
+            "service_set": null,
+            "template_choice": null,
+            "use_agent": null,
+            "use_var_overrides": null,
+            "vars": {
+                "criticality": "C",
+                "perfcounter_windows_always_ok": false,
+                "perfcounter_windows_brief": false,
+                "perfcounter_windows_count": 5,
+                "perfcounter_windows_no_perfdata": false,
+                "perfcounter_windows_percent_critical": "90",
+                "perfcounter_windows_percent_warning": "80",
+                "perfcounter_windows_perfcounter": [],
+                "perfcounter_windows_timeout": 8
+            },
+            "volatile": null,
+            "zone": null,
+            "uuid": "ca638096-38ea-44f5-b37b-d546c58c6492"
+        }
+    },
+    "Datafield": {
+        "1": {
+            "varname": "perfcounter_windows_always_ok",
+            "caption": "Perfcounter: Always OK?",
+            "description": "Always returns OK.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "cb09fc21-82c9-4b71-b0a3-d3e6535e5029"
+        },
+        "2": {
+            "varname": "perfcounter_windows_brief",
+            "caption": "Perfcounter: Brief?",
+            "description": "Hide counters within thresholds. Perfdata and alerting are unaffected.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "3344c372-c7df-46ca-9c10-10e81cb72cd6"
+        },
+        "3": {
+            "varname": "perfcounter_windows_count",
+            "caption": "Perfcounter: Count",
+            "description": "Number of recent measurements to average per counter.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "82147f93-177b-4e52-b2c4-dfa30c951c0c"
+        },
+        "4": {
+            "varname": "perfcounter_windows_no_perfdata",
+            "caption": "Perfcounter: No Perfdata?",
+            "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "d0c8db29-850a-4787-afaa-81aa7714bd8f"
+        },
+        "5": {
+            "varname": "perfcounter_windows_number_critical",
+            "caption": "Perfcounter: Number Critical",
+            "description": "CRIT threshold for numbers. Supports Nagios ranges.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "056ab4f7-0278-40ff-b18d-44406cb3e631"
+        },
+        "6": {
+            "varname": "perfcounter_windows_number_warning",
+            "caption": "Perfcounter: Number Warning",
+            "description": "WARN threshold for numbers. Supports Nagios ranges.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "ac77a525-f372-459c-be2b-9ff741456437"
+        },
+        "7": {
+            "varname": "perfcounter_windows_percent_critical",
+            "caption": "Perfcounter: Percent Critical",
+            "description": "CRIT threshold for percentages. Supports Nagios ranges.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "1888c72b-972f-49e9-b1b5-878a11334344"
+        },
+        "8": {
+            "varname": "perfcounter_windows_percent_warning",
+            "caption": "Perfcounter: Percent Warning",
+            "description": "WARN threshold for percentages. Supports Nagios ranges.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "483ab0de-3b24-43bd-978c-497e1a9d0923"
+        },
+        "9": {
+            "varname": "perfcounter_windows_perfcounter",
+            "caption": "Perfcounter: Perfcounter",
+            "description": "Comma-separated local counter paths. Case-insensitive. Use (*) for all instances. Can be specified multiple times. Example: `--perfcounter=\"\\Processor(_Total)\\% Processor Time\"`",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeArray",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "b4a0ad42-0df6-47fb-95aa-01e02099b373"
+        },
+        "10": {
+            "varname": "perfcounter_windows_timeout",
+            "caption": "Perfcounter: Timeout",
+            "description": "Counter collection timeout in seconds.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "5eb8acac-1d13-4226-ab23-ffe6de0c2c70"
+        }
+    }
+}

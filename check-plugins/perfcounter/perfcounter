@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+# License: The Unlicense, see LICENSE file.
+
+"""Monitor local Windows Performance Monitor counters."""
+
+import argparse
+import math
+import re
+import sys
+import threading
+import time
+
+import lib.args
+import lib.base
+import lib.db_sqlite
+import lib.txt
+from lib.globals import STATE_OK, STATE_UNKNOWN, STATE_WARN
+
+__author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
+__version__ = '2026122701'
+
+DESCRIPTION = """Monitors local Windows performance counters, including wildcard instances.
+Alerts when a counter's weighted average over the last --count measurements (default:
+5) violates its percentage or numeric thresholds. Recent measurements carry more weight."""
+
+
+def counter_paths(text):
+    """Keep commas in instance names such as Processor Information(0,1)."""
+    return re.split(r'\s*,\s*(?=\\)', text.strip())
+
+
+def parse_args():
+    """Parse command line arguments."""
+    parser = argparse.ArgumentParser(
+        description=DESCRIPTION,
+        epilog=lib.args.epilog(__file__),
+        formatter_class=lib.args.HelpFormatter,
+    )
+    parser.add_argument(
+        '-V',
+        '--version',
+        action='version',
+        version=f'%(prog)s: v{__version__} by {__author__}',
+    )
+    parser.add_argument(
+        '--always-ok',
+        help=lib.args.help('--always-ok'),
+        dest='ALWAYS_OK',
+        action='store_true',
+    )
+    parser.add_argument(
+        '--brief',
+        help='Hide counters within thresholds. Perfdata and alerting are unaffected.',
+        dest='BRIEF',
+        action='store_true',
+    )
+    parser.add_argument(
+        '--count',
+        help='Number of recent measurements to average per counter. Default: %(default)s',
+        dest='COUNT',
+        type=int,
+        default=5,
+    )
+    parser.add_argument(
+        '--no-perfdata',
+        help=lib.args.help('--no-perfdata'),
+        dest='NO_PERFDATA',
+        action='store_true',
+    )
+    parser.add_argument(
+        '--number-critical',
+        help='CRIT threshold for numbers. Supports Nagios ranges. Default: %(default)s',
+        dest='NUMBER_CRIT',
+        type=str,
+        default=None,
+    )
+    parser.add_argument(
+        '--number-warning',
+        help='WARN threshold for numbers. Supports Nagios ranges. Default: %(default)s',
+        dest='NUMBER_WARN',
+        type=str,
+        default=None,
+    )
+    parser.add_argument(
+        '--percent-critical',
+        help='CRIT threshold for percentages. Supports Nagios ranges. Default: %(default)s',
+        dest='PERCENT_CRIT',
+        type=str,
+        default='90',
+    )
+    parser.add_argument(
+        '--percent-warning',
+        help='WARN threshold for percentages. Supports Nagios ranges. Default: %(default)s',
+        dest='PERCENT_WARN',
+        type=str,
+        default='80',
+    )
+    parser.add_argument(
+        '--perfcounter',
+        help='Comma-separated local counter paths. Case-insensitive. Use (*) for all instances. '
+        'Can be specified multiple times. '
+        r'Example: `--perfcounter="\Processor(_Total)\%% Processor Time"`',
+        dest='PERFCOUNTER',
+        type=counter_paths,
+        action='append',
+        required=True,
+    )
+    parser.add_argument(
+        '--timeout',
+        help='Counter collection timeout in seconds. Default: %(default)s',
+        dest='TIMEOUT',
+        type=int,
+        default=8,
+    )
+    args, _ = parser.parse_known_args()
+    return args
+
+
+def collect(pdh, paths):
+    """Sample all counters together so rates cost one second per query, not per path."""
+    errors = []
+    counters = {}
+    values = {}
+    query = pdh.OpenQuery()
+    try:
+        for path in paths:
+            try:
+                try:
+                    handle = pdh.AddCounter(query, path)
+                except pdh.error:
+                    handle = pdh.AddEnglishCounter(query, path)
+                counters[path] = handle
+            except pdh.error as exc:
+                errors.append(f'{path}: {exc}')
+        if counters:
+            pdh.CollectQueryData(query)
+            time.sleep(1)
+            pdh.CollectQueryData(query)
+        fmt = pdh.PDH_FMT_DOUBLE | pdh.PDH_FMT_NOCAP100
+        for path, handle in counters.items():
+            try:
+                if '(*)' in path:
+                    instances = pdh.GetFormattedCounterArray(handle, fmt)
+                    if not instances:
+                        errors.append(f'{path}: no matching instances.')
+                    for instance, value in instances.items():
+                        values[path.replace('(*)', f'({instance})')] = value
+                else:
+                    _, values[path] = pdh.GetFormattedCounterValue(handle, fmt)
+            except pdh.error as exc:
+                errors.append(f'{path}: {exc}')
+    finally:
+        pdh.CloseQuery(query)
+    for path, value in list(values.items()):
+        if not math.isfinite(value):
+            errors.append(f'{path}: invalid measurement.')
+            del values[path]
+    return values, errors
+
+
+def sample(pdh, paths, timeout):
+    """Bound even a provider that stops answering in a native PDH call."""
+    result = []
+
+    def worker():
+        try:
+            result.append(collect(pdh, paths))
+        except Exception as exc:
+            result.append(({}, [f'PDH query failed: {exc}']))
+
+    thread = threading.Thread(target=worker, daemon=True)
+    thread.start()
+    thread.join(timeout)
+    if thread.is_alive():
+        return (
+            False,
+            f'Timeout after {timeout}s collecting Windows performance counters.',
+        )
+    return True, result[0]
+
+
+def averages(conn, values, count):
+    """Keep independent, bounded histories, even for checks with different windows."""
+    lib.base.coe(
+        lib.db_sqlite.create_table(conn, 'sensor TEXT, timestamp REAL, value REAL')
+    )
+    lib.base.coe(lib.db_sqlite.create_index(conn, 'sensor, timestamp'))
+    now = time.time()
+    lib.base.coe(
+        lib.db_sqlite.delete(
+            conn,
+            'DELETE FROM perfdata WHERE timestamp < :cutoff',
+            {'cutoff': now - 86400},
+        )
+    )
+    result = {}
+    for path, value in values.items():
+        sensor = f'{count}:{path.casefold()}'
+        lib.base.coe(
+            lib.db_sqlite.insert(
+                conn, {'sensor': sensor, 'timestamp': now, 'value': value}
+            )
+        )
+        rows = lib.base.coe(
+            lib.db_sqlite.select(
+                conn,
+                'SELECT value FROM perfdata WHERE sensor = :sensor ORDER BY timestamp DESC, rowid DESC LIMIT :n',
+                {'sensor': sensor, 'n': count},
+            )
+        )
+        n = len(rows)
+        total = sum(
+            weight * row['value'] for weight, row in enumerate(reversed(rows), 1)
+        )
+        result[path] = total / (n * (n + 1) / 2), n
+        lib.base.coe(
+            lib.db_sqlite.delete(
+                conn,
+                'DELETE FROM perfdata WHERE sensor = :sensor AND rowid NOT IN '
+                '(SELECT rowid FROM perfdata WHERE sensor = :sensor ORDER BY timestamp DESC, rowid DESC LIMIT :n)',
+                {'sensor': sensor, 'n': count},
+            )
+        )
+    lib.base.coe(lib.db_sqlite.commit(conn))
+    return result
+
+
+def main():
+    """Collect, evaluate and report counters independently."""
+    try:
+        args = parse_args()
+    except SystemExit:
+        sys.exit(STATE_UNKNOWN)
+    if not 1 <= args.COUNT <= 1000 or args.TIMEOUT < 1:
+        lib.base.oao(
+            '--count must be 1 to 1000 and --timeout must be positive.', STATE_UNKNOWN
+        )
+    paths = {
+        path.casefold(): path for group in args.PERFCOUNTER for path in group
+    }.values()
+    for path in paths:
+        if not re.fullmatch(r'\\[^\\\r\n]+\\[^\\\r\n]+', path) or '*' in path.replace(
+            '(*)', ''
+        ):
+            lib.base.oao(f'Invalid local counter path: {path}', STATE_UNKNOWN)
+    for warn, crit in (
+        (args.NUMBER_WARN, args.NUMBER_CRIT),
+        (args.PERCENT_WARN, args.PERCENT_CRIT),
+    ):
+        lib.base.get_state(0, warn, crit, _operator='range')
+    if not lib.base.WINDOWS:
+        lib.base.oao('This check requires Windows.', STATE_UNKNOWN)
+    try:
+        import win32pdh
+    except ImportError:
+        print('Python module "win32pdh" is not installed. Install pywin32.')
+        sys.exit(STATE_UNKNOWN)
+
+    success, result = sample(win32pdh, paths, args.TIMEOUT)
+    if not success:
+        lib.base.oao(result, STATE_WARN, always_ok=args.ALWAYS_OK)
+    values, errors = result
+    if not values:
+        lib.base.oao(
+            '\n'.join(errors) or 'No counters returned.',
+            STATE_UNKNOWN,
+            always_ok=args.ALWAYS_OK,
+        )
+    readings = {path: (value, 1) for path, value in values.items()}
+    if args.COUNT > 1:
+        conn = lib.base.coe(
+            lib.db_sqlite.connect(
+                filename='linuxfabrik-monitoring-plugins-perfcounter.db'
+            )
+        )
+        try:
+            readings = averages(conn, values, args.COUNT)
+        finally:
+            lib.db_sqlite.close(conn)
+
+    state = STATE_UNKNOWN if errors else STATE_OK
+    details = list(errors)
+    perfdata = ''
+    labels = set()
+    for path, (value, n) in sorted(readings.items()):
+        percent = '%' in path.rsplit('\\', 1)[1]
+        unit = '%' if percent else ''
+        if percent:
+            warn, crit = args.PERCENT_WARN, args.PERCENT_CRIT
+        else:
+            warn, crit = args.NUMBER_WARN, args.NUMBER_CRIT
+        item = lib.base.get_state(value, warn, crit, _operator='range')
+        state = lib.base.get_worst(state, item)
+        if item != STATE_OK or not args.BRIEF:
+            details.append(
+                f'{path}: {value:.2f}{unit} ({n}/{args.COUNT}){lib.base.state2str(item, prefix=" ")}'
+            )
+        label = re.sub(r'[\W_]+', '_', path.lower()).strip('_')
+        if label in labels:
+            lib.base.oao(
+                f'Duplicate metric label: {label}. Use separate checks.', STATE_UNKNOWN
+            )
+        labels.add(label)
+        formatted = f'{value:.6f}'.rstrip('0').rstrip('.')
+        perfdata += lib.base.get_perfdata(label, formatted, unit, warn, crit)
+    header = (
+        f'{len(readings)} {lib.txt.pluralize("counter", len(readings))} measured, '
+        f'{len(errors)} {lib.txt.pluralize("collection error", len(errors))}.'
+        f'{lib.base.state2str(state, prefix=" ")}'
+    )
+    lib.base.oao(
+        '\n'.join([header, *details]),
+        state,
+        perfdata,
+        always_ok=args.ALWAYS_OK,
+        no_perfdata=args.NO_PERFDATA,
+    )
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception:
+        lib.base.cu()

@@ -1,7 +1,7 @@
 # Dependencies of the compiled Windows plugins. Generates
 # `lockfiles/py313-windows/requirements.txt` (the Nuitka build host runs
 # Python 3.13; see BUILD.md). Not an extension of `requirements.in`: the
-# Windows plugins need one package the Linux ones do not, and none of the
+# Windows plugins need packages the Linux ones do not, and none of the
 # ones only a Linux check pulls in. Kept as its own lockfile so that the
 # Dependabot `pip` watch at `/lockfiles/py313-windows` is independent from
 # the Linux lockfiles.
@@ -24,4 +24,5 @@ linuxfabrik-lib
 psutil
 
 # Needed on Windows only:
+pywin32
 sspilib

@@ -1,0 +1,8 @@
+---
+variants:
+  - windows
+
+overwrites:
+  '["Command"]["cmd-check-perfcounter-windows"]["timeout"]': 15
+  '["ServiceTemplate"]["tpl-service-perfcounter-windows"]["check_interval"]': 60
+  '["ServiceTemplate"]["tpl-service-perfcounter-windows"]["enable_perfdata"]': true

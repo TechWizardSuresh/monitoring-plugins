@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+# License: The Unlicense, see LICENSE file.
+
+"""Exercise the Windows PDH boundary and real SQLite histories on every platform."""
+
+import contextlib
+import io
+import runpy
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+PLUGIN = Path(__file__).resolve().parents[1] / 'perfcounter'
+sys.path.insert(0, str(PLUGIN.parent))
+check = runpy.run_path(str(PLUGIN))
+CPU = r'\Processor(_Total)\% Processor Time'
+MEMORY = r'\Memory\Available MBytes'
+
+
+class TestCheck(unittest.TestCase):
+    def setUp(self):
+        self.pdh = Mock(error=OSError, PDH_FMT_DOUBLE=512, PDH_FMT_NOCAP100=32768)
+        self.pdh.AddCounter.side_effect = lambda query, path: path
+        self.pdh.GetFormattedCounterValue.return_value = (0, 82.5)
+
+    def invoke(self, *params):
+        output = io.StringIO()
+        with (
+            patch.object(sys, 'argv', [str(PLUGIN), '--count=1', *params]),
+            patch.dict(sys.modules, win32pdh=self.pdh),
+            patch('lib.base.WINDOWS', True),
+            patch('time.sleep'),
+            contextlib.redirect_stdout(output),
+            self.assertRaises(SystemExit) as exit_code,
+        ):
+            check['main']()
+        return exit_code.exception.code, output.getvalue()
+
+    def test_warn_mixed_counters(self):
+        code, output = self.invoke('--perfcounter', f'{CPU},{MEMORY}', '--brief')
+        self.assertEqual(code, 1)
+        self.assertIn('[WARNING]', output)
+        self.assertNotIn(MEMORY, output)
+        self.assertIn("'memory_available_mbytes'=82.5", output)
+        self.assertIn("'processor_total_processor_time'=82.5%;80;90", output)
+        self.assertEqual(self.pdh.CollectQueryData.call_count, 2)
+        self.pdh.CloseQuery.assert_called_once_with(self.pdh.OpenQuery.return_value)
+
+    def test_crit_wildcard_and_low_numeric_range(self):
+        self.pdh.GetFormattedCounterArray.return_value = {'C:': 95, 'D:': 80}
+        code, output = self.invoke(
+            '--perfcounter',
+            r'\LogicalDisk(*)\% Free Space',
+            '--percent-warning',
+            '90:',
+            '--percent-critical',
+            '85:',
+            '--perfcounter',
+            MEMORY,
+            '--number-critical',
+            '100:',
+        )
+        self.assertEqual(code, 2)
+        self.assertIn('LogicalDisk(C:)', output)
+        self.assertIn('LogicalDisk(D:)', output)
+        self.assertIn(r'LogicalDisk(D:)\% Free Space: 80.00% (1/1) [CRITICAL]', output)
+        self.assertIn(r'Available MBytes: 82.50 (1/1) [CRITICAL]', output)
+
+    def test_ok_english_fallback(self):
+        self.pdh.AddCounter.side_effect = OSError('Not localized')
+        code, _ = self.invoke('--perfcounter', MEMORY)
+        self.assertEqual(code, 0)
+        self.pdh.AddEnglishCounter.assert_called_once_with(
+            self.pdh.OpenQuery.return_value, MEMORY
+        )
+
+    def test_ok_processor_group_and_repeated_path(self):
+        path = r'\Processor Information(0,1)\Processor Frequency'
+        code, output = self.invoke('--perfcounter', f'{path}, {path.lower()}')
+        self.assertEqual(code, 0)
+        self.pdh.AddCounter.assert_called_once()
+        self.assertIn('processor_information_0_1_processor_frequency', output)
+
+    def test_unknown_partial_read(self):
+        self.pdh.GetFormattedCounterValue.side_effect = [
+            OSError('Access denied'),
+            (0, 20),
+        ]
+        code, output = self.invoke('--perfcounter', f'{CPU},{MEMORY}')
+        self.assertEqual(code, 3)
+        self.assertIn('Access denied', output)
+        self.assertIn("'memory_available_mbytes'=20", output)
+
+    def test_unknown_query_failure_closes_handle(self):
+        self.pdh.CollectQueryData.side_effect = OSError('Provider unavailable')
+        code, output = self.invoke('--perfcounter', CPU)
+        self.assertEqual(code, 3)
+        self.assertIn('Provider unavailable', output)
+        self.pdh.CloseQuery.assert_called_once()
+
+    def test_unknown_no_matching_instance(self):
+        self.pdh.GetFormattedCounterArray.return_value = {}
+        code, output = self.invoke('--perfcounter', r'\Process(*)\Thread Count')
+        self.assertEqual(code, 3)
+        self.assertIn('no matching instances', output)
+
+    def test_ok_always_ok_without_perfdata(self):
+        code, output = self.invoke('--perfcounter', CPU, '--always-ok', '--no-perfdata')
+        self.assertEqual(code, 0)
+        self.assertIn('[WARNING]', output)
+        self.assertNotIn('|', output)
+
+    def test_unknown_remote_path(self):
+        code, _ = self.invoke('--perfcounter', r'\\server.example.com\Memory\Bytes')
+        self.assertEqual(code, 3)
+        self.pdh.OpenQuery.assert_not_called()
+
+    def test_unknown_invalid_range(self):
+        code, output = self.invoke('--perfcounter', CPU, '--percent-warning', 'broken')
+        self.assertEqual(code, 3)
+        self.assertIn('Nagios range', output)
+        self.pdh.OpenQuery.assert_not_called()
+
+    def test_warn_timeout(self):
+        with patch('threading.Thread') as thread:
+            thread.return_value.is_alive.return_value = True
+            code, output = self.invoke('--perfcounter', CPU, '--timeout=4')
+        self.assertEqual(code, 1)
+        self.assertIn('Timeout after 4s', output)
+
+    def test_weighted_windows_and_retention(self):
+        db = check['lib'].db_sqlite
+        success, conn = db.connect(in_memory=True)
+        self.assertTrue(success)
+        self.addCleanup(db.close, conn)
+        average = check['averages']
+        self.assertEqual(average(conn, {CPU: 10}, 2)[CPU], (10, 1))
+        self.assertEqual(average(conn, {CPU: 40, MEMORY: 2}, 2)[CPU], (30, 2))
+        self.assertEqual(average(conn, {CPU: 100}, 2)[CPU], (80, 2))
+        self.assertEqual(average(conn, {CPU: 25}, 5)[CPU], (25, 1))
+        self.assertEqual(conn.execute('SELECT COUNT(*) FROM perfdata').fetchone()[0], 4)
+
+
+if __name__ == '__main__':
+    unittest.main()
