@@ -1,0 +1,109 @@
+apiVersion: grizzly.grafana.com/v1alpha1
+kind: Dashboard
+metadata:
+  folder: linuxfabrik-monitoring-plugins
+  name: http
+spec:
+  schemaVersion: 42
+  uid: http
+  title: HTTP
+  tags: [Linuxfabrik, Grizzly, static]
+  time:
+    from: now-90d
+    to: now
+  timezone: browser
+  refresh: 1m
+  templating:
+    list:
+    - label: Command
+      name: command
+      query: SHOW MEASUREMENTS WITH MEASUREMENT =~ /^cmd-check-http$/
+      current:
+        text: cmd-check-http
+        value: cmd-check-http
+      refresh: 1
+      type: query
+    - label: Hostname
+      name: hostname
+      query: SHOW TAG VALUES FROM "$command" WITH KEY = "hostname"
+      refresh: 1
+      sort: 1
+      type: query
+    - label: Service
+      name: service
+      query: SHOW TAG VALUES FROM "$command" WITH KEY = "service" WHERE hostname = '$hostname'
+      refresh: 1
+      sort: 1
+      type: query
+
+  panels:
+  - title: Response Time
+    id: 1
+    type: timeseries
+    gridPos: {h: 9, w: 24, x: 0, y: 0}
+    fieldConfig:
+      defaults:
+        min: 0
+        unit: s
+        custom:
+          spanNulls: 180000
+    options:
+      legend:
+        calcs: [firstNotNull, min, mean, max, lastNotNull]
+        displayMode: table
+        placement: bottom
+    targets:
+    - refId: A
+      alias: $tag_metric
+      rawQuery: true
+      query: >-
+        SELECT mean("value") FROM "$command"
+        WHERE "hostname" = '$hostname' AND "service" = '$service'
+        AND "metric" =~ /^(time|dns_time|connect_time|tls_time|ttfb|transfer_time)$/
+        AND $timeFilter GROUP BY time($__interval), "metric" fill(null)
+
+  - title: Response Body Size
+    id: 2
+    type: timeseries
+    gridPos: {h: 8, w: 12, x: 0, y: 9}
+    fieldConfig:
+      defaults:
+        min: 0
+        unit: bytes
+        custom:
+          spanNulls: 180000
+    options:
+      legend:
+        calcs: [firstNotNull, min, mean, max, lastNotNull]
+        displayMode: table
+    targets:
+    - refId: A
+      alias: size
+      rawQuery: true
+      query: >-
+        SELECT mean("value") FROM "$command"
+        WHERE "hostname" = '$hostname' AND "service" = '$service'
+        AND "metric" = 'size' AND $timeFilter GROUP BY time($__interval) fill(null)
+
+  - title: HTTP Status Code
+    id: 3
+    type: timeseries
+    gridPos: {h: 8, w: 12, x: 12, y: 9}
+    fieldConfig:
+      defaults:
+        decimals: 0
+        custom:
+          lineInterpolation: stepAfter
+          spanNulls: 180000
+    options:
+      legend:
+        calcs: [firstNotNull, min, max, lastNotNull]
+        displayMode: table
+    targets:
+    - refId: A
+      alias: status_code
+      rawQuery: true
+      query: >-
+        SELECT last("value") FROM "$command"
+        WHERE "hostname" = '$hostname' AND "service" = '$service'
+        AND "metric" = 'status_code' AND $timeFilter GROUP BY time($__interval) fill(null)

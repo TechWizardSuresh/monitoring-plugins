@@ -46,6 +46,7 @@ groups:
       - 'gitlab-liveness'
       - 'gitlab-readiness'
       - 'haproxy-status'
+      - 'http'
       - 'huawei-dorado-alarm'
       - 'huawei-dorado-backup-power'
       - 'huawei-dorado-controller'

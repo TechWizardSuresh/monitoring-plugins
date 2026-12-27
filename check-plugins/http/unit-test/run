@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8; py-indent-offset: 4 -*-
+#
+# Author:  Linuxfabrik GmbH, Zurich, Switzerland
+# Contact: info (at) linuxfabrik (dot) ch
+#          https://www.linuxfabrik.ch/
+# License: The Unlicense, see LICENSE file.
+
+"""Exercise real HTTP connections against a local endpoint and a TLS tunnel fixture."""
+
+import datetime
+import os
+import shlex
+import ssl
+import subprocess  # nosec B404 - fixed plugin argv, no shell
+import sys
+import threading
+import time
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from socketserver import BaseRequestHandler, TCPServer
+
+import h2.config
+import h2.connection
+import h2.events
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+
+sys.path.insert(0, '..')
+
+import lib.lftest
+from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
+
+
+class H2Endpoint(BaseRequestHandler):
+    def handle(self):
+        connection = h2.connection.H2Connection(
+            config=h2.config.H2Configuration(client_side=False)
+        )
+        connection.initiate_connection()
+        self.request.settimeout(3)
+        while data := self.request.recv(4096):
+            for event in connection.receive_data(data):
+                if isinstance(event, h2.events.StreamEnded):
+                    connection.send_headers(
+                        event.stream_id, [(':status', '204')], end_stream=True
+                    )
+                    self.request.sendall(connection.data_to_send())
+                    return
+            self.request.sendall(connection.data_to_send())
+
+
+class Endpoint(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_CONNECT(self):
+        # Terminate TLS right here rather than forwarding any traffic.
+        self.server.tunnels.append(self.path)
+        self.send_response(200)
+        self.end_headers()
+        with self.server.context.wrap_socket(
+            self.connection, server_side=True
+        ) as tunnel:
+            Endpoint(tunnel, self.client_address, self.server)
+
+    def do_GET(self):
+        if self.path == '/slow':
+            time.sleep(1.5)
+            return
+        if self.path == '/redirect':
+            self.send_response(302)
+            self.send_header('Location', '/session')
+            self.send_header('Set-Cookie', 'test=linuxfabrik; Path=/')
+        elif (
+            self.path == '/session' and self.headers.get('Cookie') != 'test=linuxfabrik'
+        ):
+            self.send_response(403)
+        elif self.path == '/error':
+            self.send_response(503)
+        else:
+            self.send_response(200)
+        self.send_header('X-Health', 'active')
+        self.end_headers()
+        if self.path == '/echo':
+            self.wfile.write(self.headers['X-Api-Key'].encode())
+        else:
+            self.wfile.write(b'Service\nready')
+
+    def do_POST(self):
+        data = self.rfile.read(int(self.headers['Content-Length']))
+        valid = (
+            data == b'hello'
+            and self.headers.get('Content-Type') == 'text/plain'
+            and self.headers.get('User-Agent') == 'test'
+            and self.headers.get_all('X-Test') == ['one', 'two']
+            and self.headers.get('Authorization', '').startswith('Basic ')
+        )
+        self.send_response(201 if valid else 400)
+        self.end_headers()
+
+
+TESTS = [
+    (
+        'ok-hide-header',
+        '/echo',
+        '--header X-Api-Key:linuxfabrik --show-body',
+        STATE_OK,
+        '******',
+    ),
+    ('ok-default', '/', '', STATE_OK, "'size'=13B"),
+    (
+        'ok-status-list',
+        '/error',
+        '--expect-status 200,503',
+        STATE_OK,
+        "'status_code'=503",
+    ),
+    ('crit-status', '/error', '', STATE_CRIT, 'Unexpected status'),
+    ('ok-always', '/error', '--always-ok', STATE_OK, 'Unexpected status'),
+    (
+        'warn-body',
+        '/',
+        '--expect-body foo --expect-body-state warning',
+        STATE_WARN,
+        'Expected text missing',
+    ),
+    (
+        'ok-regex',
+        '/',
+        '--expect-body-regex service.*READY --expect-body-regex-flags i,s --show-body',
+        STATE_OK,
+        'Service\nready',
+    ),
+    (
+        'crit-invert',
+        '/',
+        '--expect-body-regex ready --invert-expect-body-regex',
+        STATE_CRIT,
+        'Body regex',
+    ),
+    (
+        'ok-headers',
+        '/',
+        '--expect-header "x-health: ^active$" --expect-header "Server: BaseHTTP"',
+        STATE_OK,
+        '200',
+    ),
+    ('crit-header', '/', '--expect-header "X-Health: down"', STATE_CRIT, 'X-Health'),
+    ('crit-size', '/', '--page-size-min 14', STATE_CRIT, 'too small'),
+    ('ok-no-body', '/', '--no-body', STATE_OK, "'size'=0B"),
+    ('warn-time', '/', '--warning @0:1m30s --critical 2m', STATE_WARN, 's;@0:90;120;0'),
+    ('crit-time', '/', '--critical 0 --warning 0.5', STATE_CRIT, 's;0.5;0;0'),
+    (
+        'warn-redirect',
+        '/redirect',
+        '--on-redirect warning',
+        STATE_WARN,
+        'Redirect [WARNING]',
+    ),
+    (
+        'crit-limit',
+        '/redirect',
+        '--on-redirect follow --max-redirs 0',
+        STATE_CRIT,
+        'Maximum redirects',
+    ),
+    (
+        'ok-sticky',
+        '/redirect',
+        '--on-redirect stickyport --lengthy',
+        STATE_OK,
+        'Redirects followed: 1',
+    ),
+    (
+        'ok-post',
+        '/',
+        '--data hello --content-type text/plain --header X-Test:one --header X-Test:two --user-agent test --auth-user test --auth-pass linuxfabrik',
+        STATE_OK,
+        '201',
+    ),
+    ('warn-timeout', '/slow', '--timeout 1', STATE_WARN, 'Timeout after 1s'),
+    (
+        'crit-timeout',
+        '/slow',
+        '--timeout 1 --severity crit',
+        STATE_CRIT,
+        'Timeout after 1s',
+    ),
+    ('unknown-regex', '/', '--expect-body-regex [', STATE_UNKNOWN, 'Invalid'),
+    ('unknown-http3', '/', '--http-version 3', STATE_UNKNOWN, 'HTTP/3'),
+    ('unknown-file', '/', '--data-file absent', STATE_UNKNOWN, 'Cannot read'),
+    ('unknown-key', '/', '--cert absent --key absent', STATE_UNKNOWN, 'Cannot read'),
+    ('unknown-family', '/', '--use-ipv4 --use-ipv6', STATE_UNKNOWN, 'Choose'),
+]
+
+
+class TestCheck(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = ThreadingHTTPServer(('127.0.0.1', 0), Endpoint)
+        cls.port = cls.server.server_port
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(cls.server.server_close)
+        cls.addClassCleanup(cls.server.shutdown)
+
+    def run_check(self, url, options, state, proxy=None):
+        env = {k: v for k, v in os.environ.items() if not k.lower().endswith('_proxy')}
+        if proxy:
+            env['https_proxy'] = proxy
+        else:
+            options.append('--no-proxy')
+        result = subprocess.run(  # nosec B603 - local plugin and fixture data
+            [sys.executable, '../http', '--url', url, *options],
+            capture_output=True,
+            text=True,
+            timeout=8,
+            env=env,
+            check=False,
+        )
+        self.assertEqual(result.stderr, '')
+        self.assertEqual(result.returncode, state, result.stdout)
+        self.assertNotIn('linuxfabrik', result.stdout)
+        self.assertNotIn('usage:', result.stdout)
+        return result.stdout
+
+    def scenario(self, item):
+        _, path, options, state, expected = item
+        output = self.run_check(
+            f'http://127.0.0.1:{self.port}{path}', shlex.split(options), state
+        )
+        self.assertIn(expected, output)
+        if state == STATE_UNKNOWN:
+            self.assertEqual(len(output.strip().splitlines()), 1)
+
+    def test_ok_resolve_and_timings(self):
+        output = self.run_check(
+            f'http://service.example:{self.port}/',
+            [
+                '--resolve',
+                f'service.example:{self.port}:127.0.0.1',
+                '--use-ipv4',
+                '--source-address',
+                '127.0.0.1',
+            ],
+            STATE_OK,
+        )
+        for metric in [
+            'time',
+            'dns_time',
+            'connect_time',
+            'tls_time',
+            'ttfb',
+            'transfer_time',
+        ]:
+            self.assertRegex(output, rf"'{metric}'=\d+\.\d+s")
+
+    def test_ok_cookie_across_hops_and_runs(self):
+        jar = Path(f'cookies-{os.getpid()}')
+        self.addCleanup(jar.unlink, missing_ok=True)
+        url = f'http://127.0.0.1:{self.port}'
+        options = ['--cookie-jar', str(jar), '--on-redirect', 'follow']
+        self.run_check(url + '/redirect', options.copy(), STATE_OK)
+        self.run_check(url + '/session', options, STATE_OK)
+
+    def test_ok_http2(self):
+        with TCPServer(('127.0.0.1', 0), H2Endpoint) as server:
+            threading.Thread(target=server.handle_request, daemon=True).start()
+            output = self.run_check(
+                f'http://127.0.0.1:{server.server_address[1]}/',
+                ['--http-version', '2'],
+                STATE_OK,
+            )
+            self.assertIn('HTTP/2 204', output)
+
+    def test_ok_https_proxy_redirect(self):
+        key = ec.generate_private_key(ec.SECP256R1())
+        name = x509.Name(
+            [x509.NameAttribute(x509.NameOID.COMMON_NAME, 'service.example')]
+        )
+        now = datetime.datetime.now(datetime.timezone.utc)
+        cert = (
+            x509.CertificateBuilder()
+            .subject_name(name)
+            .issuer_name(name)
+            .public_key(key.public_key())
+            .serial_number(x509.random_serial_number())
+            .not_valid_before(now)
+            .not_valid_after(now + datetime.timedelta(days=1))
+            .sign(key, hashes.SHA256())
+        )
+        pem = Path(f'fixture-{os.getpid()}.pem')
+        with pem.open('xb') as f:
+            self.addCleanup(pem.unlink, missing_ok=True)
+            f.write(cert.public_bytes(serialization.Encoding.PEM))
+            f.write(
+                key.private_bytes(
+                    serialization.Encoding.PEM,
+                    serialization.PrivateFormat.PKCS8,
+                    serialization.NoEncryption(),
+                )
+            )
+        self.server.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        self.server.context.load_cert_chain(pem)
+        self.server.tunnels = []
+        self.run_check(
+            'https://service.example/redirect',
+            ['--on-redirect', 'follow', '--insecure', '--tls-min', '1.2'],
+            STATE_OK,
+            proxy=f'http://127.0.0.1:{self.port}',
+        )
+        self.assertEqual(self.server.tunnels, ['service.example:443'] * 2)
+
+
+lib.lftest.attach_each(
+    TestCheck, TESTS, TestCheck.scenario, id_func=lambda item: item[0]
+)
+
+if __name__ == '__main__':
+    unittest.main()

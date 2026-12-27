@@ -1,0 +1,970 @@
+{
+    "Command": {
+        "cmd-check-http": {
+            "arguments": {
+                "--accept-encoding": {
+                    "value": "$http_accept_encoding$"
+                },
+                "--always-ok": {
+                    "set_if": "$http_always_ok$"
+                },
+                "--auth-pass": {
+                    "value": "$http_auth_pass$"
+                },
+                "--auth-user": {
+                    "value": "$http_auth_user$"
+                },
+                "--cert": {
+                    "value": "$http_cert$"
+                },
+                "--content-type": {
+                    "value": "$http_content_type$"
+                },
+                "--cookie-jar": {
+                    "value": "$http_cookie_jar$"
+                },
+                "--critical": {
+                    "value": "$http_critical$"
+                },
+                "--data": {
+                    "value": "$http_data$"
+                },
+                "--data-file": {
+                    "value": "$http_data_file$"
+                },
+                "--expect-body": {
+                    "value": "$http_expect_body$"
+                },
+                "--expect-body-regex": {
+                    "value": "$http_expect_body_regex$"
+                },
+                "--expect-body-regex-flags": {
+                    "value": "$http_expect_body_regex_flags$"
+                },
+                "--expect-body-state": {
+                    "value": "$http_expect_body_state$"
+                },
+                "--expect-header": {
+                    "value": "$http_expect_header$",
+                    "repeat_key": true
+                },
+                "--expect-status": {
+                    "value": "$http_expect_status$"
+                },
+                "--header": {
+                    "value": "$http_header$",
+                    "repeat_key": true
+                },
+                "--http-version": {
+                    "value": "$http_http_version$"
+                },
+                "--insecure": {
+                    "set_if": "$http_insecure$"
+                },
+                "--invert-expect-body-regex": {
+                    "set_if": "$http_invert_expect_body_regex$"
+                },
+                "--key": {
+                    "value": "$http_key$"
+                },
+                "--lengthy": {
+                    "set_if": "$http_lengthy$"
+                },
+                "--max-redirs": {
+                    "value": "$http_max_redirs$"
+                },
+                "--method": {
+                    "value": "$http_method$"
+                },
+                "--no-body": {
+                    "set_if": "$http_no_body$"
+                },
+                "--no-proxy": {
+                    "set_if": "$http_no_proxy$"
+                },
+                "--on-redirect": {
+                    "value": "$http_on_redirect$"
+                },
+                "--page-size-max": {
+                    "value": "$http_page_size_max$"
+                },
+                "--page-size-min": {
+                    "value": "$http_page_size_min$"
+                },
+                "--resolve": {
+                    "value": "$http_resolve$"
+                },
+                "--severity": {
+                    "value": "$http_severity$"
+                },
+                "--show-body": {
+                    "set_if": "$http_show_body$"
+                },
+                "--source-address": {
+                    "value": "$http_source_address$"
+                },
+                "--timeout": {
+                    "value": "$http_timeout$"
+                },
+                "--tls-min": {
+                    "value": "$http_tls_min$"
+                },
+                "--url": {
+                    "value": "$http_url$"
+                },
+                "--use-ipv4": {
+                    "set_if": "$http_use_ipv4$"
+                },
+                "--use-ipv6": {
+                    "set_if": "$http_use_ipv6$"
+                },
+                "--user-agent": {
+                    "value": "$http_user_agent$"
+                },
+                "--warning": {
+                    "value": "$http_warning$"
+                }
+            },
+            "command": "/usr/lib64/nagios/plugins/http",
+            "disabled": false,
+            "fields": [
+                {
+                    "datafield_id": 1,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 2,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 3,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 4,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 5,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 6,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 7,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 8,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 9,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 10,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 11,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 12,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 13,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 14,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 15,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 16,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 17,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 18,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 19,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 20,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 21,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 22,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 23,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 24,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 25,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 26,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 27,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 28,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 29,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 30,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 31,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 32,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 33,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 34,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 35,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 36,
+                    "is_required": "y",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 37,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 38,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 39,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 40,
+                    "is_required": "n",
+                    "var_filter": null
+                }
+            ],
+            "imports": [],
+            "is_string": null,
+            "methods_execute": "PluginCheck",
+            "object_name": "cmd-check-http",
+            "object_type": "object",
+            "timeout": "10",
+            "vars": {},
+            "zone": null,
+            "uuid": "01648382-2268-4aba-b041-365e9c8a49df"
+        }
+    },
+    "ServiceTemplate": {
+        "tpl-service-http": {
+            "action_url": null,
+            "apply_for": null,
+            "assign_filter": null,
+            "check_command": "cmd-check-http",
+            "check_interval": 60,
+            "check_period": null,
+            "check_timeout": null,
+            "command_endpoint": null,
+            "disabled": false,
+            "display_name": null,
+            "enable_active_checks": null,
+            "enable_event_handler": null,
+            "enable_flapping": null,
+            "enable_notifications": true,
+            "enable_passive_checks": null,
+            "enable_perfdata": true,
+            "event_command": null,
+            "fields": [],
+            "flapping_threshold_high": null,
+            "flapping_threshold_low": null,
+            "groups": [],
+            "host": null,
+            "icon_image": "http.svg",
+            "icon_image_alt": null,
+            "imports": [
+                "tpl-service-generic"
+            ],
+            "max_check_attempts": 5,
+            "notes": "Checks the availability and response time of an HTTP or HTTPS endpoint. Alerts when the endpoint is unreachable, the response time violates a threshold or the status, headers or body differ from expectations. Supports extended reporting via --lengthy.",
+            "notes_url": "https://linuxfabrik.github.io/monitoring-plugins/check-plugins/http/",
+            "object_name": "tpl-service-http",
+            "object_type": "template",
+            "retry_interval": 15,
+            "service_set": null,
+            "template_choice": null,
+            "use_agent": null,
+            "use_var_overrides": null,
+            "vars": {
+                "criticality": "A",
+                "http_accept_encoding": "gzip, deflate",
+                "http_always_ok": false,
+                "http_expect_body_state": "critical",
+                "http_expect_header": [],
+                "http_header": [],
+                "http_http_version": "1.1",
+                "http_insecure": false,
+                "http_invert_expect_body_regex": false,
+                "http_lengthy": false,
+                "http_max_redirs": 5,
+                "http_no_body": false,
+                "http_no_proxy": false,
+                "http_on_redirect": "ok",
+                "http_severity": "warn",
+                "http_show_body": false,
+                "http_timeout": 3,
+                "http_use_ipv4": false,
+                "http_use_ipv6": false,
+                "http_user_agent": "Linuxfabrik Monitoring Plugins"
+            },
+            "volatile": null,
+            "zone": null,
+            "uuid": "9138c534-9cff-4de4-a4cc-a7ffb3dd6ab5"
+        }
+    },
+    "DataList": {
+        "http_expect_body_state_list": {
+            "list_name": "http_expect_body_state_list",
+            "owner": "icinga-admin",
+            "entries": [
+                {
+                    "entry_name": "warning",
+                    "entry_value": "Warning",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "critical",
+                    "entry_value": "Critical",
+                    "format": "string",
+                    "allowed_roles": null
+                }
+            ],
+            "uuid": "f04add3e-8648-424b-9e8f-af1cebc6619a"
+        },
+        "http_http_version_list": {
+            "list_name": "http_http_version_list",
+            "owner": "icinga-admin",
+            "entries": [
+                {
+                    "entry_name": "1.1",
+                    "entry_value": "1.1",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "2",
+                    "entry_value": "2",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "3",
+                    "entry_value": "3",
+                    "format": "string",
+                    "allowed_roles": null
+                }
+            ],
+            "uuid": "cf0c9e69-558f-4259-be7c-bfdd38c233ee"
+        },
+        "http_on_redirect_list": {
+            "list_name": "http_on_redirect_list",
+            "owner": "icinga-admin",
+            "entries": [
+                {
+                    "entry_name": "ok",
+                    "entry_value": "OK",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "warning",
+                    "entry_value": "Warning",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "critical",
+                    "entry_value": "Critical",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "follow",
+                    "entry_value": "Follow",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "sticky",
+                    "entry_value": "Sticky",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "stickyport",
+                    "entry_value": "Stickyport",
+                    "format": "string",
+                    "allowed_roles": null
+                }
+            ],
+            "uuid": "6ffd067f-2644-4bfd-ad1f-09a15fb6d040"
+        },
+        "http_severity_list": {
+            "list_name": "http_severity_list",
+            "owner": "icinga-admin",
+            "entries": [
+                {
+                    "entry_name": "warn",
+                    "entry_value": "Warn",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "crit",
+                    "entry_value": "Crit",
+                    "format": "string",
+                    "allowed_roles": null
+                }
+            ],
+            "uuid": "e84946ce-07bc-44c6-b00a-c253d781f932"
+        },
+        "http_tls_min_list": {
+            "list_name": "http_tls_min_list",
+            "owner": "icinga-admin",
+            "entries": [
+                {
+                    "entry_name": "1.2",
+                    "entry_value": "1.2",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "1.3",
+                    "entry_value": "1.3",
+                    "format": "string",
+                    "allowed_roles": null
+                }
+            ],
+            "uuid": "9361e227-f864-4107-a651-af59b155c320"
+        }
+    },
+    "Datafield": {
+        "1": {
+            "varname": "http_accept_encoding",
+            "caption": "Http: Accept Encoding",
+            "description": "Accept-Encoding request header.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "6dccc0e6-07b7-48e3-a9dd-324fb8bda716"
+        },
+        "2": {
+            "varname": "http_always_ok",
+            "caption": "Http: Always OK?",
+            "description": "Always returns OK.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "584152cf-c4db-4f36-9522-913f3c830fca"
+        },
+        "3": {
+            "varname": "http_auth_pass",
+            "caption": "Http: Auth Pass",
+            "description": "Password for HTTP Basic authentication.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "28e7adbc-37e3-4808-a619-dca3d9788121"
+        },
+        "4": {
+            "varname": "http_auth_user",
+            "caption": "Http: Auth User",
+            "description": "Username for HTTP Basic authentication.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "9e48753f-c9d8-455b-9202-858517ad2730"
+        },
+        "5": {
+            "varname": "http_cert",
+            "caption": "Http: Cert",
+            "description": "PEM client certificate file, optionally including the key.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "f4cd4c54-3ccc-482e-88be-8f7f47d3c2e9"
+        },
+        "6": {
+            "varname": "http_content_type",
+            "caption": "Http: Content Type",
+            "description": "Content-Type request header for the supplied data.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "f4f22b1d-425c-42cd-845e-c459730875b8"
+        },
+        "7": {
+            "varname": "http_cookie_jar",
+            "caption": "Http: Cookie Jar",
+            "description": "Read and save cookies in a Netscape cookie file.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "e1d19775-c20c-4b2b-9d5b-7bc68e186a28"
+        },
+        "8": {
+            "varname": "http_critical",
+            "caption": "Http: Critical",
+            "description": "Critical response time in seconds or durations. Supports Nagios ranges. Example: `1m30s`",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "8538e03e-fd70-4b3d-8036-38be79c90478"
+        },
+        "9": {
+            "varname": "http_data",
+            "caption": "Http: Data",
+            "description": "Request body as UTF-8 text.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "00f50edb-ea06-4105-b200-43d5fc4ba2b3"
+        },
+        "10": {
+            "varname": "http_data_file",
+            "caption": "Http: Data File",
+            "description": "Read the request body from this file instead of --data.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "928d1f04-f38f-4fe1-abe3-de2f6ea8db3d"
+        },
+        "11": {
+            "varname": "http_expect_body",
+            "caption": "Http: Expect Body",
+            "description": "Required substring in the body. Case-sensitive.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "d2788056-3c35-4b90-8573-624165eb9004"
+        },
+        "12": {
+            "varname": "http_expect_body_regex",
+            "caption": "Http: Expect Body Regex",
+            "description": "Required body pattern. Uses Python regular expressions. Case-sensitive by default.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "3267e6e5-2b9b-4a18-ae72-063deb0df851"
+        },
+        "13": {
+            "varname": "http_expect_body_regex_flags",
+            "caption": "Http: Expect Body Regex Flags",
+            "description": "Comma-separated flags: i (ignore case), s (dot matches newlines).",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "51054727-6635-48be-8654-1fc908b4d701"
+        },
+        "14": {
+            "varname": "http_expect_body_state",
+            "caption": "Http: Expect Body State",
+            "description": "State for failed body matches.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeDatalist",
+            "format": null,
+            "settings": {
+                "behavior": "strict",
+                "data_type": "string",
+                "datalist": "http_expect_body_state_list"
+            },
+            "uuid": "5e47b80e-7dff-4001-bcb8-0d47d3dee2be"
+        },
+        "15": {
+            "varname": "http_expect_header",
+            "caption": "Http: Expect Header",
+            "description": "Required response header as \"Name: regex\". Uses Python regular expressions. Names are case-insensitive, values case-sensitive. Can be specified multiple times.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeArray",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "a459426c-8fe5-402c-be13-af3cb13eebd8"
+        },
+        "16": {
+            "varname": "http_expect_status",
+            "caption": "Http: Expect Status",
+            "description": "Comma-separated acceptable HTTP status codes. Default: 200 through 399",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "f86cadaf-1f64-4c0e-a64a-439c29953f27"
+        },
+        "17": {
+            "varname": "http_header",
+            "caption": "Http: Header",
+            "description": "Request header as \"Name: value\". Can be specified multiple times.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeArray",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "78c1db5a-ed9b-46c1-a8ca-42dc2a82a59d"
+        },
+        "18": {
+            "varname": "http_http_version",
+            "caption": "Http: Http Version",
+            "description": "HTTP version. HTTP/3 requires QUIC and currently returns UNKNOWN.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeDatalist",
+            "format": null,
+            "settings": {
+                "behavior": "strict",
+                "data_type": "string",
+                "datalist": "http_http_version_list"
+            },
+            "uuid": "887575a2-4353-4cf2-a401-179b58d7ee05"
+        },
+        "19": {
+            "varname": "http_insecure",
+            "caption": "Http: Insecure?",
+            "description": "This option explicitly allows insecure SSL connections.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "07c990e6-a1e6-46da-aff7-0f8bd5d2e356"
+        },
+        "20": {
+            "varname": "http_invert_expect_body_regex",
+            "caption": "Http: Invert Expect Body Regex?",
+            "description": "Require that the body pattern does not match.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "507925b2-52c1-4f37-8a91-59dc154968e8"
+        },
+        "21": {
+            "varname": "http_key",
+            "caption": "Http: Key",
+            "description": "PEM private key file for --cert.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "389c7bb9-bad5-4f5d-9fa0-50150d88cfb6"
+        },
+        "22": {
+            "varname": "http_lengthy",
+            "caption": "Http: Lengthy?",
+            "description": "Extended reporting.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "262d05d2-b11e-410b-ba53-72860e2d49f3"
+        },
+        "23": {
+            "varname": "http_max_redirs",
+            "caption": "Http: Max Redirs",
+            "description": "Maximum redirects to follow.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "d86407d3-7d58-4810-a6cb-46e9dde8ba64"
+        },
+        "24": {
+            "varname": "http_method",
+            "caption": "Http: Method",
+            "description": "HTTP method. Default: GET, or POST with data",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "4a3ddfdc-6031-499b-8007-0e1a2bc691e6"
+        },
+        "25": {
+            "varname": "http_no_body",
+            "caption": "Http: No Body?",
+            "description": "Stop reading after the response headers.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "de18faeb-23f7-4932-b3f2-1bd2fd4a5ce8"
+        },
+        "26": {
+            "varname": "http_no_proxy",
+            "caption": "Http: No Proxy?",
+            "description": "Do not use a proxy, not even one the environment names.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "146484c7-dc50-4fac-a2ff-2088ef7715f6"
+        },
+        "27": {
+            "varname": "http_on_redirect",
+            "caption": "Http: On Redirect",
+            "description": "Report a state or follow redirects, optionally keeping the original host (sticky) or host and port (stickyport).",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeDatalist",
+            "format": null,
+            "settings": {
+                "behavior": "strict",
+                "data_type": "string",
+                "datalist": "http_on_redirect_list"
+            },
+            "uuid": "3b5672fa-9b9a-44ec-afd4-d0b1e0e90a0c"
+        },
+        "28": {
+            "varname": "http_page_size_max",
+            "caption": "Http: Page Size Max",
+            "description": "Maximum accepted response body size in bytes.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "fcd2aa4a-4e8f-487b-b42a-dc6980551992"
+        },
+        "29": {
+            "varname": "http_page_size_min",
+            "caption": "Http: Page Size Min",
+            "description": "Minimum accepted response body size in bytes.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "72cb2d21-4fcc-4a08-83af-1eb3dd2ff123"
+        },
+        "30": {
+            "varname": "http_resolve",
+            "caption": "Http: Resolve",
+            "description": "Override one direct connection address as host:port:addr.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "d109c228-b627-4b2e-a5ab-d7770122f8f9"
+        },
+        "31": {
+            "varname": "http_severity",
+            "caption": "Http: Severity",
+            "description": "State on network timeout.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeDatalist",
+            "format": null,
+            "settings": {
+                "behavior": "strict",
+                "data_type": "string",
+                "datalist": "http_severity_list"
+            },
+            "uuid": "c2c3e6b9-66cb-4b48-bfd9-6f284dd82581"
+        },
+        "32": {
+            "varname": "http_show_body",
+            "caption": "Http: Show Body?",
+            "description": "Include the response body in the output.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "0c33e616-c5ae-483a-a2c9-eae59c32dd95"
+        },
+        "33": {
+            "varname": "http_source_address",
+            "caption": "Http: Source Address",
+            "description": "Local IP address for outgoing connections.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "6adebdb5-9b7b-4144-b5b7-05b597904041"
+        },
+        "34": {
+            "varname": "http_timeout",
+            "caption": "Http: Timeout",
+            "description": "Network timeout in seconds.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "91cb57c6-2687-4c3d-8a0f-9d6d8e472390"
+        },
+        "35": {
+            "varname": "http_tls_min",
+            "caption": "Http: TLS Min",
+            "description": "Minimum TLS version.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeDatalist",
+            "format": null,
+            "settings": {
+                "behavior": "strict",
+                "data_type": "string",
+                "datalist": "http_tls_min_list"
+            },
+            "uuid": "f5c86d8e-2a0a-49cd-bafb-49a6805c1538"
+        },
+        "36": {
+            "varname": "http_url",
+            "caption": "Http: URL",
+            "description": "HTTP or HTTPS URL to check.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "da5c7bdf-4818-4886-abdc-36305600b2e7"
+        },
+        "37": {
+            "varname": "http_use_ipv4",
+            "caption": "Http: Use IPv4?",
+            "description": "Connect over IPv4 only.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "709db44e-de8f-4004-a713-bc3fb10d75c5"
+        },
+        "38": {
+            "varname": "http_use_ipv6",
+            "caption": "Http: Use IPv6?",
+            "description": "Connect over IPv6 only.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "b1e6078e-3396-43c0-8a24-6744b1a9733f"
+        },
+        "39": {
+            "varname": "http_user_agent",
+            "caption": "Http: User Agent",
+            "description": "User-Agent request header.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "ce65fb0b-87f3-4396-90ec-b30d56f174b5"
+        },
+        "40": {
+            "varname": "http_warning",
+            "caption": "Http: Warning",
+            "description": "Warning response time in seconds or durations. Supports Nagios ranges. Example: `5s`",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "visible"
+            },
+            "uuid": "28ff5252-6031-4380-90e0-532d9c819f6f"
+        }
+    }
+}

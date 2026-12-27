@@ -1,0 +1,590 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8; py-indent-offset: 4 -*-
+#
+# Author:  Linuxfabrik GmbH, Zurich, Switzerland
+# Contact: info (at) linuxfabrik (dot) ch
+#          https://www.linuxfabrik.ch/
+# License: The Unlicense, see LICENSE file.
+
+"""See the check's README for more details."""
+
+import argparse
+import ipaddress
+import os
+import re
+import socket
+import sys
+import time
+from http.cookiejar import CookieJar, MozillaCookieJar
+from importlib.util import find_spec
+from pathlib import Path
+
+import lib.args
+import lib.base
+import lib.human
+import lib.net
+import lib.txt
+import lib.url
+from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
+
+try:
+    import httpcore
+    import httpx
+except ImportError:
+    print('Python modules "httpcore" and "httpx" are required.')
+    sys.exit(STATE_UNKNOWN)
+
+__author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
+__version__ = '2026122701'
+
+DESCRIPTION = """Checks the availability and response time of an HTTP or HTTPS endpoint.
+Alerts when the endpoint is unreachable, the response time violates a threshold or
+the status, headers or body differ from expectations. Supports extended reporting
+via --lengthy."""
+
+PHASES = {
+    'dns': 'dns_time',
+    'connect': 'connect_time',
+    'tls': 'tls_time',
+    'ttfb': 'ttfb',
+    'transfer': 'transfer_time',
+}
+REDIRECT_STATES = {'ok': STATE_OK, 'warning': STATE_WARN, 'critical': STATE_CRIT}
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        lib.base.cu(message, traceback=False)
+
+
+def parse_args():
+    """Parse command line arguments using argparse."""
+    parser = Parser(
+        description=DESCRIPTION,
+        epilog=lib.args.epilog(__file__),
+        formatter_class=lib.args.HelpFormatter,
+        allow_abbrev=False,
+    )
+    parser.add_argument(
+        '-V',
+        '--version',
+        action='version',
+        version=f'%(prog)s: v{__version__} by {__author__}',
+    )
+    parser.add_argument(
+        '--accept-encoding',
+        help='Accept-Encoding request header. Default: %(default)s',
+        default='gzip, deflate',
+    )
+    parser.add_argument(
+        '--always-ok', help=lib.args.help('--always-ok'), action='store_true'
+    )
+    parser.add_argument('--auth-pass', help='Password for HTTP Basic authentication.')
+    parser.add_argument('--auth-user', help='Username for HTTP Basic authentication.')
+    parser.add_argument(
+        '--cert', help='PEM client certificate file, optionally including the key.'
+    )
+    parser.add_argument(
+        '--content-type', help='Content-Type request header for the supplied data.'
+    )
+    parser.add_argument(
+        '--cookie-jar', help='Read and save cookies in a Netscape cookie file.'
+    )
+    parser.add_argument(
+        '--critical',
+        help='Critical response time in seconds or durations. Supports Nagios ranges. Example: `1m30s`',
+    )
+    parser.add_argument('--data', help='Request body as UTF-8 text.')
+    parser.add_argument(
+        '--data-file', help='Read the request body from this file instead of --data.'
+    )
+    parser.add_argument(
+        '--expect-body', help='Required substring in the body. Case-sensitive.'
+    )
+    parser.add_argument(
+        '--expect-body-regex',
+        help='Required body pattern. Uses Python regular expressions. Case-sensitive by default.',
+    )
+    parser.add_argument(
+        '--expect-body-regex-flags',
+        help='Comma-separated flags: i (ignore case), s (dot matches newlines).',
+    )
+    parser.add_argument(
+        '--expect-body-state',
+        choices=['warning', 'critical'],
+        default='critical',
+        help='State for failed body matches. Default: %(default)s',
+    )
+    parser.add_argument(
+        '--expect-header',
+        action='append',
+        help='Required response header as "Name: regex". Uses Python regular expressions. '
+        'Names are case-insensitive, values case-sensitive. Can be specified multiple times.',
+    )
+    parser.add_argument(
+        '--expect-status',
+        help='Comma-separated acceptable HTTP status codes. Default: 200 through 399',
+    )
+    parser.add_argument(
+        '--header',
+        action='append',
+        help='Request header as "Name: value". Can be specified multiple times.',
+    )
+    parser.add_argument(
+        '--http-version',
+        choices=['1.1', '2', '3'],
+        default='1.1',
+        help='HTTP version. HTTP/3 requires QUIC and currently returns UNKNOWN. Default: %(default)s',
+    )
+    parser.add_argument(
+        '--insecure', help=lib.args.help('--insecure'), action='store_true'
+    )
+    parser.add_argument(
+        '--invert-expect-body-regex',
+        action='store_true',
+        help='Require that the body pattern does not match.',
+    )
+    parser.add_argument('--key', help='PEM private key file for --cert.')
+    parser.add_argument(
+        '--lengthy', help=lib.args.help('--lengthy'), action='store_true'
+    )
+    parser.add_argument(
+        '--max-redirs',
+        type=int,
+        default=5,
+        help='Maximum redirects to follow. Default: %(default)s',
+    )
+    parser.add_argument('--method', help='HTTP method. Default: GET, or POST with data')
+    parser.add_argument(
+        '--no-body',
+        action='store_true',
+        help='Stop reading after the response headers.',
+    )
+    parser.add_argument(
+        '--no-proxy',
+        help='Do not use a proxy, not even one the environment names.',
+        action='store_true',
+    )
+    parser.add_argument(
+        '--on-redirect',
+        choices=['ok', 'warning', 'critical', 'follow', 'sticky', 'stickyport'],
+        default='ok',
+        help='Report a state or follow redirects, optionally keeping the original host '
+        '(sticky) or host and port (stickyport). Default: %(default)s',
+    )
+    parser.add_argument(
+        '--page-size-max',
+        type=int,
+        help='Maximum accepted response body size in bytes.',
+    )
+    parser.add_argument(
+        '--page-size-min',
+        type=int,
+        help='Minimum accepted response body size in bytes.',
+    )
+    parser.add_argument(
+        '--resolve', help='Override one direct connection address as host:port:addr.'
+    )
+    parser.add_argument(
+        '--severity',
+        choices=['warn', 'crit'],
+        default='warn',
+        help='State on network timeout. Default: %(default)s',
+    )
+    parser.add_argument(
+        '--show-body',
+        action='store_true',
+        help='Include the response body in the output.',
+    )
+    parser.add_argument(
+        '--source-address', help='Local IP address for outgoing connections.'
+    )
+    parser.add_argument(
+        '--timeout',
+        type=int,
+        default=3,
+        help=lib.args.help('--timeout') + ' Default: %(default)s',
+    )
+    parser.add_argument(
+        '--tls-min', choices=['1.2', '1.3'], help='Minimum TLS version.'
+    )
+    parser.add_argument('--url', required=True, help='HTTP or HTTPS URL to check.')
+    parser.add_argument(
+        '--use-ipv4', action='store_true', help='Connect over IPv4 only.'
+    )
+    parser.add_argument(
+        '--use-ipv6', action='store_true', help='Connect over IPv6 only.'
+    )
+    parser.add_argument(
+        '--user-agent',
+        default='Linuxfabrik Monitoring Plugins',
+        help='User-Agent request header. Default: %(default)s',
+    )
+    parser.add_argument(
+        '--warning',
+        help='Warning response time in seconds or durations. Supports Nagios ranges. Example: `5s`',
+    )
+    args, _ = parser.parse_known_args()
+    return args
+
+
+def threshold(value):
+    """Keep bare seconds, including fractional seconds, intact."""
+    if value is None:
+        return None
+    if not value.strip():
+        lib.base.cu('Invalid response time duration.')
+    bounds = []
+    for bound in value.split(':'):
+        if re.search('[a-zA-Z]', bound):
+            if not re.fullmatch(r'@?-?(?:\d+[smhdDwWMY])+', bound):
+                lib.base.cu('Invalid response time duration.')
+            bound = lib.human.humanrange2seconds(bound)
+        bounds.append(bound)
+    return ':'.join(bounds)
+
+
+def headers(items):
+    for item in items or []:
+        name, separator, value = item.partition(':')
+        if not separator or not lib.url._HEADER_NAME_REGEX.fullmatch(name):
+            lib.base.cu('Expected a header in the form "Name: value".')
+        yield name, value.strip()
+
+
+def validate(args):
+    """Check all expectations before issuing a potentially state-changing request."""
+    if args.http_version == '3':
+        lib.base.cu('HTTP/3 is not supported by the installed HTTP stack.')
+    if args.http_version == '2' and not find_spec('h2'):
+        lib.base.cu('HTTP/2 requires the Python module "h2".')
+    if (args.auth_user is None) != (args.auth_pass is None):
+        lib.base.cu('Supply both --auth-user and --auth-pass.')
+    if args.key and not args.cert:
+        lib.base.cu('--key requires --cert.')
+    if args.data is not None and args.data_file is not None:
+        lib.base.cu('Choose either --data or --data-file.')
+    if args.use_ipv4 and args.use_ipv6:
+        lib.base.cu('Choose either --use-ipv4 or --use-ipv6.')
+    if not 0 < args.timeout <= lib.url.MAX_TIMEOUT or args.max_redirs < 0:
+        lib.base.cu('Invalid timeout or redirect limit.')
+    if (args.page_size_min or 0) < 0 or (
+        args.page_size_max is not None
+        and args.page_size_max < (args.page_size_min or 0)
+    ):
+        lib.base.cu('Invalid page size limits.')
+    args.method = (
+        args.method or ('POST' if args.data is not None or args.data_file else 'GET')
+    ).upper()
+    if not lib.url._HEADER_NAME_REGEX.fullmatch(args.method):
+        lib.base.cu('Invalid HTTP method.')
+    if (args.no_body or args.method == 'HEAD') and (
+        args.show_body
+        or any(
+            x is not None
+            for x in (
+                args.expect_body,
+                args.expect_body_regex,
+                args.page_size_min,
+                args.page_size_max,
+            )
+        )
+    ):
+        lib.base.cu('Body checks require a response body.')
+    if (
+        args.invert_expect_body_regex or args.expect_body_regex_flags
+    ) and args.expect_body_regex is None:
+        lib.base.cu('Body regex options require --expect-body-regex.')
+    flags = 0
+    if args.expect_body_regex_flags is not None:
+        for flag in args.expect_body_regex_flags.split(','):
+            if flag not in ('i', 's'):
+                lib.base.cu('Invalid --expect-body-regex-flags. Use i, s or i,s.')
+            flags |= re.I if flag == 'i' else re.S
+    if args.expect_body_regex is not None:
+        args.expect_body_regex = re.compile(args.expect_body_regex, flags)
+    args.expect_header = [
+        (name, re.compile(value)) for name, value in headers(args.expect_header)
+    ]
+    if args.expect_status is None:
+        args.expect_status = range(200, 400)
+    else:
+        args.expect_status = {int(code) for code in args.expect_status.split(',')}
+        if not all(100 <= code <= 599 for code in args.expect_status):
+            lib.base.cu('Invalid --expect-status.')
+    args.warning = threshold(args.warning)
+    args.critical = threshold(args.critical)
+    lib.base.get_state(0, args.warning, args.critical, _operator='range')
+    args.family = (
+        socket.AF_INET if args.use_ipv4 else socket.AF_INET6 if args.use_ipv6 else 0
+    )
+    if args.source_address:
+        version = ipaddress.ip_address(args.source_address).version
+        if (args.use_ipv4 and version != 4) or (args.use_ipv6 and version != 6):
+            lib.base.cu('Source address does not match IP family.')
+    if args.resolve:
+        host, port, address = args.resolve.split(':', 2)
+        if not host or not 0 < int(port) <= 65535:
+            lib.base.cu('Invalid --resolve. Use host:port:addr.')
+        args.resolve = (
+            host.lower(),
+            int(port),
+            str(ipaddress.ip_address(address.strip('[]'))),
+        )
+
+
+def route(backend, args, proxy):
+    """Constrain only the TCP peer. Keep the HTTP host, TLS SNI and verification name."""
+    connect = backend.connect_tcp
+
+    def connect_tcp(host, port, timeout=None, local_address=None, socket_options=None):
+        if not proxy and args.resolve and (host.lower(), port) == args.resolve[:2]:
+            host = args.resolve[2]
+        source = args.source_address or local_address
+        if not args.family:
+            return connect(host, port, timeout, source, socket_options)
+        start = time.monotonic()
+        addresses = lib.net.getaddrinfo(
+            host, port, family=args.family, socktype=socket.SOCK_STREAM, timeout=timeout
+        )
+        dns = time.monotonic() - start
+        for index, address in enumerate(addresses):
+            try:
+                stream = connect(address[4][0], port, timeout, source, socket_options)
+            except httpcore.ConnectError:
+                if index == len(addresses) - 1:
+                    raise
+            else:
+                backend.timings['dns'] = dns
+                return stream
+        raise httpcore.ConnectError('No address for the selected IP family.')
+
+    backend.connect_tcp = connect_tcp
+
+
+def request_headers(args):
+    supplied = list(headers(args.header))
+    names = {name.lower() for name, _ in supplied}
+    if names.intersection(
+        {'content-length', 'transfer-encoding', 'proxy-authorization'}
+    ):
+        lib.base.cu('Framing and proxy credentials are managed by the HTTP transport.')
+    for name, value in (
+        ('Accept-Encoding', args.accept_encoding),
+        ('Content-Type', args.content_type),
+        ('User-Agent', args.user_agent),
+    ):
+        if value is not None and name.lower() not in names:
+            supplied.append((name, value))
+    if any(lib.url._check_headers({name: value}) for name, value in supplied):
+        lib.base.cu('Invalid request header.')
+    return supplied
+
+
+def keep_host(response, original, keep_port):
+    """Apply sticky routing before the client derives cookies and redirect headers."""
+    if response.has_redirect_location:
+        destination = response.url.join(response.headers['location'])
+        port = destination.port
+        if keep_port:
+            port = original.port or (443 if original.scheme == 'https' else 80)
+        response.headers['location'] = str(
+            destination.copy_with(host=original.host, port=port)
+        )
+
+
+def fetch(args, jar, context):
+    """Use the library transport directly: fetch() always follows and re-encodes data."""
+    url = httpx.URL(args.url)
+    if url.scheme not in ('http', 'https') or not url.host or url.userinfo:
+        lib.base.cu('Use an HTTP or HTTPS URL without credentials.')
+    data = (
+        Path(args.data_file).read_bytes() if args.data_file is not None else args.data
+    )
+    request = httpx.Request(
+        args.method, url, headers=request_headers(args), content=data, cookies=jar
+    )
+    auth = None if args.auth_user is None else (args.auth_user, args.auth_pass)
+    timings = dict.fromkeys(PHASES, 0.0)
+    start = time.monotonic()
+    deadline = start + args.timeout
+    for hop in range(args.max_redirs + 1):
+        if request.url.scheme not in ('http', 'https') or request.url.userinfo:
+            lib.base.oao(
+                'Invalid redirect target.', STATE_CRIT, always_ok=args.always_ok
+            )
+        if args.cert and request.url.host != url.host:
+            lib.base.oao(
+                'Refused to send client certificate to another host.',
+                STATE_CRIT,
+                always_ok=args.always_ok,
+            )
+        proxy = lib.base.coe(lib.net.get_proxy(str(request.url), args.no_proxy))
+        transport, backend = lib.url._build_timing_transport(
+            context, args.http_version == '1.1', args.http_version == '2', proxy
+        )
+        if not backend:
+            lib.base.cu('The installed httpcore does not support phase timings.')
+        route(backend, args, proxy)
+        with httpx.Client(
+            transport=transport, cookies=jar, timeout=args.timeout, trust_env=False
+        ) as client:
+            if args.on_redirect not in REDIRECT_STATES:
+                lib.url._install_safe_redirect_stripping(client)
+            lib.url._apply_deadline(client, deadline)
+            if args.on_redirect in ('sticky', 'stickyport'):
+                client.event_hooks['response'].append(
+                    lambda response: keep_host(
+                        response, url, args.on_redirect == 'stickyport'
+                    )
+                )
+            response = client.send(
+                request, stream=True, auth=auth if hop == 0 else None
+            )
+            try:
+                redirect = (
+                    response.has_redirect_location
+                    and args.on_redirect not in REDIRECT_STATES
+                )
+                content = b''
+                if not redirect and not args.no_body and args.method != 'HEAD':
+                    content = lib.url._read_limited(
+                        response, lib.url.DEFAULT_MAX_BYTES, deadline
+                    )
+                for phase in PHASES:
+                    timings[phase] += backend.timings.get(phase, 0)
+                if not redirect:
+                    timings['total'] = time.monotonic() - start
+                    return response, content, timings, hop
+                request = response.next_request
+            finally:
+                response.close()
+    lib.base.oao('Maximum redirects exceeded.', STATE_CRIT, always_ok=args.always_ok)
+
+
+def report(args, response, content, timings, hops):
+    elapsed = timings['total']
+    status = response.status_code
+    size = len(content)
+    body = ''
+    if args.show_body or args.expect_body is not None or args.expect_body_regex:
+        if response.charset_encoding:
+            body = content.decode(response.charset_encoding, errors='replace')
+        else:
+            body = lib.txt.to_text(content, errors='strict_or_latin1')
+    findings = []
+    timing_state = lib.base.get_state(
+        elapsed, args.warning, args.critical, _operator='range'
+    )
+    if timing_state:
+        findings.append((timing_state, 'Response time outside threshold'))
+    if status not in args.expect_status:
+        findings.append(
+            (
+                STATE_CRIT,
+                'Failed to authenticate' if status == 401 else 'Unexpected status',
+            )
+        )
+    if response.has_redirect_location and args.on_redirect in ('warning', 'critical'):
+        findings.append((REDIRECT_STATES[args.on_redirect], 'Redirect'))
+    for name, pattern in args.expect_header:
+        if not any(pattern.search(v) for v in response.headers.get_list(name)):
+            findings.append((STATE_CRIT, f'Missing or unexpected {name} header'))
+    if args.page_size_min is not None and size < args.page_size_min:
+        findings.append((STATE_CRIT, 'Body too small'))
+    if args.page_size_max is not None and size > args.page_size_max:
+        findings.append((STATE_CRIT, 'Body too large'))
+    body_state = REDIRECT_STATES[args.expect_body_state]
+    if args.expect_body is not None and args.expect_body not in body:
+        findings.append((body_state, 'Expected text missing'))
+    if (
+        args.expect_body_regex
+        and bool(args.expect_body_regex.search(body)) == args.invert_expect_body_regex
+    ):
+        findings.append((body_state, 'Body regex expectation failed'))
+    msg = f'{response.http_version} {status}, {elapsed:.3f}s, {lib.human.bytes2human(size)}'
+    for state, text in findings:
+        msg += f'. {text} {lib.base.state2str(state)}'
+    perfdata = lib.base.get_perfdata(
+        'time', f'{elapsed:.6f}', 's', args.warning, args.critical, 0
+    )
+    for phase, label in PHASES.items():
+        perfdata += lib.base.get_perfdata(label, f'{timings[phase]:.6f}', 's', _min=0)
+    perfdata += lib.base.get_perfdata('size', size, 'B', _min=0)
+    perfdata += lib.base.get_perfdata('status_code', status)
+    if args.lengthy:
+        msg += f'\nRedirects followed: {hops}\n'
+        msg += ', '.join(f'{key.upper()}: {timings[key]:.3f}s' for key in PHASES)
+    if args.show_body:
+        if args.auth_pass:
+            body = body.replace(args.auth_pass, '[redacted]')
+        for name, value in response.request.headers.multi_items():
+            body = lib.url._hide_header_values(body, {name: value})
+        msg += '\n' + body
+    state = lib.base.get_worst(STATE_OK, *(state for state, _ in findings))
+    lib.base.oao(msg, state, perfdata, always_ok=args.always_ok)
+
+
+def main():
+    try:
+        args = parse_args()
+    except SystemExit:
+        sys.exit(STATE_UNKNOWN)
+    lib.url._import_httpx()
+    try:
+        validate(args)
+        context = lib.url._build_ssl_context(args.insecure, args.tls_min, None)
+        if args.cert:
+            # Never let OpenSSL prompt a non-interactive check for a passphrase.
+            context.load_cert_chain(args.cert, args.key, password=lambda: b'')
+        jar = CookieJar()
+        if args.cookie_jar:
+            jar = MozillaCookieJar(args.cookie_jar)
+            if os.path.exists(args.cookie_jar):
+                jar.load(ignore_discard=True)
+        result = fetch(args, jar, context)
+        if args.cookie_jar:
+            jar.save(ignore_discard=True)
+        report(args, *result)
+    except (
+        httpx.HTTPError,
+        lib.url._DeadlineError,
+        socket.timeout,
+        socket.gaierror,
+        lib.url._RefusedError,
+    ) as exc:
+        # A TCP timeout can arrive wrapped in ConnectError by the timing backend.
+        cause = exc
+        while cause:
+            if isinstance(
+                cause, (httpx.TimeoutException, lib.url._DeadlineError, socket.timeout)
+            ):
+                state = STATE_WARN if args.severity == 'warn' else STATE_CRIT
+                lib.base.oao(
+                    f'Timeout after {args.timeout}s.', state, always_ok=args.always_ok
+                )
+            cause = cause.__cause__
+        lib.base.oao(
+            f'HTTP request failed ({type(exc).__name__}).',
+            STATE_CRIT,
+            always_ok=args.always_ok,
+        )
+    except OSError as exc:
+        lib.base.cu(
+            f'Cannot read or write request files: {exc.strerror or type(exc).__name__}.',
+            traceback=False,
+        )
+    except (ValueError, re.error, httpx.InvalidURL, LookupError, OverflowError):
+        lib.base.cu('Invalid HTTP URL, request option or expectation.', traceback=False)
+    except ImportError:
+        lib.base.cu(
+            'Missing Python dependency. Install httpx with HTTP/2 support.',
+            traceback=False,
+        )
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception:
+        lib.base.cu('Unexpected HTTP check failure.', traceback=False)

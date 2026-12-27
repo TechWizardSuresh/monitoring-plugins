@@ -1,0 +1,6 @@
+---
+variants:
+  - linux
+
+overwrites:
+  '["ServiceTemplate"]["tpl-service-http"]["enable_perfdata"]': true
