@@ -50,6 +50,23 @@ MINUTE = 60
 
 SCENARIOS = [
     {
+        'id': 'ok-first-sighting-has-mtime-but-no-rate',
+        'size': 1000,
+        'history': [],
+        'params': '--perfdata=oldest',
+        'assert-retc': STATE_OK,
+        'assert-in': ['Waiting for more data.', "'oldest_mtime'="],
+        'assert-not-in': ["'growth'="],
+    },
+    {
+        'id': 'ok-growth-and-mtime',
+        'size': 1000,
+        'history': [(MINUTE, 1000)],
+        'params': '--perfdata=all',
+        'assert-retc': STATE_OK,
+        'assert-in': ["growing.log_mtime'=", "'growth'=0B"],
+    },
+    {
         'id': 'ok-first-sighting-waits',
         'size': 1000,
         'history': [],

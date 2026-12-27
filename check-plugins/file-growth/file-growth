@@ -14,6 +14,7 @@ import argparse
 import stat
 import statistics
 import sys
+from urllib.parse import quote
 
 import lib.args
 import lib.base
@@ -26,7 +27,7 @@ import lib.txt
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102402'
+__version__ = '2026122701'
 
 DESCRIPTION = """Checks how fast files grow or shrink, by comparing their size against
 the previous check runs and reporting the change as a rate per second. Supports glob
@@ -143,6 +144,14 @@ def parse_args():
         dest='PATTERN',
         default=DEFAULT_PATTERN,
     )
+    parser.add_argument(
+        '--perfdata',
+        help='Also report modification times in Unix seconds for all matches, '
+        'the youngest or the oldest. Default: off.',
+        dest='PERFDATA',
+        choices=['all', 'youngest', 'oldest'],
+    )
+
     parser.add_argument(
         '--perfdata-mode',
         help='Aggregation mode for performance data across matched files. '
@@ -261,6 +270,7 @@ def main():
             current.append(
                 {
                     'filename': item,
+                    'mtime': item_stat.st_mtime,
                     'size': item_stat.st_size,
                 }
             )
@@ -287,7 +297,7 @@ def main():
                     # size of the contents
                     if item.is_dir():
                         continue
-                    size = item.stat().st_size
+                    item_stat = item.stat()
                 except OSError:
                     # it is normal that files disappear while reading
                     continue
@@ -296,7 +306,8 @@ def main():
                         # the full UNC path; str() of the entry is a repr that names
                         # the class and the base name only
                         'filename': item.path,
-                        'size': size,
+                        'mtime': item_stat.st_mtime,
+                        'size': item_stat.st_size,
                     }
                 )
         else:
@@ -407,12 +418,26 @@ def main():
             crit_count += 1
         state = lib.base.get_worst(state, item['state'])
 
+    if args.PERFDATA and not args.NO_PERFDATA:
+        if args.PERFDATA == 'all':
+            for item in current:
+                label = quote(str(item['filename']), safe='', errors='surrogatepass')
+                perfdata += lib.base.get_perfdata(
+                    f'{label}_mtime', int(item['mtime']), 's'
+                )
+        else:
+            select = max if args.PERFDATA == 'youngest' else min
+            mtime = select(item['mtime'] for item in current)
+            perfdata += lib.base.get_perfdata(f'{args.PERFDATA}_mtime', int(mtime), 's')
+
     # build the message
     if waiting_count == len(current):
         # Nothing to compare against for any of them, on the first run or after
         # the state file was removed. The other checks that measure across runs
         # answer with this one sentence, so this one does too.
-        lib.base.oao('Waiting for more data.', STATE_OK, always_ok=args.ALWAYS_OK)
+        lib.base.oao(
+            'Waiting for more data.', STATE_OK, perfdata, always_ok=args.ALWAYS_OK
+        )
 
     # One clause per severity, naming how many files broke its rate range, so the
     # message says what was compared instead of repeating the range syntax.

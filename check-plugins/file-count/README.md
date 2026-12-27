@@ -38,8 +38,9 @@ This plugin is part of the file plugin group. Selecting files with globs, readin
 usage: file-count [-h] [-V] [--always-ok] [-c CRIT] [--filename FILENAME]
                   [--no-early-break] [--no-perfdata] [--only-dirs]
                   [--only-files] [--password PASSWORD] [--pattern PATTERN]
-                  [--timeout TIMEOUT] [--timerange TIMERANGE] [-u URL]
-                  [--username USERNAME] [-w WARN]
+                  [--perfdata {all,youngest,oldest}] [--timeout TIMEOUT]
+                  [--timerange TIMERANGE] [-u URL] [--username USERNAME]
+                  [-w WARN]
 
 Counts the number of files matching a glob pattern and alerts when the count
 exceeds the configured thresholds. Can filter by modification time range,
@@ -52,7 +53,8 @@ options:
   -h, --help            show this help message and exit
   -V, --version         show program's version number and exit
   --always-ok           Always returns OK.
-  -c, --critical CRIT   CRIT threshold for the number of matching files.
+  -c CRIT, --critical CRIT
+                        CRIT threshold for the number of matching files.
   --filename FILENAME   File or directory name to check (supports glob
                         patterns). Beware of recursive globs. Mutually
                         exclusive with --url.
@@ -70,14 +72,19 @@ options:
   --pattern PATTERN     SMB search pattern to match directory or file names.
                         Use `*` for multiple characters and `?` for a single
                         character. Does not support regex. Default: *
+  --perfdata {all,youngest,oldest}
+                        Also report modification times in Unix seconds for all
+                        matches, the youngest or the oldest. Counts every
+                        match. Default: off.
   --timeout TIMEOUT     Network timeout in seconds. Default: 3
   --timerange TIMERANGE
                         Only count files modified within this time range in
                         seconds.
-  -u, --url URL         SMB URL of the file or directory to check, starting
+  -u URL, --url URL     SMB URL of the file or directory to check, starting
                         with `smb://`. Mutually exclusive with --filename.
   --username USERNAME   Username for SMB authentication.
-  -w, --warning WARN    WARN threshold for the number of matching files.
+  -w WARN, --warning WARN
+                        WARN threshold for the number of matching files.
 
 Documentation:
 https://linuxfabrik.github.io/monitoring-plugins/check-plugins/file-count/
@@ -122,7 +129,8 @@ Found 1 matching file, in (0..1)
 
 | Name | Type | Description |
 |----|----|----|
-| file_count | Number | Count of files matching the glob pattern and filters. Capped at the highest threshold + 1 unless `--no-early-break` is given. |
+| file_count | Number | Count of files matching the glob pattern and filters. Capped at the highest threshold + 1 unless `--no-early-break` is given or modification times are collected. |
+| `<path>_mtime`, `youngest_mtime`, `oldest_mtime` | Seconds | Unix modification timestamp per percent-encoded path (`--perfdata=all`), maximum (`youngest`) or minimum (`oldest`). Off by default. |
 
 
 ## Credits, License

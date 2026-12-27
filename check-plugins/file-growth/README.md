@@ -15,7 +15,7 @@ Use it where a size threshold answers the wrong question. A log file that sits a
 * The default thresholds only alert on growth. Shrinking is measured and reported, and alerts once the threshold has a negative lower bound, for example `--warning=-1M:1M`.
 * `--count` defaults to 3, so a threshold has to be exceeded in three consecutive check runs before the check alerts. A single large write does not.
 * A second run within the same second reports the previous rate again instead of recalculating. Two measurements less than a second apart are not a rate.
-* Per-file performance data is only emitted when the check matches exactly one file. For a glob, use `--perfdata-mode` to get one aggregated series.
+* A per-file growth rate is only emitted when the check matches exactly one file. For a glob, use `--perfdata-mode` to get one aggregated series.
 * `--brief` hides the rows within the thresholds, `--lengthy` adds the current size and the number of stored measurements as columns. The two combine, and neither changes the state or the performance data.
 
 **Data Collection:**
@@ -46,6 +46,7 @@ Use it where a size threshold answers the wrong question. A log file that sits a
 usage: file-growth [-h] [-V] [--always-ok] [--brief] [--count COUNT] [-c CRIT]
                    [--filename FILENAME] [--lengthy] [--no-perfdata]
                    [--password PASSWORD] [--pattern PATTERN]
+                   [--perfdata {all,youngest,oldest}]
                    [--perfdata-mode {mean,median,None}] [--timeout TIMEOUT]
                    [-u URL] [--username USERNAME] [-w WARN]
 
@@ -75,7 +76,8 @@ options:
                         state, so this is safe to leave on.
   --count COUNT         Number of consecutive checks the threshold must be
                         exceeded before alerting. Default: 3
-  -c, --critical CRIT   CRIT threshold for the rate of change per second, in
+  -c CRIT, --critical CRIT
+                        CRIT threshold for the rate of change per second, in
                         human-readable format (base is always 1024; valid
                         qualifiers are B, KiB, MiB, GiB etc., see UNITS.md; a
                         value without a qualifier is a number of bytes). A
@@ -99,15 +101,19 @@ options:
                         names. Use `*` as a wildcard for multiple characters
                         and `?` for a single character. Does not support regex
                         patterns. Default: *
+  --perfdata {all,youngest,oldest}
+                        Also report modification times in Unix seconds for all
+                        matches, the youngest or the oldest. Default: off.
   --perfdata-mode {mean,median,None}
                         Aggregation mode for performance data across matched
                         files. Default: None
   --timeout TIMEOUT     Network timeout in seconds. Default: 3 (seconds)
-  -u, --url URL         URL of the file to check, starting with `smb://`.
+  -u URL, --url URL     URL of the file to check, starting with `smb://`.
                         Mutually exclusive with `--filename`. Example:
                         `--url=smb://server/share/path`.
   --username USERNAME   Username for SMB authentication.
-  -w, --warning WARN    WARN threshold for the rate of change per second, in
+  -w WARN, --warning WARN
+                        WARN threshold for the rate of change per second, in
                         human-readable format (base is always 1024; valid
                         qualifiers are B, KiB, MiB, GiB etc., see UNITS.md; a
                         value without a qualifier is a number of bytes). A
@@ -213,15 +219,16 @@ File              ! Growth   ! Size   ! Samples ! State
 
 ## Perfdata / Metrics
 
-Which series is emitted depends on how many files matched and on `--perfdata-mode`.
+Which growth series is emitted depends on how many files matched and on `--perfdata-mode`. Modification times are available even while the check waits for its second sample.
 
 | Name | Type | Description |
 |----|----|----|
 | growth | Bytes | Bytes per second the file gained or lost since the previous run. Emitted when exactly one file matched. Negative when the file shrank. |
 | mean-growth | Bytes | Mean rate of change across all matched files, with `--perfdata-mode=mean`. |
 | median-growth | Bytes | Median rate of change across all matched files, with `--perfdata-mode=median`. |
+| `<path>_mtime`, `youngest_mtime`, `oldest_mtime` | Seconds | Unix modification timestamp per percent-encoded path (`--perfdata=all`), maximum (`youngest`) or minimum (`oldest`). Off by default. |
 
-A glob that matches several files emits no performance data unless `--perfdata-mode` is given, so that a wildcard cannot fill the time series database with one series per file.
+A glob that matches several files emits no growth rate unless `--perfdata-mode` is given.
 
 
 ## Troubleshooting

@@ -11,6 +11,12 @@
                 },
                 "--no-default-files": {
                     "set_if": "$file_ownership_no_default_files$"
+                },
+                "--no-perfdata": {
+                    "set_if": "$file_ownership_no_perfdata$"
+                },
+                "--perfdata": {
+                    "value": "$file_ownership_perfdata$"
                 }
             },
             "command": "/usr/lib64/nagios/plugins/file-ownership",
@@ -28,6 +34,16 @@
                 },
                 {
                     "datafield_id": 3,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 4,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 5,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -86,11 +102,39 @@
                 "criticality": "C",
                 "file_ownership_always_ok": false,
                 "file_ownership_filename": [],
-                "file_ownership_no_default_files": false
+                "file_ownership_no_default_files": false,
+                "file_ownership_no_perfdata": false
             },
             "volatile": null,
             "zone": null,
             "uuid": "e024d226-fa9d-4784-ab9f-6127e51c8f71"
+        }
+    },
+    "DataList": {
+        "file_ownership_perfdata_list": {
+            "list_name": "file_ownership_perfdata_list",
+            "owner": "icinga-admin",
+            "entries": [
+                {
+                    "entry_name": "all",
+                    "entry_value": "All",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "youngest",
+                    "entry_value": "Youngest",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "oldest",
+                    "entry_value": "Oldest",
+                    "format": "string",
+                    "allowed_roles": null
+                }
+            ],
+            "uuid": "2dd47765-6192-4be7-8ce5-8d2f3da5fde4"
         }
     },
     "Datafield": {
@@ -122,6 +166,28 @@
             "format": null,
             "settings": {},
             "uuid": "1b0281c6-336c-40ee-857a-1b1da70ab768"
+        },
+        "4": {
+            "varname": "file_ownership_no_perfdata",
+            "caption": "File Ownership: No Perfdata?",
+            "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
+            "format": null,
+            "settings": {},
+            "uuid": "c1e855b3-86e6-469f-abfe-1266383bef32"
+        },
+        "5": {
+            "varname": "file_ownership_perfdata",
+            "caption": "File Ownership: Perfdata",
+            "description": "Also report modification times in Unix seconds for all matches, the youngest or the oldest. Default: off.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeDatalist",
+            "format": null,
+            "settings": {
+                "behavior": "strict",
+                "data_type": "string",
+                "datalist": "file_ownership_perfdata_list"
+            },
+            "uuid": "3a84f8bc-f03f-4e2a-9c67-1b02df4b88fe"
         }
     }
 }

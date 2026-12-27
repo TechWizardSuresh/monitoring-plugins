@@ -35,6 +35,9 @@
                 "--pattern": {
                     "value": "$file_age_pattern$"
                 },
+                "--perfdata": {
+                    "value": "$file_age_perfdata$"
+                },
                 "--perfdata-mode": {
                     "value": "$file_age_perfdata_mode$"
                 },
@@ -141,6 +144,11 @@
                     "datafield_id": 17,
                     "is_required": "n",
                     "var_filter": null
+                },
+                {
+                    "datafield_id": 18,
+                    "is_required": "n",
+                    "var_filter": null
                 }
             ],
             "imports": [],
@@ -188,6 +196,9 @@
                 "--pattern": {
                     "value": "$file_age_windows_pattern$"
                 },
+                "--perfdata": {
+                    "value": "$file_age_windows_perfdata$"
+                },
                 "--perfdata-mode": {
                     "value": "$file_age_windows_perfdata_mode$"
                 },
@@ -210,11 +221,6 @@
             "command": "C:\\Program Files\\icinga2\\sbin\\linuxfabrik\\file-age.exe",
             "disabled": false,
             "fields": [
-                {
-                    "datafield_id": 18,
-                    "is_required": "n",
-                    "var_filter": null
-                },
                 {
                     "datafield_id": 19,
                     "is_required": "n",
@@ -292,6 +298,16 @@
                 },
                 {
                     "datafield_id": 34,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 35,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 36,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -424,6 +440,31 @@
         }
     },
     "DataList": {
+        "file_age_perfdata_list": {
+            "list_name": "file_age_perfdata_list",
+            "owner": "icinga-admin",
+            "entries": [
+                {
+                    "entry_name": "all",
+                    "entry_value": "All",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "youngest",
+                    "entry_value": "Youngest",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "oldest",
+                    "entry_value": "Oldest",
+                    "format": "string",
+                    "allowed_roles": null
+                }
+            ],
+            "uuid": "b63a17d2-5ae6-46e6-b252-48a1cb80a60c"
+        },
         "file_age_perfdata_mode_list": {
             "list_name": "file_age_perfdata_mode_list",
             "owner": "icinga-admin",
@@ -448,6 +489,31 @@
                 }
             ],
             "uuid": "cd755bf6-aa81-42aa-a826-251868e6fda1"
+        },
+        "file_age_windows_perfdata_list": {
+            "list_name": "file_age_windows_perfdata_list",
+            "owner": "icinga-admin",
+            "entries": [
+                {
+                    "entry_name": "all",
+                    "entry_value": "All",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "youngest",
+                    "entry_value": "Youngest",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "oldest",
+                    "entry_value": "Oldest",
+                    "format": "string",
+                    "allowed_roles": null
+                }
+            ],
+            "uuid": "c80ebee7-7435-41e4-bbc2-8c4d7eab5d30"
         },
         "file_age_windows_perfdata_mode_list": {
             "list_name": "file_age_windows_perfdata_mode_list",
@@ -586,6 +652,19 @@
             "uuid": "d015d246-ec9a-4fb8-b77c-925dd8cfcdcd"
         },
         "12": {
+            "varname": "file_age_perfdata",
+            "caption": "File Age: Perfdata",
+            "description": "Also report modification times in Unix seconds for all matches, the youngest or the oldest. Default: off.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeDatalist",
+            "format": null,
+            "settings": {
+                "behavior": "strict",
+                "data_type": "string",
+                "datalist": "file_age_perfdata_list"
+            },
+            "uuid": "3612bb87-2fde-474b-8639-40e50c6aa34f"
+        },
+        "13": {
             "varname": "file_age_perfdata_mode",
             "caption": "File Age: Perfdata Mode",
             "description": "Aggregation mode for performance data across matched files.",
@@ -598,7 +677,7 @@
             },
             "uuid": "43ea9b0b-5a64-4a88-9360-c15f14758fe5"
         },
-        "13": {
+        "14": {
             "varname": "file_age_timeout",
             "caption": "File Age: Timeout",
             "description": "Network timeout in seconds.",
@@ -609,7 +688,7 @@
             },
             "uuid": "ff0a768d-e033-46c7-b925-a9bf3c9d93db"
         },
-        "14": {
+        "15": {
             "varname": "file_age_url",
             "caption": "File Age: URL",
             "description": "SMB URL of the file or directory to check, starting with `smb://`. Mutually exclusive with --filename.",
@@ -620,7 +699,7 @@
             },
             "uuid": "e0dda398-d65d-400b-9b49-b39e01ea3363"
         },
-        "15": {
+        "16": {
             "varname": "file_age_username",
             "caption": "File Age: Username",
             "description": "Username for SMB authentication.",
@@ -631,7 +710,7 @@
             },
             "uuid": "4a0e3109-defc-47bf-851f-58a1031de306"
         },
-        "16": {
+        "17": {
             "varname": "file_age_warning",
             "caption": "File Age: Warning",
             "description": "WARN threshold for the file age in seconds. Supports Nagios ranges. Example: `15:` alerts if a file is younger than 15 seconds.",
@@ -642,7 +721,7 @@
             },
             "uuid": "548c8675-a320-4b04-b307-ee888b8d4de2"
         },
-        "17": {
+        "18": {
             "varname": "file_age_warning_count",
             "caption": "File Age: Warning Count",
             "description": "WARN threshold for the number of files outside the warning age. Supports Nagios ranges. Example: `3:` alerts if fewer than 3 files are outside the warning age.",
@@ -653,7 +732,7 @@
             },
             "uuid": "7b7bea03-4457-436e-871b-eae3bbfe12b3"
         },
-        "18": {
+        "19": {
             "varname": "file_age_windows_always_ok",
             "caption": "File Age: Always OK?",
             "description": "Always returns OK.",
@@ -662,7 +741,7 @@
             "settings": {},
             "uuid": "c748bece-865e-4c61-9bb3-65e967ee3b99"
         },
-        "19": {
+        "20": {
             "varname": "file_age_windows_brief",
             "caption": "File Age: Brief?",
             "description": "Hide the rows that are within the thresholds and show only those in a WARN or CRIT state. Perfdata and alerting are unaffected: every item still emits performance data and still drives the overall check state, so this is safe to leave on.",
@@ -671,7 +750,7 @@
             "settings": {},
             "uuid": "6368b0b6-78cf-4cab-bc7f-a11934465ff6"
         },
-        "20": {
+        "21": {
             "varname": "file_age_windows_critical",
             "caption": "File Age: Critical",
             "description": "CRIT threshold for the file age in seconds. Supports Nagios ranges. Example: `20:` alerts if a file is younger than 20 seconds.",
@@ -682,7 +761,7 @@
             },
             "uuid": "60edd1d8-f739-416b-9542-e48ca30c5221"
         },
-        "21": {
+        "22": {
             "varname": "file_age_windows_critical_count",
             "caption": "File Age: Critical Count",
             "description": "CRIT threshold for the number of files outside the critical age. Supports Nagios ranges. Example: `2:` alerts if fewer than 2 files are outside the critical age.",
@@ -693,7 +772,7 @@
             },
             "uuid": "f45b814b-3d03-491c-96c8-39778307f756"
         },
-        "22": {
+        "23": {
             "varname": "file_age_windows_filename",
             "caption": "File Age: Filename",
             "description": "File or directory name to check (supports glob patterns). Beware of recursive globs. Mutually exclusive with --url.",
@@ -704,7 +783,7 @@
             },
             "uuid": "7312c465-2d0f-415a-8692-f7858d6164a5"
         },
-        "23": {
+        "24": {
             "varname": "file_age_windows_lengthy",
             "caption": "File Age: Lengthy?",
             "description": "Extended reporting.",
@@ -713,7 +792,7 @@
             "settings": {},
             "uuid": "af64f4a6-4504-4cfd-a3b7-1711a1843f54"
         },
-        "24": {
+        "25": {
             "varname": "file_age_windows_no_perfdata",
             "caption": "File Age: No Perfdata?",
             "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
@@ -722,7 +801,7 @@
             "settings": {},
             "uuid": "b6b46949-299c-4bfc-9c31-8436cff36933"
         },
-        "25": {
+        "26": {
             "varname": "file_age_windows_only_dirs",
             "caption": "File Age: Only Dirs?",
             "description": "Only consider directories, ignoring files.",
@@ -731,7 +810,7 @@
             "settings": {},
             "uuid": "78aa007f-b877-4a27-ad24-f6cb26c4029f"
         },
-        "26": {
+        "27": {
             "varname": "file_age_windows_only_files",
             "caption": "File Age: Only Files?",
             "description": "Only consider files, ignoring directories.",
@@ -740,7 +819,7 @@
             "settings": {},
             "uuid": "f5b05f6d-86f5-4d9d-9fa1-3da34b676612"
         },
-        "27": {
+        "28": {
             "varname": "file_age_windows_password",
             "caption": "File Age: Password",
             "description": "Password for SMB authentication.",
@@ -751,7 +830,7 @@
             },
             "uuid": "15b2aa44-a123-4842-a380-3e986bb81293"
         },
-        "28": {
+        "29": {
             "varname": "file_age_windows_pattern",
             "caption": "File Age: Pattern",
             "description": "SMB search pattern to match directory or file names. Use `*` for multiple characters and `?` for a single character. Does not support regex.",
@@ -762,7 +841,20 @@
             },
             "uuid": "f3fb0633-704a-4689-948f-434c1f065593"
         },
-        "29": {
+        "30": {
+            "varname": "file_age_windows_perfdata",
+            "caption": "File Age: Perfdata",
+            "description": "Also report modification times in Unix seconds for all matches, the youngest or the oldest. Default: off.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeDatalist",
+            "format": null,
+            "settings": {
+                "behavior": "strict",
+                "data_type": "string",
+                "datalist": "file_age_windows_perfdata_list"
+            },
+            "uuid": "36427b63-147a-4adb-b3ba-60dbed284555"
+        },
+        "31": {
             "varname": "file_age_windows_perfdata_mode",
             "caption": "File Age: Perfdata Mode",
             "description": "Aggregation mode for performance data across matched files.",
@@ -775,7 +867,7 @@
             },
             "uuid": "a3e9e36a-4bfd-4e02-b9d9-2a61c59bdc3c"
         },
-        "30": {
+        "32": {
             "varname": "file_age_windows_timeout",
             "caption": "File Age: Timeout",
             "description": "Network timeout in seconds.",
@@ -786,7 +878,7 @@
             },
             "uuid": "badb6221-2e6d-46a1-8c1c-2817ac29909c"
         },
-        "31": {
+        "33": {
             "varname": "file_age_windows_url",
             "caption": "File Age: URL",
             "description": "SMB URL of the file or directory to check, starting with `smb://`. Mutually exclusive with --filename.",
@@ -797,7 +889,7 @@
             },
             "uuid": "f0184858-07c4-4211-bdb5-b831e91999ba"
         },
-        "32": {
+        "34": {
             "varname": "file_age_windows_username",
             "caption": "File Age: Username",
             "description": "Username for SMB authentication.",
@@ -808,7 +900,7 @@
             },
             "uuid": "621e7d04-babc-4104-86b9-a04f21c84a25"
         },
-        "33": {
+        "35": {
             "varname": "file_age_windows_warning",
             "caption": "File Age: Warning",
             "description": "WARN threshold for the file age in seconds. Supports Nagios ranges. Example: `15:` alerts if a file is younger than 15 seconds.",
@@ -819,7 +911,7 @@
             },
             "uuid": "32b94cc4-00b5-4d02-a9ed-84ec69479310"
         },
-        "34": {
+        "36": {
             "varname": "file_age_windows_warning_count",
             "caption": "File Age: Warning Count",
             "description": "WARN threshold for the number of files outside the warning age. Supports Nagios ranges. Example: `3:` alerts if fewer than 3 files are outside the warning age.",

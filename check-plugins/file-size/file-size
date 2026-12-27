@@ -14,6 +14,7 @@ import argparse
 import stat
 import statistics
 import sys
+from urllib.parse import quote
 
 import lib.args
 import lib.base
@@ -24,7 +25,7 @@ import lib.txt
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102402'
+__version__ = '2026122701'
 
 DESCRIPTION = """Checks file sizes against configurable thresholds using human-readable units (e.g.
 25M, 1G). Supports glob patterns, SMB shares, and optional aggregation (mean or
@@ -115,6 +116,14 @@ def parse_args():
         default=DEFAULT_PATTERN,
     )
     parser.add_argument(
+        '--perfdata',
+        help='Also report modification times in Unix seconds for all matches, '
+        'the youngest or the oldest. Default: off.',
+        dest='PERFDATA',
+        choices=['all', 'youngest', 'oldest'],
+    )
+
+    parser.add_argument(
         '--perfdata-mode',
         help='Aggregation mode for performance data across matched files. '
         'Default: %(default)s',
@@ -192,6 +201,7 @@ def main():
             table_data.append(
                 {
                     'filename': item,
+                    'mtime': item_stat.st_mtime,
                     'size': item_stat.st_size,
                 }
             )
@@ -218,7 +228,7 @@ def main():
                     # size of the contents
                     if item.is_dir():
                         continue
-                    size = item.stat().st_size
+                    item_stat = item.stat()
                 except OSError:
                     # it is normal that files disappear while reading
                     continue
@@ -227,7 +237,8 @@ def main():
                         # the full UNC path; str() of the entry is a repr that names
                         # the class and the base name only
                         'filename': item.path,
-                        'size': size,
+                        'mtime': item_stat.st_mtime,
+                        'size': item_stat.st_size,
                     }
                 )
         else:
@@ -334,6 +345,18 @@ def main():
         perfdata += lib.base.get_perfdata(
             label='median-sizes', value=round(statistics.median(sizes)), uom='B'
         )
+
+    if args.PERFDATA and not args.NO_PERFDATA:
+        if args.PERFDATA == 'all':
+            for item in table_data:
+                label = quote(str(item['filename']), safe='', errors='surrogatepass')
+                perfdata += lib.base.get_perfdata(
+                    f'{label}_mtime', int(item['mtime']), 's'
+                )
+        else:
+            select = max if args.PERFDATA == 'youngest' else min
+            mtime = select(item['mtime'] for item in table_data)
+            perfdata += lib.base.get_perfdata(f'{args.PERFDATA}_mtime', int(mtime), 's')
 
     # over and out
     lib.base.oao(

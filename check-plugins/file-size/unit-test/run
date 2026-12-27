@@ -32,6 +32,18 @@ def tmpdir_with_files(**sizes):
 
 
 class TestCheck(unittest.TestCase):
+    def test_youngest_by_mtime_not_size(self):
+        tmpdir = tmpdir_with_files(old=4096, new=1024)
+        os.utime(os.path.join(tmpdir, 'old.bin'), (1700000000, 1500000000))
+        os.utime(os.path.join(tmpdir, 'new.bin'), (1500000000, 1600000000))
+        stdout, retc = self._run(
+            f'{tmpdir}/*.bin', '--perfdata=youngest', '--perfdata-mode=median'
+        )
+        self.assertEqual(retc, STATE_OK)
+        self.assertIn("'median-sizes'=2560B", stdout)
+        self.assertIn("'youngest_mtime'=1600000000s", stdout)
+        self.assertNotIn('1500000000s', stdout)
+
     def _run(self, filename, *extra):
         cmd = [sys.executable, '../file-size', '--filename', filename, *extra]
         stdout, stderr, retc = lib.base.coe(lib.shell.shell_exec(cmd))

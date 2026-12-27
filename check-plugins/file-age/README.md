@@ -42,6 +42,7 @@ usage: file-age [-h] [-V] [--always-ok] [--brief] [-c CRIT]
                 [--critical-count CRIT_COUNT] [--filename FILENAME]
                 [--lengthy] [--no-perfdata] [--only-dirs] [--only-files]
                 [--password PASSWORD] [--pattern PATTERN]
+                [--perfdata {all,youngest,oldest}]
                 [--perfdata-mode {mean,median,None}] [--timeout TIMEOUT]
                 [-u URL] [--username USERNAME] [-w WARN]
                 [--warning-count WARN_COUNT]
@@ -68,7 +69,8 @@ options:
                         alerting are unaffected: every item still emits
                         performance data and still drives the overall check
                         state, so this is safe to leave on.
-  -c, --critical CRIT   CRIT threshold for the file age in seconds. Supports
+  -c CRIT, --critical CRIT
+                        CRIT threshold for the file age in seconds. Supports
                         Nagios ranges. Example: `20:` alerts if a file is
                         younger than 20 seconds. Default: 31536000 (365 days)
   --critical-count CRIT_COUNT
@@ -90,14 +92,18 @@ options:
   --pattern PATTERN     SMB search pattern to match directory or file names.
                         Use `*` for multiple characters and `?` for a single
                         character. Does not support regex. Default: *
+  --perfdata {all,youngest,oldest}
+                        Also report modification times in Unix seconds for all
+                        matches, the youngest or the oldest. Default: off.
   --perfdata-mode {mean,median,None}
                         Aggregation mode for performance data across matched
                         files. Default: None
   --timeout TIMEOUT     Network timeout in seconds. Default: 3
-  -u, --url URL         SMB URL of the file or directory to check, starting
+  -u URL, --url URL     SMB URL of the file or directory to check, starting
                         with `smb://`. Mutually exclusive with --filename.
   --username USERNAME   Username for SMB authentication.
-  -w, --warning WARN    WARN threshold for the file age in seconds. Supports
+  -w WARN, --warning WARN
+                        WARN threshold for the file age in seconds. Supports
                         Nagios ranges. Example: `15:` alerts if a file is
                         younger than 15 seconds. Default: 2592000 (30 days)
   --warning-count WARN_COUNT
@@ -201,6 +207,7 @@ The `--perfdata-mode` parameter decides which aggregation mode is used. The chec
 |----|----|----|
 | mean-ages | Seconds | The mean (average) age across all matched files. Only with `--perfdata-mode=mean`. |
 | median-ages | Seconds | The median age across all matched files. Only with `--perfdata-mode=median`. |
+| `<path>_mtime`, `youngest_mtime`, `oldest_mtime` | Seconds | Unix modification timestamp per percent-encoded path (`--perfdata=all`), maximum (`youngest`) or minimum (`oldest`). Off by default. |
 
 
 ## Credits, License

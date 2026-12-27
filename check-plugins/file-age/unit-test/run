@@ -36,6 +36,28 @@ def touch(tmpdir, name, seconds_ago):
 
 
 class TestCheck(unittest.TestCase):
+    def test_all_includes_hidden_files_and_escapes_special_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for name in ("a' =.log", 'a_.log'):
+                touch(directory, name, 60)
+            cmd = [
+                sys.executable,
+                '../file-age',
+                f'--filename={directory}/*.log',
+                '--brief',
+                '--warning=120',
+                '--perfdata=all',
+                '--perfdata-mode=mean',
+            ]
+            stdout, stderr, retc = lib.base.coe(lib.shell.shell_exec(cmd))
+            self.assertEqual(stderr, '')
+            self.assertEqual(retc, STATE_OK, stdout)
+            self.assertIn("'mean-ages'=", stdout)
+            self.assertIn("a%27%20%3D.log_mtime'=", stdout)
+            self.assertIn("a_.log_mtime'=", stdout)
+            stdout, _, _ = lib.base.coe(lib.shell.shell_exec([*cmd, '--no-perfdata']))
+            self.assertNotIn('|', stdout)
+
     def test_case1_success(self):
         tmpdir = tempfile.mkdtemp()
         touch(tmpdir, 'file', 3)

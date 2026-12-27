@@ -108,10 +108,7 @@ is still within it and does not alert.
 
 ## Aggregation across many files
 
-`file-age`, `file-growth` and `file-size` take `--perfdata-mode` to collapse
-the performance data of a glob that matches many files into a single series,
-either `mean` or `median`. Without it, a glob over hundreds of files would
-write hundreds of series into the time series database on every run.
+`file-age`, `file-growth` and `file-size` take `--perfdata-mode` to report one series for a glob, either `mean` or `median`. Without it, only `file-growth` reports a rate, and only for a single match.
 
 The status message and the exit code are unaffected: every matched file is
 still checked against the thresholds and still shows up in the output table.
@@ -119,6 +116,21 @@ still checked against the thresholds and still shows up in the output table.
 `--perfdata-mode=None` is the same as not passing the parameter. It exists so
 the Icinga Director dropdown has an entry for "do not aggregate" rather than
 only an empty field.
+
+
+## Modification times
+
+All file plugins except `file-descriptors` can also report the last modification time (`mtime`) in whole seconds since the Unix epoch. This is a timestamp, not the age in seconds. Leave `--perfdata` unset to omit these series, or choose:
+
+* `--perfdata=youngest`: `youngest_mtime`, the largest timestamp.
+* `--perfdata=oldest`: `oldest_mtime`, the smallest timestamp.
+* `--perfdata=all`: `<path>_mtime` per path, percent-encoded so that special characters cannot break the metric. This can produce many series and exposes the paths to the monitoring backend.
+
+```bash
+./file-age --filename='/backup/*.gz' --perfdata=youngest --perfdata-mode=mean
+```
+
+The selection covers every match after filtering, even with `--brief`. No match means no timestamp. `file-count` needs a full scan for these metrics, so the count is exact even past the thresholds. `--no-perfdata` suppresses all metrics.
 
 
 ## These plugins are not in the sudoers file

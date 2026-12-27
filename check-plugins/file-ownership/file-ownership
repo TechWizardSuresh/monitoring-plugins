@@ -15,6 +15,7 @@ import grp
 import os
 import pwd
 import sys
+from urllib.parse import quote
 
 import lib.args
 import lib.base
@@ -22,7 +23,7 @@ import lib.disk
 from lib.globals import STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102401'
+__version__ = '2026122701'
 
 DESCRIPTION = """Verifies that critical system files have the expected owner and group. Ships with a
 built-in list of important files (GRUB, SSH, sudoers, PAM, cron, etc.) and supports
@@ -136,6 +137,21 @@ def parse_args():
         default=False,
     )
 
+    parser.add_argument(
+        '--no-perfdata',
+        help=lib.args.help('--no-perfdata'),
+        dest='NO_PERFDATA',
+        action='store_true',
+    )
+
+    parser.add_argument(
+        '--perfdata',
+        help='Also report modification times in Unix seconds for all matches, '
+        'the youngest or the oldest. Default: off.',
+        dest='PERFDATA',
+        choices=['all', 'youngest', 'oldest'],
+    )
+
     args, _ = parser.parse_known_args()
     return args
 
@@ -194,6 +210,7 @@ def check_file(file_spec, skip_symlink=False):
 
     return {
         'file': path,
+        'mtime': stat_info.st_mtime,
         'expected': f'{expected_owner}:{expected_group}',
         'found': f'{found_owner}:{found_group}{lib.base.state2str(file_state, prefix=" ")}',
         'state': file_state,
@@ -254,8 +271,21 @@ def main():
         header=['Path', 'Expected', 'Found'],
     )
 
+    perfdata = ''
+    if args.PERFDATA and not args.NO_PERFDATA:
+        if args.PERFDATA == 'all':
+            for path, mtime in {
+                row['file']: row['mtime'] for row in table_values
+            }.items():
+                label = quote(path, safe='', errors='surrogatepass')
+                perfdata += lib.base.get_perfdata(f'{label}_mtime', int(mtime), 's')
+        else:
+            select = max if args.PERFDATA == 'youngest' else min
+            mtime = select(row['mtime'] for row in table_values)
+            perfdata += lib.base.get_perfdata(f'{args.PERFDATA}_mtime', int(mtime), 's')
+
     # over and out
-    lib.base.oao(msg, state, always_ok=args.ALWAYS_OK)
+    lib.base.oao(msg, state, perfdata, always_ok=args.ALWAYS_OK)
 
 
 if __name__ == '__main__':

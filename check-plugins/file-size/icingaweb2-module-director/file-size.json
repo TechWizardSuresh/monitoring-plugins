@@ -23,6 +23,9 @@
                 "--pattern": {
                     "value": "$file_size_pattern$"
                 },
+                "--perfdata": {
+                    "value": "$file_size_perfdata$"
+                },
                 "--perfdata-mode": {
                     "value": "$file_size_perfdata_mode$"
                 },
@@ -101,6 +104,11 @@
                     "datafield_id": 12,
                     "is_required": "n",
                     "var_filter": null
+                },
+                {
+                    "datafield_id": 13,
+                    "is_required": "n",
+                    "var_filter": null
                 }
             ],
             "imports": [],
@@ -136,6 +144,9 @@
                 "--pattern": {
                     "value": "$file_size_windows_pattern$"
                 },
+                "--perfdata": {
+                    "value": "$file_size_windows_perfdata$"
+                },
                 "--perfdata-mode": {
                     "value": "$file_size_windows_perfdata_mode$"
                 },
@@ -155,11 +166,6 @@
             "command": "C:\\Program Files\\icinga2\\sbin\\linuxfabrik\\file-size.exe",
             "disabled": false,
             "fields": [
-                {
-                    "datafield_id": 13,
-                    "is_required": "n",
-                    "var_filter": null
-                },
                 {
                     "datafield_id": 14,
                     "is_required": "n",
@@ -212,6 +218,16 @@
                 },
                 {
                     "datafield_id": 24,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 25,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 26,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -334,6 +350,31 @@
         }
     },
     "DataList": {
+        "file_size_perfdata_list": {
+            "list_name": "file_size_perfdata_list",
+            "owner": "icinga-admin",
+            "entries": [
+                {
+                    "entry_name": "all",
+                    "entry_value": "All",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "youngest",
+                    "entry_value": "Youngest",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "oldest",
+                    "entry_value": "Oldest",
+                    "format": "string",
+                    "allowed_roles": null
+                }
+            ],
+            "uuid": "c54b39ac-41fb-42b2-8fc6-50f609f5ab91"
+        },
         "file_size_perfdata_mode_list": {
             "list_name": "file_size_perfdata_mode_list",
             "owner": "icinga-admin",
@@ -358,6 +399,31 @@
                 }
             ],
             "uuid": "ca7555dc-ce69-4d81-9a10-02502be6a41f"
+        },
+        "file_size_windows_perfdata_list": {
+            "list_name": "file_size_windows_perfdata_list",
+            "owner": "icinga-admin",
+            "entries": [
+                {
+                    "entry_name": "all",
+                    "entry_value": "All",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "youngest",
+                    "entry_value": "Youngest",
+                    "format": "string",
+                    "allowed_roles": null
+                },
+                {
+                    "entry_name": "oldest",
+                    "entry_value": "Oldest",
+                    "format": "string",
+                    "allowed_roles": null
+                }
+            ],
+            "uuid": "87ecc654-a666-46e7-847a-3eac61c7e90c"
         },
         "file_size_windows_perfdata_mode_list": {
             "list_name": "file_size_windows_perfdata_mode_list",
@@ -458,6 +524,19 @@
             "uuid": "5b028499-0953-4fc4-9f35-1e6282a76486"
         },
         "8": {
+            "varname": "file_size_perfdata",
+            "caption": "File Size: Perfdata",
+            "description": "Also report modification times in Unix seconds for all matches, the youngest or the oldest. Default: off.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeDatalist",
+            "format": null,
+            "settings": {
+                "behavior": "strict",
+                "data_type": "string",
+                "datalist": "file_size_perfdata_list"
+            },
+            "uuid": "997aeeba-4507-49f6-92e2-4e56cab2712a"
+        },
+        "9": {
             "varname": "file_size_perfdata_mode",
             "caption": "File Size: Perfdata Mode",
             "description": "Aggregation mode for performance data across matched files.",
@@ -470,7 +549,7 @@
             },
             "uuid": "be0b0a64-fd84-405b-98a3-0e0a97c81fcb"
         },
-        "9": {
+        "10": {
             "varname": "file_size_timeout",
             "caption": "File Size: Timeout",
             "description": "Network timeout in seconds.",
@@ -481,7 +560,7 @@
             },
             "uuid": "1ecb3316-e7dc-4b16-ae2a-b49edeeda976"
         },
-        "10": {
+        "11": {
             "varname": "file_size_url",
             "caption": "File Size: URL",
             "description": "URL of the file to check, starting with `smb://`. Mutually exclusive with `--filename`. Example: `--url smb://server/share/path`.",
@@ -492,7 +571,7 @@
             },
             "uuid": "697a0079-4297-41b1-9159-9a89126c0928"
         },
-        "11": {
+        "12": {
             "varname": "file_size_username",
             "caption": "File Size: Username",
             "description": "Username for SMB authentication.",
@@ -503,7 +582,7 @@
             },
             "uuid": "f2fca516-7655-46ab-bbf0-9f03825f7e71"
         },
-        "12": {
+        "13": {
             "varname": "file_size_warning",
             "caption": "File Size: Warning",
             "description": "WARN threshold for the file size in human-readable format (base is always 1024; valid qualifiers are B, KiB, MiB, GiB etc., see UNITS.md; a value without a qualifier is a number of bytes). Supports Nagios ranges. Example: `:1G` alerts if size is greater than 1 GiB.",
@@ -514,7 +593,7 @@
             },
             "uuid": "81630705-7df2-4ad3-9498-51fa3e5d7788"
         },
-        "13": {
+        "14": {
             "varname": "file_size_windows_always_ok",
             "caption": "File Size: Always OK?",
             "description": "Always returns OK.",
@@ -523,7 +602,7 @@
             "settings": {},
             "uuid": "38360153-ddcf-44c4-8aa9-e879826e05f9"
         },
-        "14": {
+        "15": {
             "varname": "file_size_windows_brief",
             "caption": "File Size: Brief?",
             "description": "Hide the rows that are within the thresholds and show only those in a WARN or CRIT state. Perfdata and alerting are unaffected: every item still emits performance data and still drives the overall check state, so this is safe to leave on.",
@@ -532,7 +611,7 @@
             "settings": {},
             "uuid": "17e8b1a1-6afc-4d19-b119-8f89baa20ed0"
         },
-        "15": {
+        "16": {
             "varname": "file_size_windows_critical",
             "caption": "File Size: Critical",
             "description": "CRIT threshold for the file size in human-readable format (base is always 1024; valid qualifiers are B, KiB, MiB, GiB etc., see UNITS.md; a value without a qualifier is a number of bytes). Supports Nagios ranges. Example: `:1G` alerts if size is greater than 1 GiB.",
@@ -543,7 +622,7 @@
             },
             "uuid": "dcaf9e8e-599d-4391-84ae-3850e1c8cc5f"
         },
-        "16": {
+        "17": {
             "varname": "file_size_windows_filename",
             "caption": "File Size: Filename",
             "description": "Path of the file to check. Supports glob patterns according to https://docs.python.org/3/library/glob.html. Recursive globs can cause high memory usage. Mutually exclusive with `-u` / `--url`. Example: `--filename /tmp/*.log`.",
@@ -554,7 +633,7 @@
             },
             "uuid": "cf224109-87ce-430a-8a39-9007fce38be0"
         },
-        "17": {
+        "18": {
             "varname": "file_size_windows_no_perfdata",
             "caption": "File Size: No Perfdata?",
             "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
@@ -563,7 +642,7 @@
             "settings": {},
             "uuid": "cb9a4986-8fba-4e4d-b8e0-46cd795631a6"
         },
-        "18": {
+        "19": {
             "varname": "file_size_windows_password",
             "caption": "File Size: Password",
             "description": "Password for SMB authentication.",
@@ -574,7 +653,7 @@
             },
             "uuid": "0fc3c701-dffe-49d7-931d-e63fffb393df"
         },
-        "19": {
+        "20": {
             "varname": "file_size_windows_pattern",
             "caption": "File Size: Pattern",
             "description": "Search string to match against SMB directory or file names. Use `*` as a wildcard for multiple characters and `?` for a single character. Does not support regex patterns.",
@@ -585,7 +664,20 @@
             },
             "uuid": "edd8c7a9-0096-4d0e-a36d-ed4cf0d65190"
         },
-        "20": {
+        "21": {
+            "varname": "file_size_windows_perfdata",
+            "caption": "File Size: Perfdata",
+            "description": "Also report modification times in Unix seconds for all matches, the youngest or the oldest. Default: off.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeDatalist",
+            "format": null,
+            "settings": {
+                "behavior": "strict",
+                "data_type": "string",
+                "datalist": "file_size_windows_perfdata_list"
+            },
+            "uuid": "8bd0fc46-33c1-443a-bc66-783e57ef0314"
+        },
+        "22": {
             "varname": "file_size_windows_perfdata_mode",
             "caption": "File Size: Perfdata Mode",
             "description": "Aggregation mode for performance data across matched files.",
@@ -598,7 +690,7 @@
             },
             "uuid": "0b298dfd-f1ee-4118-be27-ed83d85a0126"
         },
-        "21": {
+        "23": {
             "varname": "file_size_windows_timeout",
             "caption": "File Size: Timeout",
             "description": "Network timeout in seconds.",
@@ -609,7 +701,7 @@
             },
             "uuid": "0e65a7fb-4675-4c96-b151-cc7f28379628"
         },
-        "22": {
+        "24": {
             "varname": "file_size_windows_url",
             "caption": "File Size: URL",
             "description": "URL of the file to check, starting with `smb://`. Mutually exclusive with `--filename`. Example: `--url smb://server/share/path`.",
@@ -620,7 +712,7 @@
             },
             "uuid": "2fa58ba2-ce87-4a8c-9850-606c6959e010"
         },
-        "23": {
+        "25": {
             "varname": "file_size_windows_username",
             "caption": "File Size: Username",
             "description": "Username for SMB authentication.",
@@ -631,7 +723,7 @@
             },
             "uuid": "a1ec99b7-7b39-4016-b705-a63715d8d34d"
         },
-        "24": {
+        "26": {
             "varname": "file_size_windows_warning",
             "caption": "File Size: Warning",
             "description": "WARN threshold for the file size in human-readable format (base is always 1024; valid qualifiers are B, KiB, MiB, GiB etc., see UNITS.md; a value without a qualifier is a number of bytes). Supports Nagios ranges. Example: `:1G` alerts if size is greater than 1 GiB.",

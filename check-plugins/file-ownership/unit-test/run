@@ -35,6 +35,19 @@ MALFORMED = [
 class TestCheck(unittest.TestCase):
     check = '../file-ownership'
 
+    def test_mtime_skips_missing_and_deduplicates_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, 'file')
+            open(path, 'w').close()
+            os.utime(path, (1600000000, 1600000000))
+            spec = f'--filename=nosuchuser:nosuchgroup,{path}'
+            stdout, retc = self._run(
+                '--no-default-files', '--perfdata=all', spec, spec, spec + '.missing'
+            )
+            self.assertEqual(retc, STATE_WARN)
+            self.assertEqual(stdout.count("_mtime'="), 1)
+            self.assertIn("file_mtime'=1600000000s", stdout)
+
     def _run(self, *params):
         result = subprocess.run(  # nosec B603 - argv list, no shell
             [sys.executable, self.check, *params],

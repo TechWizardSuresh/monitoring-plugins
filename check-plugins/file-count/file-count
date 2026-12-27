@@ -13,6 +13,7 @@
 import argparse
 import stat
 import sys
+from urllib.parse import quote
 
 import lib.args
 import lib.base
@@ -23,7 +24,7 @@ import lib.txt
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102401'
+__version__ = '2026122701'
 
 DESCRIPTION = """Counts the number of files matching a glob pattern and alerts when the count exceeds
 the configured thresholds. Can filter by modification time range, restrict to files
@@ -126,6 +127,14 @@ def parse_args():
     )
 
     parser.add_argument(
+        '--perfdata',
+        help='Also report modification times in Unix seconds for all matches, '
+        'the youngest or the oldest. Counts every match. Default: off.',
+        dest='PERFDATA',
+        choices=['all', 'youngest', 'oldest'],
+    )
+
+    parser.add_argument(
         '--timeout',
         help=lib.args.help('--timeout') + ' Default: %(default)s',
         dest='TIMEOUT',
@@ -222,11 +231,21 @@ def main():
     now = lib.time.now()
     file_count = 0
     exceeded_threshold = False
+    mode = args.PERFDATA if not args.NO_PERFDATA else None
+    mtimes = {}
+
+    def record_mtime(path, mtime):
+        if mode == 'all':
+            label = quote(str(path), safe='', errors='surrogatepass')
+            mtimes[label] = mtime
+        else:
+            select = max if mode == 'youngest' else min
+            mtimes[mode] = select(mtimes.get(mode, mtime), mtime)
 
     # Determine if we can break early for performance. Breaking early caps the
     # count, and with it the perfdata, at the highest threshold + 1.
     early_break_at = None
-    if not args.NO_EARLY_BREAK:
+    if not args.NO_EARLY_BREAK and not mode:
         early_break_at = get_early_break_threshold(args.WARN, args.CRIT)
 
     if args.FILENAME:
@@ -250,6 +269,8 @@ def main():
                     continue
 
             file_count += 1
+            if mode:
+                record_mtime(item, stat_info.st_mtime)
 
             # Break early if we've exceeded the threshold because it makes no sense to count any
             # further, it just costs time and resources
@@ -288,6 +309,8 @@ def main():
                         continue
 
                 file_count += 1
+                if mode:
+                    record_mtime(item.path, stat_info.st_mtime)
 
                 # Break early if we've exceeded the threshold because it makes no sense to count any
                 # further, it just costs time and resources
@@ -339,6 +362,9 @@ def main():
         crit=args.CRIT,
         _min=0,
     )
+
+    for label, mtime in mtimes.items():
+        perfdata += lib.base.get_perfdata(f'{label}_mtime', int(mtime), 's')
 
     # over and out
     lib.base.oao(

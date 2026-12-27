@@ -37,8 +37,9 @@ This plugin is part of the file plugin group. Selecting files with globs, readin
 ```text
 usage: file-size [-h] [-V] [--always-ok] [--brief] [-c CRIT]
                  [--filename FILENAME] [--no-perfdata] [--password PASSWORD]
-                 [--pattern PATTERN] [--perfdata-mode {mean,median,None}]
-                 [--timeout TIMEOUT] [-u URL] [--username USERNAME] [-w WARN]
+                 [--pattern PATTERN] [--perfdata {all,youngest,oldest}]
+                 [--perfdata-mode {mean,median,None}] [--timeout TIMEOUT]
+                 [-u URL] [--username USERNAME] [-w WARN]
 
 Checks file sizes against configurable thresholds using human-readable units
 (e.g. 25M, 1G). Supports glob patterns, SMB shares, and optional aggregation
@@ -58,7 +59,8 @@ options:
                         alerting are unaffected: every item still emits
                         performance data and still drives the overall check
                         state, so this is safe to leave on.
-  -c, --critical CRIT   CRIT threshold for the file size in human-readable
+  -c CRIT, --critical CRIT
+                        CRIT threshold for the file size in human-readable
                         format (base is always 1024; valid qualifiers are B,
                         KiB, MiB, GiB etc., see UNITS.md; a value without a
                         qualifier is a number of bytes). Supports Nagios
@@ -78,15 +80,19 @@ options:
                         names. Use `*` as a wildcard for multiple characters
                         and `?` for a single character. Does not support regex
                         patterns. Default: *
+  --perfdata {all,youngest,oldest}
+                        Also report modification times in Unix seconds for all
+                        matches, the youngest or the oldest. Default: off.
   --perfdata-mode {mean,median,None}
                         Aggregation mode for performance data across matched
                         files. Default: None
   --timeout TIMEOUT     Network timeout in seconds. Default: 3 (seconds)
-  -u, --url URL         URL of the file to check, starting with `smb://`.
+  -u URL, --url URL     URL of the file to check, starting with `smb://`.
                         Mutually exclusive with `--filename`. Example: `--url
                         smb://server/share/path`.
   --username USERNAME   Username for SMB authentication.
-  -w, --warning WARN    WARN threshold for the file size in human-readable
+  -w WARN, --warning WARN
+                        WARN threshold for the file size in human-readable
                         format (base is always 1024; valid qualifiers are B,
                         KiB, MiB, GiB etc., see UNITS.md; a value without a
                         qualifier is a number of bytes). Supports Nagios
@@ -178,6 +184,7 @@ The `--perfdata-mode` parameter decides which aggregation mode is used. The chec
 |----|----|----|
 | mean-sizes | Bytes | The mean (average) size across all matched files. Only with `--perfdata-mode=mean`. |
 | median-sizes | Bytes | The median size across all matched files. Only with `--perfdata-mode=median`. |
+| `<path>_mtime`, `youngest_mtime`, `oldest_mtime` | Seconds | Unix modification timestamp per percent-encoded path (`--perfdata=all`), maximum (`youngest`) or minimum (`oldest`). Off by default. |
 
 
 ## Credits, License

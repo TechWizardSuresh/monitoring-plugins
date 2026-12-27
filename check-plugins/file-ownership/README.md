@@ -95,7 +95,8 @@ Default files checked:
 
 ```text
 usage: file-ownership [-h] [-V] [--always-ok] [--filename FILES]
-                      [--no-default-files]
+                      [--no-default-files] [--no-perfdata]
+                      [--perfdata {all,youngest,oldest}]
 
 Verifies that critical system files have the expected owner and group. Ships
 with a built-in list of important files (GRUB, SSH, sudoers, PAM, cron, etc.)
@@ -103,16 +104,23 @@ and supports custom entries. Alerts when the actual ownership does not match
 the expected values.
 
 options:
-  -h, --help          show this help message and exit
-  -V, --version       show program's version number and exit
-  --always-ok         Always returns OK.
-  --filename FILES    File to be checked. Format: `owner:group,path`. Can be
-                      specified multiple times. User-supplied entries are
-                      merged with the default file list. If the same path
-                      appears in both, the user-supplied entry wins. Example:
-                      `--filename root:root,/etc/passwd`.
-  --no-default-files  Only check files specified via `--filename`, skip the
-                      built-in default file list.
+  -h, --help            show this help message and exit
+  -V, --version         show program's version number and exit
+  --always-ok           Always returns OK.
+  --filename FILES      File to be checked. Format: `owner:group,path`. Can be
+                        specified multiple times. User-supplied entries are
+                        merged with the default file list. If the same path
+                        appears in both, the user-supplied entry wins.
+                        Example: `--filename root:root,/etc/passwd`.
+  --no-default-files    Only check files specified via `--filename`, skip the
+                        built-in default file list.
+  --no-perfdata         Suppress the performance data section from the output.
+                        The status message and the exit code are unaffected,
+                        so alerting keeps working while trending data is
+                        dropped.
+  --perfdata {all,youngest,oldest}
+                        Also report modification times in Unix seconds for all
+                        matches, the youngest or the oldest. Default: off.
 
 Documentation:
 https://linuxfabrik.github.io/monitoring-plugins/check-plugins/file-ownership/
@@ -163,7 +171,9 @@ Checking only specific files (no defaults):
 
 ## Perfdata / Metrics
 
-There is no perfdata.
+| Name | Type | Description |
+|----|----|----|
+| `<path>_mtime`, `youngest_mtime`, `oldest_mtime` | Seconds | Unix modification timestamp per percent-encoded path (`--perfdata=all`), maximum (`youngest`) or minimum (`oldest`). Off by default. |
 
 
 ## Credits, License

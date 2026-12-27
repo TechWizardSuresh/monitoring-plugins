@@ -32,6 +32,23 @@ def tmpdir_with_files(count):
 
 
 class TestCheck(unittest.TestCase):
+    def test_oldest_needs_every_match_beyond_threshold(self):
+        tmpdir = tmpdir_with_files(5)
+        os.utime(os.path.join(tmpdir, 'file4.log'), (1600000000, 1600000000))
+        stdout, retc = self._run(
+            f'{tmpdir}/*.log', '--warning=1', '--critical=2', '--perfdata=oldest'
+        )
+        self.assertEqual(retc, STATE_CRIT)
+        self.assertIn("'file_count'=5;1;2;0", stdout)
+        self.assertIn("'oldest_mtime'=1600000000s", stdout)
+
+    def test_no_timestamp_without_matches(self):
+        tmpdir = tmpdir_with_files(0)
+        stdout, retc = self._run(f'{tmpdir}/*.log', '--perfdata=youngest')
+        self.assertEqual(retc, STATE_OK)
+        self.assertIn("'file_count'=0", stdout)
+        self.assertNotIn('mtime', stdout)
+
     def _run(self, filename, *extra):
         cmd = [sys.executable, '../file-count', '--filename', filename, *extra]
         stdout, stderr, retc = lib.base.coe(lib.shell.shell_exec(cmd))
