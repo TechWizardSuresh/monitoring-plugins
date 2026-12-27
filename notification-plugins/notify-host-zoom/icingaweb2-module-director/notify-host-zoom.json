@@ -29,6 +29,9 @@
                 "--token": {
                     "value": "$notify_host_zoom_token$"
                 },
+                "--token-file": {
+                    "value": "$notify_host_zoom_token_file$"
+                },
                 "--url": {
                     "value": "$notify_host_zoom_url$"
                 }
@@ -78,11 +81,16 @@
                 },
                 {
                     "datafield_id": 9,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 10,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 11,
                     "is_required": "y",
                     "var_filter": null
                 }
@@ -147,11 +155,16 @@
                 },
                 {
                     "datafield_id": 9,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 10,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 11,
                     "is_required": "y",
                     "var_filter": null
                 }
@@ -291,6 +304,17 @@
             "uuid": "19874b5a-704a-4cc9-afbf-fc925c73068f"
         },
         "10": {
+            "varname": "notify_host_zoom_token_file",
+            "caption": "Notify Host Zoom: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "5f7f6223-6b4a-4723-a04e-31aebd533486"
+        },
+        "11": {
             "varname": "notify_host_zoom_url",
             "caption": "Notify Host Zoom: URL",
             "description": "Set the URL of the Zoom Incoming Webhook API.",

@@ -39,7 +39,7 @@ QuTScloud has no sensors: it reports its temperatures as 0°C and its disks with
 Shared across all QNAP plugins (run `<plugin> --help` for the full list):
 
 * `--url`: URL of the appliance, for example `--url=https://nas.example.com:443`.
-* `--username` / `--password`: credentials of the monitoring user.
+* `--username` and `--password-file` or `--password`: credentials of the monitoring user. The [password file](CREDENTIALS.md) takes precedence.
 * `--insecure`: skip TLS certificate verification, for the self-signed certificate QTS ships with.
 * `--no-proxy` / `--proxy`: bypass or name the proxy to reach the appliance through.
 * `--timeout`: network timeout in seconds.

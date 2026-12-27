@@ -70,7 +70,7 @@ Helpful resources:
 **Data Collection:**
 
 * Reads CSV data from the local filesystem (`--filename`), from an HTTP/HTTPS URL (`--url`), or from an SMB share (`--url=smb://...`)
-* HTTP and SMB sources support authentication via `--username` and `--password`
+* HTTP and SMB sources support authentication via `--username` and `--password-file` or `--password`
 * The CSV data is imported into a local SQLite database table named `data`
 * Column names and types are defined via `--columns-query` using SQLite `CREATE TABLE` syntax (the actual CSV header names are irrelevant, columns are mapped positionally)
 * Large CSV files are handled in chunks (`--chunksize`, default: 1000 rows) to avoid memory exhaustion
@@ -101,8 +101,9 @@ usage: csv-values [-h] [-V] [--always-ok] [--chunksize CHUNKSIZE]
                   [--critical-query CRITICAL_QUERY] [--delimiter DELIMITER]
                   [--filename FILENAME] [--insecure] [--newline NEWLINE]
                   [--no-perfdata] [--no-proxy] [--password PASSWORD]
-                  [--proxy PROXY] [--quotechar QUOTECHAR] [--skip-header]
-                  [--timeout TIMEOUT] [-u URL] [--username USERNAME] [-w WARN]
+                  [--password-file PASSWORD_FILE] [--proxy PROXY]
+                  [--quotechar QUOTECHAR] [--skip-header] [--timeout TIMEOUT]
+                  [-u URL] [--username USERNAME] [-w WARN]
                   [--warning-query WARNING_QUERY]
 
 Imports a CSV file (local, remote via URL, or from an SMB share) into a
@@ -152,6 +153,14 @@ options:
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   SMB or HTTP Basic Auth Password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

@@ -28,7 +28,7 @@ Checks if screens attached to Grassfish digital signage players are on or off vi
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/grassfish-screens> |
 | Nagios/Icinga Check Name              | `check_grassfish_screens` |
 | Check Interval Recommendation         | Every 8 hours |
-| Can be called without parameters      | No (`--hostname` and `--token` are required) |
+| Can be called without parameters      | No (`--hostname` and (`--token` or `--token-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Uses State File                       | `$TEMP/linuxfabrik-monitoring-plugins-grassfish-screens.db` |
@@ -45,7 +45,8 @@ usage: grassfish-screens [-h] [-V] [--always-ok] [--api-version API_VERSION]
                          -H HOSTNAME [--insecure] [--is-installed {yes,no}]
                          [--is-licensed {yes,no}] [--lengthy] [--no-perfdata]
                          [--no-proxy] [--port PORT] [--proxy PROXY]
-                         [--timeout TIMEOUT] --token TOKEN
+                         [--timeout TIMEOUT] [--token TOKEN]
+                         [--token-file TOKEN_FILE]
                          [--transfer-status {complete,overdue,pending}]
                          [-u URL] [-w WARN]
 
@@ -108,6 +109,10 @@ options:
                         `--proxy=http://proxy.example.com:3128`.
   --timeout TIMEOUT     Network timeout in seconds. Default: 8 (seconds)
   --token TOKEN         Grassfish API token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
   --transfer-status {complete,overdue,pending}
                         Filter by data transfer status. Can be specified
                         multiple times.

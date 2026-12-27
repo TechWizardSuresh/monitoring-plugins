@@ -7,7 +7,7 @@ Checks if a newer version of WildFly is available by comparing the installed ver
 
 **Important Notes:**
 
-* `--username` and `--password` of a management user are required (same `ManagementRealm` user the other WildFly plugins use).
+* `--username` and `--password` or `--password-file` of a management user are required (same `ManagementRealm` user the other WildFly plugins use).
 * Only stable releases are considered. GitHub's "latest release" endpoint returns the most recent non-prerelease, non-draft release, and WildFly flags its `.Beta`, `.CR` and `.Alpha` tags as prereleases, so they are skipped.
 * The comparison ignores the version qualifier (`.Final`), so `40.0.0.Final` is compared as `40.0.0`.
 * Behind a proxy that inspects TLS, add the CA of the proxy to the system trust store: the certificate of GitHub is always verified, also with `--insecure`.
@@ -15,7 +15,7 @@ Checks if a newer version of WildFly is available by comparing the installed ver
 **Data Collection:**
 
 * Queries the WildFly management API for `product-version` (falls back to `release-version` if `product-version` is not available)
-* Authenticates via HTTP Digest Auth (`--username`, `--password`)
+* Authenticates via HTTP Digest Auth (`--username`, `--password-file` or `--password`)
 * Queries the GitHub releases API for the latest release of `wildfly/wildfly`
 * Caches the latest version information locally to reduce API calls (default: 24 hours)
 
@@ -27,7 +27,7 @@ Checks if a newer version of WildFly is available by comparing the installed ver
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/wildfly-version> |
 | Nagios/Icinga Check Name              | `check_wildfly_version` |
 | Check Interval Recommendation         | Every day |
-| Can be called without parameters      | No (`--username` and `--password` are required) |
+| Can be called without parameters      | No (`--username` and (`--password` or `--password-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Uses State File                       | `$TEMP/linuxfabrik-monitoring-plugins-cache.db` |
@@ -39,7 +39,8 @@ Checks if a newer version of WildFly is available by comparing the installed ver
 usage: wildfly-version [-h] [-V] [--always-ok] [--cache-expire CACHE_EXPIRE]
                        [--insecure] [--instance INSTANCE]
                        [--mode {standalone,domain}] [--no-perfdata]
-                       [--no-proxy] [--node NODE] -p PASSWORD [--proxy PROXY]
+                       [--no-proxy] [--node NODE] [-p PASSWORD]
+                       [--password-file PASSWORD_FILE] [--proxy PROXY]
                        [--timeout TIMEOUT] [--url URL] [--username USERNAME]
 
 Checks if a newer version of WildFly is available by comparing the installed
@@ -69,6 +70,14 @@ options:
   --node NODE           WildFly node (host) when running in domain mode.
   -p, --password PASSWORD
                         WildFly management API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

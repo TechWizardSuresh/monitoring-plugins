@@ -11,6 +11,9 @@
                 "--icinga-password": {
                     "value": "$feed_icinga_password$"
                 },
+                "--icinga-password-file": {
+                    "value": "$feed_icinga_password_file$"
+                },
                 "--icinga-service-name": {
                     "value": "$feed_icinga_service_name$"
                 },
@@ -117,6 +120,11 @@
                     "datafield_id": 14,
                     "is_required": "n",
                     "var_filter": null
+                },
+                {
+                    "datafield_id": 15,
+                    "is_required": "n",
+                    "var_filter": null
                 }
             ],
             "imports": [],
@@ -199,7 +207,7 @@
         "2": {
             "varname": "feed_icinga_callback",
             "caption": "Feed: Icinga Callback?",
-            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` and `--icinga-service-name`.",
+            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` or `--icinga-password-file` and `--icinga-service-name`.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
             "format": null,
             "settings": {},
@@ -217,6 +225,17 @@
             "uuid": "56df0b75-e829-4cbc-8734-2ab9c8863098"
         },
         "4": {
+            "varname": "feed_icinga_password_file",
+            "caption": "Feed: Icinga Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--icinga-password`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "35cc85e2-57eb-4af5-a2fc-0e16cf3f6c55"
+        },
+        "5": {
             "varname": "feed_icinga_service_name",
             "caption": "Feed: Icinga Service Name",
             "description": "Unique name of the service running this check, as the monitoring server knows it. Take it from the `__name` service attribute. Example: `monitoring-server!my-service-name`.",
@@ -227,7 +246,7 @@
             },
             "uuid": "6c0cd753-5fba-44d4-bcdd-8083aba9bfc6"
         },
-        "5": {
+        "6": {
             "varname": "feed_icinga_url",
             "caption": "Feed: Icinga URL",
             "description": "Monitoring server API URL. Example: `https://monitoring.example.com:5665`.",
@@ -238,7 +257,7 @@
             },
             "uuid": "3da65420-a012-4a4b-a085-ee56e46bb053"
         },
-        "6": {
+        "7": {
             "varname": "feed_icinga_username",
             "caption": "Feed: Icinga Username",
             "description": "Monitoring server API username.",
@@ -249,7 +268,7 @@
             },
             "uuid": "b298041b-9b00-4af1-a864-c14b5ec4d3d7"
         },
-        "7": {
+        "8": {
             "varname": "feed_insecure",
             "caption": "Feed: Insecure?",
             "description": "This option explicitly allows insecure SSL connections.",
@@ -258,7 +277,7 @@
             "settings": {},
             "uuid": "94bde256-d585-473c-a9aa-ed4aa0c8f9b4"
         },
-        "8": {
+        "9": {
             "varname": "feed_latest",
             "caption": "Feed: Latest?",
             "description": "Return the newest feed item, even if its timestamp is in the future.",
@@ -267,7 +286,7 @@
             "settings": {},
             "uuid": "36fe1cec-c5e6-45ce-b938-67e416aded0d"
         },
-        "9": {
+        "10": {
             "varname": "feed_no_proxy",
             "caption": "Feed: No Proxy?",
             "description": "Do not use a proxy, not even one the environment names. Overrides `--proxy`.",
@@ -276,7 +295,7 @@
             "settings": {},
             "uuid": "cb751859-4ca5-483f-af0b-4525e94ba1eb"
         },
-        "10": {
+        "11": {
             "varname": "feed_no_summary",
             "caption": "Feed: No Summary?",
             "description": "Suppress the feed item summary in the output.",
@@ -285,7 +304,7 @@
             "settings": {},
             "uuid": "a62a5d95-5582-4fd0-b065-176c41c0d2fc"
         },
-        "11": {
+        "12": {
             "varname": "feed_proxy",
             "caption": "Feed: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -296,7 +315,7 @@
             },
             "uuid": "ef51e144-6207-4350-a3a1-9b2bbbda9a49"
         },
-        "12": {
+        "13": {
             "varname": "feed_timeout",
             "caption": "Feed: Timeout",
             "description": "Network timeout in seconds.",
@@ -307,7 +326,7 @@
             },
             "uuid": "93033916-6a35-4e5b-b59c-8cd37bc12a60"
         },
-        "13": {
+        "14": {
             "varname": "feed_url",
             "caption": "Feed: URL",
             "description": "RSS or Atom feed URL.",
@@ -318,7 +337,7 @@
             },
             "uuid": "57ac7a2e-8512-4545-a294-4b2d42c94fd7"
         },
-        "14": {
+        "15": {
             "varname": "feed_warning",
             "caption": "Feed: Warning",
             "description": "Time window in minutes during which new feed entries trigger a warning.",

@@ -26,6 +26,9 @@
                 "--mail-password": {
                     "value": "$notify_service_mail_mail_password$"
                 },
+                "--mail-password-file": {
+                    "value": "$notify_service_mail_mail_password_file$"
+                },
                 "--mail-port": {
                     "value": "$notify_service_mail_mail_port$"
                 },
@@ -125,7 +128,7 @@
                 },
                 {
                     "datafield_id": 10,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -135,7 +138,7 @@
                 },
                 {
                     "datafield_id": 12,
-                    "is_required": "n",
+                    "is_required": "y",
                     "var_filter": null
                 },
                 {
@@ -175,26 +178,31 @@
                 },
                 {
                     "datafield_id": 20,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 21,
-                    "is_required": "n",
-                    "var_filter": null
-                },
-                {
-                    "datafield_id": 22,
                     "is_required": "y",
                     "var_filter": null
                 },
                 {
-                    "datafield_id": 23,
+                    "datafield_id": 22,
                     "is_required": "n",
                     "var_filter": null
                 },
                 {
+                    "datafield_id": 23,
+                    "is_required": "y",
+                    "var_filter": null
+                },
+                {
                     "datafield_id": 24,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 25,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -264,7 +272,7 @@
                 },
                 {
                     "datafield_id": 10,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -274,7 +282,7 @@
                 },
                 {
                     "datafield_id": 12,
-                    "is_required": "n",
+                    "is_required": "y",
                     "var_filter": null
                 },
                 {
@@ -314,26 +322,31 @@
                 },
                 {
                     "datafield_id": 20,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 21,
-                    "is_required": "n",
-                    "var_filter": null
-                },
-                {
-                    "datafield_id": 22,
                     "is_required": "y",
                     "var_filter": null
                 },
                 {
-                    "datafield_id": 23,
+                    "datafield_id": 22,
                     "is_required": "n",
                     "var_filter": null
                 },
                 {
+                    "datafield_id": 23,
+                    "is_required": "y",
+                    "var_filter": null
+                },
+                {
                     "datafield_id": 24,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 25,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -503,6 +516,17 @@
             "uuid": "c13a5c73-75ac-4430-a1e4-9499dc6994d1"
         },
         "9": {
+            "varname": "notify_service_mail_mail_password_file",
+            "caption": "Notify Service Mail: Mail Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--mail-password`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "dc3ad16a-e371-46c4-aef4-4ae560b242e1"
+        },
+        "10": {
             "varname": "notify_service_mail_mail_port",
             "caption": "Notify Service Mail: Mail Port",
             "description": "Set the mail server port.",
@@ -513,7 +537,7 @@
             },
             "uuid": "3a8c0a64-7096-48d9-b4cd-fc8ba1414d67"
         },
-        "10": {
+        "11": {
             "varname": "notify_service_mail_mail_recipient",
             "caption": "Notify Service Mail: Mail Recipient",
             "description": "Set the mail recipient.",
@@ -524,7 +548,7 @@
             },
             "uuid": "9cb3c90b-c98d-4944-a01b-d945117a9d5c"
         },
-        "11": {
+        "12": {
             "varname": "notify_service_mail_mail_sender",
             "caption": "Notify Service Mail: Mail Sender",
             "description": "Set the mail sender.",
@@ -535,7 +559,7 @@
             },
             "uuid": "47101b19-a796-49a0-8250-e0be667f0019"
         },
-        "12": {
+        "13": {
             "varname": "notify_service_mail_mail_server",
             "caption": "Notify Service Mail: Mail Server",
             "description": "Set the mail server.",
@@ -546,7 +570,7 @@
             },
             "uuid": "07602521-0369-4799-8a8e-7205fd1b3c0b"
         },
-        "13": {
+        "14": {
             "varname": "notify_service_mail_mail_user",
             "caption": "Notify Service Mail: Mail User",
             "description": "Set the mail server login user.",
@@ -557,7 +581,7 @@
             },
             "uuid": "fe4da4ed-4260-435e-b42d-8c4035bb3fb5"
         },
-        "14": {
+        "15": {
             "varname": "notify_service_mail_notes",
             "caption": "Notify Service Mail: Notes",
             "description": "Set the notes.",
@@ -568,7 +592,7 @@
             },
             "uuid": "febd67ec-becb-4045-aa4e-dd670b743658"
         },
-        "15": {
+        "16": {
             "varname": "notify_service_mail_notes_url",
             "caption": "Notify Service Mail: Notes URL",
             "description": "Set the notes url.",
@@ -579,7 +603,7 @@
             },
             "uuid": "ba4b03ed-2345-454a-8d7c-0d00a88427c4"
         },
-        "16": {
+        "17": {
             "varname": "notify_service_mail_notification_author",
             "caption": "Notify Service Mail: Notification Author",
             "description": "Set the author of the comment ($notification.author$).",
@@ -590,7 +614,7 @@
             },
             "uuid": "0607000a-38f8-408a-ba85-067b1528e4fa"
         },
-        "17": {
+        "18": {
             "varname": "notify_service_mail_notification_comment",
             "caption": "Notify Service Mail: Notification Comment",
             "description": "Set the comment ($notification.comment$).",
@@ -601,7 +625,7 @@
             },
             "uuid": "00741188-58d2-4ff6-8b25-45cb6caa8d16"
         },
-        "18": {
+        "19": {
             "varname": "notify_service_mail_notification_type",
             "caption": "Notify Service Mail: Notification Type",
             "description": "Set the type of notification ($notification.type$). Example: `--notification-type=PROBLEM`.",
@@ -612,7 +636,7 @@
             },
             "uuid": "deb99df3-e212-472b-bacc-443b8574436b"
         },
-        "19": {
+        "20": {
             "varname": "notify_service_mail_perfdata",
             "caption": "Notify Service Mail: Perfdata",
             "description": "Set the perfdata.",
@@ -623,7 +647,7 @@
             },
             "uuid": "6a7f991b-7d30-4866-801a-50db70409546"
         },
-        "20": {
+        "21": {
             "varname": "notify_service_mail_service_displayname",
             "caption": "Notify Service Mail: Service Displayname",
             "description": "Set the display name of the service ($service.display_name$).",
@@ -634,7 +658,7 @@
             },
             "uuid": "7f81c37d-605c-4c41-9db9-caaed198f8db"
         },
-        "21": {
+        "22": {
             "varname": "notify_service_mail_service_output",
             "caption": "Notify Service Mail: Service Output",
             "description": "Set the service output ($service.output$).",
@@ -645,7 +669,7 @@
             },
             "uuid": "58ef650d-fa0d-4019-a823-1cb1f279fd1f"
         },
-        "22": {
+        "23": {
             "varname": "notify_service_mail_service_state",
             "caption": "Notify Service Mail: Service State",
             "description": "Set the service state ($service.state$).",
@@ -656,7 +680,7 @@
             },
             "uuid": "96c25daf-e85f-43fa-b09e-7a59387dee76"
         },
-        "23": {
+        "24": {
             "varname": "notify_service_mail_servicename",
             "caption": "Notify Service Mail: Servicename",
             "description": "Set the servicename ($service.name$).",
@@ -667,7 +691,7 @@
             },
             "uuid": "e4357877-605f-41c7-9641-22113897847a"
         },
-        "24": {
+        "25": {
             "varname": "notify_service_mail_short",
             "caption": "Notify Service Mail: Short?",
             "description": "Send a short message. This can be useful when using an SMS relay, for example.",

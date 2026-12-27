@@ -44,6 +44,7 @@ object ApiUser "linuxfabrik-check-api-user" {
 ```text
 usage: feed [-h] [-V] [--always-ok] [--icinga-callback]
             [--icinga-password ICINGA_PASSWORD]
+            [--icinga-password-file ICINGA_PASSWORD_FILE]
             [--icinga-service-name ICINGA_SERVICE_NAME]
             [--icinga-url ICINGA_URL] [--icinga-username ICINGA_USERNAME]
             [--insecure] [--latest] [--no-proxy] [--no-summary]
@@ -64,9 +65,14 @@ options:
                         reports is remembered as already handled, so it no
                         longer raises an alert on the following runs. Requires
                         `--icinga-url`, `--icinga-username`, `--icinga-
-                        password` and `--icinga-service-name`.
+                        password` or `--icinga-password-file` and `--icinga-
+                        service-name`.
   --icinga-password ICINGA_PASSWORD
                         Monitoring server API password.
+  --icinga-password-file ICINGA_PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Takes precedence over `--icinga-password`.
+                        Keep the file readable only by the monitoring user.
   --icinga-service-name ICINGA_SERVICE_NAME
                         Unique name of the service running this check, as the
                         monitoring server knows it. Take it from the `__name`

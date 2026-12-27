@@ -36,6 +36,11 @@ Hints:
 * Tolerate unknown parameters with `parser.parse_known_args()`, so a new parameter in the service definition does not turn not-yet-updated hosts UNKNOWN.
 
 
+## Passwords and Tokens
+
+Pair each secret parameter with a `-file` option. Resolve it in `main()` after parsing, before checking whether the secret is required: `lib.args.load_secret(args.TOKEN_FILE, '--token-file')` returns the secret directly and exits UNKNOWN on error. Use the file first, then the command-line value, then a documented vendor environment variable if available. Never put an environment secret in an argparse default: it could appear in help or Director baskets. See [Credentials](../../CREDENTIALS.md) and the [security guide](security.md) for checks running as root.
+
+
 ## Parameter Help Text Format
 
 Help texts are consistent across all plugins. Each property goes on its own line (implicit string concatenation), in this order:

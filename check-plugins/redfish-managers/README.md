@@ -17,7 +17,7 @@ Checks the health of all managers (BMCs such as iLO, iDRAC, or a generic BMC) of
 * Queries `/redfish/v1/Managers` to enumerate manager members
 * For each member, reads the manager type, model, firmware version, power state, UUID and rolled-up health status
 * Reads each collection in a single request via the Redfish `$expand` query where the controller supports it, otherwise falls back to one request per member
-* Uses HTTP Basic authentication if `--username` and `--password` are provided
+* Uses HTTP Basic authentication if `--username` and either `--password` or `--password-file` are provided
 * Skips managers in "Absent" or "Disabled" state. Every other state is evaluated, including standby and offline ones and a missing state
 
 
@@ -40,7 +40,8 @@ Checks the health of all managers (BMCs such as iLO, iDRAC, or a generic BMC) of
 usage: redfish-managers [-h] [-V] [--always-ok] [--cache-expire CACHE_EXPIRE]
                         [--ignore IGNORE] [--insecure] [--inventory]
                         [--match MATCH] [--no-insecure] [--no-perfdata]
-                        [--no-proxy] [--password PASSWORD] [--proxy PROXY]
+                        [--no-proxy] [--password PASSWORD]
+                        [--password-file PASSWORD_FILE] [--proxy PROXY]
                         [--retries RETRIES] [--timeout TIMEOUT] --url URL
                         [--username USERNAME] [--verbose]
 
@@ -89,6 +90,14 @@ options:
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   Redfish API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

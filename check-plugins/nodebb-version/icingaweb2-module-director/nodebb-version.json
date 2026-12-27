@@ -23,6 +23,9 @@
                 "--token": {
                     "value": "$nodebb_version_token$"
                 },
+                "--token-file": {
+                    "value": "$nodebb_version_token_file$"
+                },
                 "--url": {
                     "value": "$nodebb_version_url$"
                 }
@@ -67,6 +70,11 @@
                 },
                 {
                     "datafield_id": 8,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 9,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -206,6 +214,17 @@
             "uuid": "62000e64-b9be-4b7b-8aad-72ecb89631e9"
         },
         "8": {
+            "varname": "nodebb_version_token_file",
+            "caption": "Nodebb Version: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "c7b3de99-db8f-47ed-8c58-00941640356e"
+        },
+        "9": {
             "varname": "nodebb_version_url",
             "caption": "Nodebb Version: URL",
             "description": "NodeBB API URL.",

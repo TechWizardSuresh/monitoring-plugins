@@ -23,7 +23,7 @@ Monitors available Grassfish digital signage licenses via the Grassfish API. Ale
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/grassfish-licenses> |
 | Nagios/Icinga Check Name              | `check_grassfish_licenses` |
 | Check Interval Recommendation         | Every hour |
-| Can be called without parameters      | No (`--hostname` and `--token` are required) |
+| Can be called without parameters      | No (`--hostname` and (`--token` or `--token-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 
@@ -34,7 +34,8 @@ Monitors available Grassfish digital signage licenses via the Grassfish API. Ale
 usage: grassfish-licenses [-h] [-V] [--always-ok] [--api-version API_VERSION]
                           -H HOSTNAME [--insecure] [--no-perfdata]
                           [--no-proxy] [--port PORT] [--proxy PROXY]
-                          [--timeout TIMEOUT] --token TOKEN [-u URL]
+                          [--timeout TIMEOUT] [--token TOKEN]
+                          [--token-file TOKEN_FILE] [-u URL]
 
 Monitors available Grassfish digital signage licenses via the Grassfish API.
 Alerts when no more licenses are available. Requires a Grassfish hostname and
@@ -69,6 +70,10 @@ options:
                         `--proxy=http://proxy.example.com:3128`.
   --timeout TIMEOUT     Network timeout in seconds. Default: 8 (seconds)
   --token TOKEN         Grassfish API token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
   -u, --url URL         Grassfish API URL. Default: /gv2/webservices/API
 
 Documentation:

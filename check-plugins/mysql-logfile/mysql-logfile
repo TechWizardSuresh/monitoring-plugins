@@ -31,7 +31,7 @@ import lib.txt
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026122301'
+__version__ = '2026122701'
 
 DESCRIPTION = """Scans the MySQL/MariaDB error log for errors, warnings, startups and
 shutdowns. On MySQL 8.0.22+ the plugin prefers the `performance_schema.error_log` table
@@ -280,7 +280,9 @@ def parse_args():
 
     parser.add_argument(
         '--icinga-callback',
-        help=lib.args.help('--icinga-callback'),
+        help=lib.args.help('--icinga-callback').replace(
+            '`--icinga-password`', '`--icinga-password` or `--icinga-password-file`'
+        ),
         dest='ICINGA_CALLBACK',
         action='store_true',
         default=DEFAULT_ICINGA_CALLBACK,
@@ -290,6 +292,15 @@ def parse_args():
         '--icinga-password',
         help=lib.args.help('--icinga-password'),
         dest='ICINGA_PASSWORD',
+    )
+
+    parser.add_argument(
+        '--icinga-password-file',
+        help='Path to a file holding the password, read from its first line. '
+        'Takes precedence over `--icinga-password`. '
+        'Only available when running without root privileges. '
+        'Keep the file readable only by the monitoring user.',
+        dest='ICINGA_PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -658,6 +669,13 @@ def main():
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
 
+    if args.ICINGA_PASSWORD_FILE is not None:
+        if hasattr(os, 'geteuid') and os.geteuid() == 0:
+            lib.base.cu('--icinga-password-file cannot be used as root.')
+        args.ICINGA_PASSWORD = lib.args.load_secret(
+            args.ICINGA_PASSWORD_FILE, '--icinga-password-file'
+        )
+
     if args.LOOKBACK < 1:
         lib.base.cu('--lookback must be at least 1 second.')
 
@@ -685,7 +703,7 @@ def main():
         )
     ):
         lib.base.cu(
-            '`--icinga-callback` requires `--icinga-url`, `--icinga-password`, '
+            '`--icinga-callback` requires `--icinga-url`, `--icinga-password` or `--icinga-password-file`, '
             '`--icinga-username` and `--icinga-service-name`.'
         )
 

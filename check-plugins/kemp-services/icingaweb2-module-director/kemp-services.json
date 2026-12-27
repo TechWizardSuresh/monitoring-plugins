@@ -23,6 +23,9 @@
                 "--password": {
                     "value": "$kemp_services_password$"
                 },
+                "--password-file": {
+                    "value": "$kemp_services_password_file$"
+                },
                 "--port": {
                     "value": "$kemp_services_port$"
                 },
@@ -74,7 +77,7 @@
                 },
                 {
                     "datafield_id": 7,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -99,6 +102,11 @@
                 },
                 {
                     "datafield_id": 12,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 13,
                     "is_required": "y",
                     "var_filter": null
                 }
@@ -260,6 +268,17 @@
             "uuid": "18bd5c32-661d-4781-9c83-3b8be096a633"
         },
         "8": {
+            "varname": "kemp_services_password_file",
+            "caption": "KEMP Services: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "1819e46b-2551-4194-b278-6426a2f46d08"
+        },
+        "9": {
             "varname": "kemp_services_port",
             "caption": "KEMP Services: Port",
             "description": "KEMP LoadMaster appliance port.",
@@ -270,7 +289,7 @@
             },
             "uuid": "f6348192-f643-4aea-8d6f-61961759e2dd"
         },
-        "9": {
+        "10": {
             "varname": "kemp_services_proxy",
             "caption": "KEMP Services: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -281,7 +300,7 @@
             },
             "uuid": "4598e965-fe40-4af9-bb97-ba8ffc0ade39"
         },
-        "10": {
+        "11": {
             "varname": "kemp_services_severity",
             "caption": "KEMP Services: Severity",
             "description": "Severity for alerting.",
@@ -294,7 +313,7 @@
             },
             "uuid": "3c55849f-ac9c-476e-8e74-adaff9dfd11f"
         },
-        "11": {
+        "12": {
             "varname": "kemp_services_timeout",
             "caption": "KEMP Services: Timeout",
             "description": "Network timeout in seconds.",
@@ -305,7 +324,7 @@
             },
             "uuid": "7b9f0fa5-f906-450c-b15e-c5025cfdb56a"
         },
-        "12": {
+        "13": {
             "varname": "kemp_services_username",
             "caption": "KEMP Services: Username",
             "description": "KEMP REST API username.",

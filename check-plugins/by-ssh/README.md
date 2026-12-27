@@ -9,7 +9,7 @@ Executes a command on a remote host via SSH and evaluates the result. Returns ST
 
 * Requires SSH access to the remote host
 * Requires the `sshpass` command-line tool if password-based authentication is used
-* Password-based authentication (`--password`) is not recommended. If used, `ps` will expose the SSH password on the monitoring host.
+* Prefer SSH keys. For password authentication, use `--password-file` instead of `--password` to keep the password out of the process list.
 * The remote command is sent to the remote shell as-is, so pipes, file globs and shell variables are expanded on the remote host. The `--shell` option is deprecated and ignored.
 * Supports multiple `--identity` files and `--ssh-option` parameters for fine-grained SSH configuration
 
@@ -41,8 +41,9 @@ usage: by-ssh [-h] [-V] [--always-ok] --command COMMAND
               [--configfile CONFIGFILE] [-c CRIT]
               [--critical-pattern CRIT_PATTERN] [--critical-regex CRIT_REGEX]
               [--disable-pseudo-terminal] -H HOSTNAME [--identity IDENTITY]
-              [--ipv4] [--ipv6] [--no-perfdata] [-p PASSWORD] [--port PORT]
-              [--quiet] [--severity-retc {ok,warn,crit,unknown}]
+              [--ipv4] [--ipv6] [--no-perfdata] [-p PASSWORD]
+              [--password-file PASSWORD_FILE] [--port PORT] [--quiet]
+              [--severity-retc {ok,warn,crit,unknown}]
               [--severity-stderr {ok,warn,crit,unknown}]
               [--severity-stdout {ok,warn,crit,unknown}]
               [--severity-timeout {ok,warn,crit,unknown}]
@@ -108,8 +109,18 @@ options:
   -p, --password PASSWORD
                         SSH: Password authentication. NOT RECOMMENDED.
                         Requires `sshpass`. If you need to use password-based
-                        SSH login, run this plugin only on trusted hosts. `ps`
-                        will expose the SSH password.
+                        SSH login, run this plugin only on trusted hosts.
+                        Passing `--password` exposes it in the process list.
+                        Falls back to SSHPASS if neither --password-file nor
+                        --password is given.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --port PORT           SSH: Port to connect to on the remote host. This can
                         be specified on a per-host basis in the configuration
                         file. Default: 22

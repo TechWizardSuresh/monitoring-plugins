@@ -24,7 +24,7 @@ import lib.url
 from lib.globals import STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102501'
+__version__ = '2026122701'
 
 DESCRIPTION = """Monitors the health status of a WHMCS installation via its system status
 API, which reports on the WHMCS version, the PHP and database environment, cron runs,
@@ -108,6 +108,12 @@ def parse_args():
     )
 
     parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
+    )
+
+    parser.add_argument(
         '--proxy',
         help=lib.args.help('--proxy'),
         dest='PROXY',
@@ -118,7 +124,14 @@ def parse_args():
         '--secret',
         help='WHMCS API secret.',
         dest='SECRET',
-        required=True,
+    )
+
+    parser.add_argument(
+        '--secret-file',
+        help='Path to a file holding the API secret, read from its first line. '
+        'Takes precedence over `--secret`. '
+        'Keep the file readable only by the monitoring user.',
+        dest='SECRET_FILE',
     )
 
     parser.add_argument(
@@ -257,6 +270,14 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
+
+    if args.SECRET_FILE is not None:
+        args.SECRET = lib.args.load_secret(args.SECRET_FILE, '--secret-file')
+    if not args.SECRET:
+        lib.base.cu('Provide the secret via --secret or --secret-file.')
 
     # fetch data
     if args.TEST is None:

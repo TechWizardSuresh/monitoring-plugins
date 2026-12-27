@@ -24,7 +24,7 @@ Monitors NodeBB database statistics via the admin API, including memory usage an
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/nodebb-database> |
 | Nagios/Icinga Check Name              | `check_nodebb_database` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--token` is required) |
+| Can be called without parameters      | No (`--token` or `--token-file` is required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 
@@ -34,8 +34,8 @@ Monitors NodeBB database statistics via the admin API, including memory usage an
 ```text
 usage: nodebb-database [-h] [-V] [--always-ok] [-c CRIT] [--insecure]
                        [--no-perfdata] [--no-proxy] [--proxy PROXY]
-                       [--severity {warn,crit}] [--timeout TIMEOUT] -p TOKEN
-                       [--url URL] [-w WARN]
+                       [--severity {warn,crit}] [--timeout TIMEOUT] [-p TOKEN]
+                       [--token-file TOKEN_FILE] [--url URL] [-w WARN]
 
 Monitors NodeBB database statistics via the admin API, including memory usage
 and connection counts. Alerts when thresholds are exceeded.
@@ -68,6 +68,10 @@ options:
                         One of "warn" or "crit". Default: warn
   --timeout TIMEOUT     Network timeout in seconds. Default: 3 (seconds)
   -p, --token TOKEN     NodeBB API bearer token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
   --url URL             NodeBB API URL. Default: http://localhost:4567/forum
   -w, --warning WARN    WARN threshold in percent. Default: >= 90
 

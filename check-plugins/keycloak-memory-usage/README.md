@@ -14,7 +14,7 @@ Monitors Java heap and non-heap memory usage of a Keycloak server via its HTTP A
 
 **Data Collection:**
 
-* Authenticates against the Keycloak OIDC token endpoint using client credentials (`--client-id`, `--username`, `--password`)
+* Authenticates against the Keycloak OIDC token endpoint using client credentials (`--client-id`, `--username`, `--password-file` or `--password`)
 * Queries the Keycloak Admin REST API at `/admin/serverinfo` to retrieve `memoryInfo` (used, total, free, freePercentage)
 
 
@@ -35,7 +35,8 @@ Monitors Java heap and non-heap memory usage of a Keycloak server via its HTTP A
 ```text
 usage: keycloak-memory-usage [-h] [-V] [--always-ok] [--client-id CLIENT_ID]
                              [--critical CRIT] [--insecure] [--no-perfdata]
-                             [--no-proxy] [-p PASSWORD] [--proxy PROXY]
+                             [--no-proxy] [-p PASSWORD]
+                             [--password-file PASSWORD_FILE] [--proxy PROXY]
                              [--realm REALM] [--timeout TIMEOUT] [--url URL]
                              [--username USERNAME] [--warning WARN]
 
@@ -63,6 +64,14 @@ options:
                         names. Overrides `--proxy`.
   -p, --password PASSWORD
                         Keycloak API password. Default: admin
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

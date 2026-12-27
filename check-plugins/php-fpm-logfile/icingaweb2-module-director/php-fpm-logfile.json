@@ -20,6 +20,9 @@
                 "--icinga-password": {
                     "value": "$php_fpm_logfile_icinga_password$"
                 },
+                "--icinga-password-file": {
+                    "value": "$php_fpm_logfile_icinga_password_file$"
+                },
                 "--icinga-service-name": {
                     "value": "$php_fpm_logfile_icinga_service_name$"
                 },
@@ -222,6 +225,11 @@
                 },
                 {
                     "datafield_id": 27,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 28,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -448,7 +456,7 @@
         "5": {
             "varname": "php_fpm_logfile_icinga_callback",
             "caption": "PHP-FPM Logfile: Icinga Callback?",
-            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` and `--icinga-service-name`.",
+            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` or `--icinga-password-file` and `--icinga-service-name`.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
             "format": null,
             "settings": {},
@@ -466,6 +474,17 @@
             "uuid": "f54bb5bd-57bd-49d9-872a-524d440809e0"
         },
         "7": {
+            "varname": "php_fpm_logfile_icinga_password_file",
+            "caption": "PHP-FPM Logfile: Icinga Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--icinga-password`. Only available when running without root privileges. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "516fda28-413f-43fe-aa3b-fa53bfd3ef3a"
+        },
+        "8": {
             "varname": "php_fpm_logfile_icinga_service_name",
             "caption": "PHP-FPM Logfile: Icinga Service Name",
             "description": "Unique name of the service running this check, as the monitoring server knows it. Take it from the `__name` service attribute. Example: `monitoring-server!my-service-name`.",
@@ -476,7 +495,7 @@
             },
             "uuid": "2af9743d-3ad3-4f4e-aee3-c3e994a3c2e6"
         },
-        "8": {
+        "9": {
             "varname": "php_fpm_logfile_icinga_url",
             "caption": "PHP-FPM Logfile: Icinga URL",
             "description": "Monitoring server API URL. Example: `https://monitoring.example.com:5665`.",
@@ -487,7 +506,7 @@
             },
             "uuid": "c6132a27-c052-4cbc-9bba-204cd9a56815"
         },
-        "9": {
+        "10": {
             "varname": "php_fpm_logfile_icinga_username",
             "caption": "PHP-FPM Logfile: Icinga Username",
             "description": "Monitoring server API username.",
@@ -498,7 +517,7 @@
             },
             "uuid": "257dac9d-7375-4fcf-b281-90009ed24eda"
         },
-        "10": {
+        "11": {
             "varname": "php_fpm_logfile_ignore",
             "caption": "PHP-FPM Logfile: Ignore",
             "description": "Ignore a log line matching this Python regular expression. The log line is lowercased before matching, so write the pattern in lowercase (or use the `(?i)` flag). Can be specified multiple times. Example: `--ignore='(?i)linuxfabrik'`.",
@@ -509,7 +528,7 @@
             },
             "uuid": "852f3fa7-35ea-4cff-b733-f7653a21804a"
         },
-        "11": {
+        "12": {
             "varname": "php_fpm_logfile_insecure",
             "caption": "PHP-FPM Logfile: Insecure?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. This option explicitly allows insecure SSL connections.",
@@ -518,7 +537,7 @@
             "settings": {},
             "uuid": "3fb00ec2-cccd-4861-a6ec-a387b2610222"
         },
-        "12": {
+        "13": {
             "varname": "php_fpm_logfile_lookback",
             "caption": "PHP-FPM Logfile: Lookback",
             "description": "Request timeouts, slow requests and spawn pressure are counted within this window rather than reported one by one. Time window in seconds to look back over, ending at the moment of the run. Only what falls within it is counted, so what is reported is how often something happened lately rather than a total that keeps growing for as long as the source is kept. Example: `--lookback=3600`.",
@@ -529,7 +548,7 @@
             },
             "uuid": "a2f18994-f646-49fa-b70b-6384491fb069"
         },
-        "13": {
+        "14": {
             "varname": "php_fpm_logfile_match",
             "caption": "PHP-FPM Logfile: Match",
             "description": "Only consider a log line matching this Python regular expression. The log line is lowercased before matching, so write the pattern in lowercase (or use the `(?i)` flag). Can be specified multiple times. If both `--match` and `--ignore` are given, an item must match `--match` AND not match `--ignore` to be reported (include first, exclude second). Example: `--match='\\[pool www\\]'`.",
@@ -540,7 +559,7 @@
             },
             "uuid": "669df737-c49f-47a1-9a31-1050d1eac8e6"
         },
-        "14": {
+        "15": {
             "varname": "php_fpm_logfile_no_insecure",
             "caption": "PHP-FPM Logfile: No Insecure?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Verify the TLS certificate against the system trust store, overriding the insecure default of this check. Use it once the endpoint presents a publicly trusted certificate, or once its CA has been added to the system trust store.",
@@ -549,7 +568,7 @@
             "settings": {},
             "uuid": "5e2c3abc-120b-409a-9952-e031345721b2"
         },
-        "15": {
+        "16": {
             "varname": "php_fpm_logfile_no_match_severity",
             "caption": "PHP-FPM Logfile: No Match Severity",
             "description": "State to report when no item matches the filters and nothing is checked.",
@@ -562,7 +581,7 @@
             },
             "uuid": "cfd11895-68fb-4f1f-85ba-186115c62fdb"
         },
-        "16": {
+        "17": {
             "varname": "php_fpm_logfile_no_perfdata",
             "caption": "PHP-FPM Logfile: No Perfdata?",
             "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
@@ -571,7 +590,7 @@
             "settings": {},
             "uuid": "6d4cfd28-89fc-4cb8-85d3-57156201c84f"
         },
-        "17": {
+        "18": {
             "varname": "php_fpm_logfile_no_proxy",
             "caption": "PHP-FPM Logfile: No Proxy?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Do not use a proxy, not even one the environment names. Overrides `--proxy`.",
@@ -580,7 +599,7 @@
             "settings": {},
             "uuid": "0a201557-781e-42f0-8809-415d074d10ba"
         },
-        "18": {
+        "19": {
             "varname": "php_fpm_logfile_proxy",
             "caption": "PHP-FPM Logfile: Proxy",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -591,7 +610,7 @@
             },
             "uuid": "bbf103ec-87ac-4af6-8031-58b4dba5fbf2"
         },
-        "19": {
+        "20": {
             "varname": "php_fpm_logfile_request_timeouts_critical",
             "caption": "PHP-FPM Logfile: Request Timeouts Critical",
             "description": "Number of terminated requests within `--lookback` that returns CRITICAL. 0 turns the threshold off. Example: `--request-timeouts-critical=20`.",
@@ -602,7 +621,7 @@
             },
             "uuid": "b1f6a8ad-a732-4381-816e-580df256aeca"
         },
-        "20": {
+        "21": {
             "varname": "php_fpm_logfile_request_timeouts_warning",
             "caption": "PHP-FPM Logfile: Request Timeouts Warning",
             "description": "Number of terminated requests within `--lookback` that returns WARNING. 0 turns the threshold off. Example: `--request-timeouts-warning=1`.",
@@ -613,7 +632,7 @@
             },
             "uuid": "fdf1110d-3b6b-4cc1-a038-4c807f545b31"
         },
-        "21": {
+        "22": {
             "varname": "php_fpm_logfile_server_log",
             "caption": "PHP-FPM Logfile: Server Log",
             "description": "Log source to read from. Accepts a file path, `docker:CONTAINER`, `podman:CONTAINER`, `kubectl:CONTAINER` or `systemd:UNITNAME`. Can be specified multiple times, and everything named is then read as one window; a source named twice is read once. If omitted, the check reads the `error_log` directive of the PHP-FPM configuration, falls back to the common locations of the distributions, and reads the journal of the PHP-FPM unit along with it; what the two share is counted once. It also reads the `error_log` file every pool names for the messages of PHP itself. Example: `--server-log=systemd:php-fpm.service`.",
@@ -624,7 +643,7 @@
             },
             "uuid": "99493e9f-8b56-4f77-9a04-b2c5960bd44f"
         },
-        "22": {
+        "23": {
             "varname": "php_fpm_logfile_slow_requests_critical",
             "caption": "PHP-FPM Logfile: Slow Requests Critical",
             "description": "Number of slow requests within `--lookback` that returns CRITICAL. 0 turns the threshold off. Example: `--slow-requests-critical=100`.",
@@ -635,7 +654,7 @@
             },
             "uuid": "895a9515-c5c2-4a64-8770-69ea20e861e6"
         },
-        "23": {
+        "24": {
             "varname": "php_fpm_logfile_slow_requests_warning",
             "caption": "PHP-FPM Logfile: Slow Requests Warning",
             "description": "Number of slow requests within `--lookback` that returns WARNING. 0 turns the threshold off. Example: `--slow-requests-warning=5`.",
@@ -646,7 +665,7 @@
             },
             "uuid": "295485ef-a5dc-439d-826a-90870c02ec99"
         },
-        "24": {
+        "25": {
             "varname": "php_fpm_logfile_spawn_pressure_critical",
             "caption": "PHP-FPM Logfile: Spawn Pressure Critical",
             "description": "Number of spawn pressure warnings within `--lookback` that returns CRITICAL. 0 turns the threshold off. Example: `--spawn-pressure-critical=50`.",
@@ -657,7 +676,7 @@
             },
             "uuid": "fce1c352-33a2-4048-a9f9-8ec8029b1952"
         },
-        "25": {
+        "26": {
             "varname": "php_fpm_logfile_spawn_pressure_warning",
             "caption": "PHP-FPM Logfile: Spawn Pressure Warning",
             "description": "Number of spawn pressure warnings within `--lookback` that returns WARNING. A pool logs one of these per second while it is spawning in bursts, so this counts how many arrived rather than that any did. 0 turns the threshold off. Example: `--spawn-pressure-warning=30`.",
@@ -668,7 +687,7 @@
             },
             "uuid": "768137a7-a524-41ea-93e6-2ccf613d8981"
         },
-        "26": {
+        "27": {
             "varname": "php_fpm_logfile_timeout",
             "caption": "PHP-FPM Logfile: Timeout",
             "description": "Network timeout in seconds.",
@@ -679,7 +698,7 @@
             },
             "uuid": "a063d9e3-f5fc-4cce-a89b-e581151eb97e"
         },
-        "27": {
+        "28": {
             "varname": "php_fpm_logfile_warning_level",
             "caption": "PHP-FPM Logfile: Warning Level",
             "description": "Least severe PHP-FPM log level that returns WARNING. Each level includes everything more severe than itself, and a level that `--critical-level` already covers returns CRITICAL instead. Case-sensitive. `none` lets no level return WARNING, which leaves the events this check names as the only way to reach it. Example: `--warning-level=none`.",

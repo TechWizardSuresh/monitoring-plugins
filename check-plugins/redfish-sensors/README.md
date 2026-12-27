@@ -22,7 +22,7 @@ Checks hardware sensor readings (temperature, voltage, fan speed, power) from th
 * A sensor name that occurs more than once in a chassis is replaced by the sensor's Id, since Dell iDRAC names the sensors of every power supply alike
 * Evaluates the redundancy groups of the fans (Thermal endpoint) and the power supplies (Power endpoint), which `--match` and `--ignore` filter by name
 * Reads each collection in a single request via the Redfish `$expand` query where the controller supports it, otherwise falls back to one request per member
-* Uses HTTP Basic authentication if `--username` and `--password` are provided
+* Uses HTTP Basic authentication if `--username` and either `--password` or `--password-file` are provided
 * Skips sensors and chassis in "Absent" or "Disabled" state. The health of every other one is evaluated, a failed spare power supply included. The thresholds only count for a sensor that is operating ("Enabled", "Quiesced", "Degraded", "Qualified" or no state), since a component in standby, under test, starting or updating reports a reading that says nothing about the running system
 
 
@@ -46,9 +46,9 @@ usage: redfish-sensors [-h] [-V] [--always-ok] [--brief]
                        [--cache-expire CACHE_EXPIRE] [--ignore IGNORE]
                        [--insecure] [--inventory] [--match MATCH]
                        [--no-insecure] [--no-perfdata] [--no-proxy]
-                       [--password PASSWORD] [--proxy PROXY]
-                       [--retries RETRIES] [--timeout TIMEOUT] --url URL
-                       [--username USERNAME] [--verbose]
+                       [--password PASSWORD] [--password-file PASSWORD_FILE]
+                       [--proxy PROXY] [--retries RETRIES] [--timeout TIMEOUT]
+                       --url URL [--username USERNAME] [--verbose]
 
 Checks hardware sensor readings (temperature, voltage, fan speed, power) from
 the Redfish Chassis collection via the Redfish API. Reads the modern Sensors
@@ -100,6 +100,14 @@ options:
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   Redfish API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

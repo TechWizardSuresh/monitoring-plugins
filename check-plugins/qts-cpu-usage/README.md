@@ -23,7 +23,7 @@ Monitors CPU utilization on QNAP appliances running QTS via the API. Alerts only
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/qts-cpu-usage> |
 | Nagios/Icinga Check Name              | `check_qts_cpu_usage` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--password` and `--url` are required) |
+| Can be called without parameters      | No ((`--password` or `--password-file`) and `--url` are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | 3rd Party Python modules              | `xmltodict` |
@@ -36,46 +36,57 @@ Monitors CPU utilization on QNAP appliances running QTS via the API. Alerts only
 ```text
 usage: qts-cpu-usage [-h] [-V] [--always-ok] [--count COUNT] [-c CRIT]
                      [--insecure] [--no-perfdata] [--no-proxy]
-                     --password PASSWORD [--proxy PROXY] [--timeout TIMEOUT]
-                     --url URL [--username USERNAME] [-w WARN]
+                     [--password PASSWORD] [--password-file PASSWORD_FILE]
+                     [--proxy PROXY] [--timeout TIMEOUT] --url URL
+                     [--username USERNAME] [-w WARN]
 
 Monitors CPU utilization on QNAP appliances running QTS via the API. Alerts
 only if the threshold has been exceeded for a configurable number of
 consecutive check runs (default: 5), suppressing short spikes.
 
 options:
-  -h, --help           show this help message and exit
-  -V, --version        show program's version number and exit
-  --always-ok          Always returns OK.
-  --count COUNT        Number of consecutive checks the threshold must be
-                       exceeded before alerting. Default: 5
-  -c, --critical CRIT  CRIT threshold in percent. Supports Nagios ranges.
-                       Alerts only after `--count` consecutive runs above the
-                       threshold. Default: 90
-  --insecure           This option explicitly allows insecure SSL connections.
-  --no-perfdata        Suppress the performance data section from the output.
-                       The status message and the exit code are unaffected, so
-                       alerting keeps working while trending data is dropped.
-  --no-proxy           Do not use a proxy, not even one the environment names.
-                       Overrides `--proxy`.
-  --password PASSWORD  QTS API password.
-  --proxy PROXY        Proxy to reach the target through. The scheme defaults
-                       to `http` when omitted. Overrides the proxy the
-                       environment names (`http_proxy`, `https_proxy`,
-                       `all_proxy`) together with the exceptions it lists in
-                       `no_proxy`, and is itself overridden by `--no-proxy`.
-                       Without either parameter the environment applies.
-                       Credentials belong into the environment variable rather
-                       than here, because a command-line argument is visible
-                       to every user on the host. Example:
-                       `--proxy=http://proxy.example.com:3128`.
-  --timeout TIMEOUT    Network timeout in seconds. Default: 6 (seconds)
-  --url URL            QTS-based appliance URL. Example:
-                       `--url=https://192.0.2.10:8080`.
-  --username USERNAME  QTS API username. Default: admin
-  -w, --warning WARN   WARN threshold in percent. Supports Nagios ranges.
-                       Alerts only after `--count` consecutive runs above the
-                       threshold. Default: 80
+  -h, --help            show this help message and exit
+  -V, --version         show program's version number and exit
+  --always-ok           Always returns OK.
+  --count COUNT         Number of consecutive checks the threshold must be
+                        exceeded before alerting. Default: 5
+  -c, --critical CRIT   CRIT threshold in percent. Supports Nagios ranges.
+                        Alerts only after `--count` consecutive runs above the
+                        threshold. Default: 90
+  --insecure            This option explicitly allows insecure SSL
+                        connections.
+  --no-perfdata         Suppress the performance data section from the output.
+                        The status message and the exit code are unaffected,
+                        so alerting keeps working while trending data is
+                        dropped.
+  --no-proxy            Do not use a proxy, not even one the environment
+                        names. Overrides `--proxy`.
+  --password PASSWORD   QTS API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
+  --proxy PROXY         Proxy to reach the target through. The scheme defaults
+                        to `http` when omitted. Overrides the proxy the
+                        environment names (`http_proxy`, `https_proxy`,
+                        `all_proxy`) together with the exceptions it lists in
+                        `no_proxy`, and is itself overridden by `--no-proxy`.
+                        Without either parameter the environment applies.
+                        Credentials belong into the environment variable
+                        rather than here, because a command-line argument is
+                        visible to every user on the host. Example:
+                        `--proxy=http://proxy.example.com:3128`.
+  --timeout TIMEOUT     Network timeout in seconds. Default: 6 (seconds)
+  --url URL             QTS-based appliance URL. Example:
+                        `--url=https://192.0.2.10:8080`.
+  --username USERNAME   QTS API username. Default: admin
+  -w, --warning WARN    WARN threshold in percent. Supports Nagios ranges.
+                        Alerts only after `--count` consecutive runs above the
+                        threshold. Default: 80
 
 Documentation:
 https://linuxfabrik.github.io/monitoring-plugins/check-plugins/qts-cpu-usage/

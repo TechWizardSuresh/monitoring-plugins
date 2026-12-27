@@ -32,6 +32,9 @@
                 "--winrm-password": {
                     "value": "$dhcp_scope_usage_winrm_password$"
                 },
+                "--winrm-password-file": {
+                    "value": "$dhcp_scope_usage_winrm_password_file$"
+                },
                 "--winrm-transport": {
                     "value": "$dhcp_scope_usage_winrm_transport$"
                 },
@@ -101,6 +104,11 @@
                     "datafield_id": 12,
                     "is_required": "n",
                     "var_filter": null
+                },
+                {
+                    "datafield_id": 13,
+                    "is_required": "n",
+                    "var_filter": null
                 }
             ],
             "imports": [],
@@ -145,6 +153,9 @@
                 "--winrm-password": {
                     "value": "$dhcp_scope_usage_windows_winrm_password$"
                 },
+                "--winrm-password-file": {
+                    "value": "$dhcp_scope_usage_windows_winrm_password_file$"
+                },
                 "--winrm-transport": {
                     "value": "$dhcp_scope_usage_windows_winrm_transport$"
                 },
@@ -155,11 +166,6 @@
             "command": "C:\\Program Files\\icinga2\\sbin\\linuxfabrik\\dhcp-scope-usage.exe",
             "disabled": false,
             "fields": [
-                {
-                    "datafield_id": 13,
-                    "is_required": "n",
-                    "var_filter": null
-                },
                 {
                     "datafield_id": 14,
                     "is_required": "n",
@@ -212,6 +218,16 @@
                 },
                 {
                     "datafield_id": 24,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 25,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 26,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -519,6 +535,17 @@
             "uuid": "a3bfabad-e5e9-4e1e-8ef8-adb89483c3cc"
         },
         "11": {
+            "varname": "dhcp_scope_usage_winrm_password_file",
+            "caption": "Dhcp Scope Usage: Winrm Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--winrm-password`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "82dc57f5-9fc1-41b6-abd6-d5154bfd0e79"
+        },
+        "12": {
             "varname": "dhcp_scope_usage_winrm_transport",
             "caption": "Dhcp Scope Usage: Winrm Transport",
             "description": "WinRM transport type.",
@@ -531,7 +558,7 @@
             },
             "uuid": "e83dccba-b538-4ced-8827-1b66187643bf"
         },
-        "12": {
+        "13": {
             "varname": "dhcp_scope_usage_winrm_username",
             "caption": "Dhcp Scope Usage: Winrm Username",
             "description": "WinRM account name. Optional for Kerberos (uses the credential cache from kinit).",
@@ -542,7 +569,7 @@
             },
             "uuid": "be0f1183-cbf5-44e7-b888-9db9faa5df11"
         },
-        "13": {
+        "14": {
             "varname": "dhcp_scope_usage_windows_always_ok",
             "caption": "Dhcp Scope Usage: Always OK?",
             "description": "Always returns OK.",
@@ -551,7 +578,7 @@
             "settings": {},
             "uuid": "44fcdd83-77f7-499f-8308-5a616bb747f2"
         },
-        "14": {
+        "15": {
             "varname": "dhcp_scope_usage_windows_brief",
             "caption": "Dhcp Scope Usage: Brief?",
             "description": "Hide scopes within the thresholds and show only those in WARN/CRIT state. Perfdata and alerting are unaffected: all scopes still emit perfdata and still drive the overall check state.",
@@ -560,7 +587,7 @@
             "settings": {},
             "uuid": "8f05773f-4671-4391-be88-336cdd40ae71"
         },
-        "15": {
+        "16": {
             "varname": "dhcp_scope_usage_windows_critical",
             "caption": "Dhcp Scope Usage: Critical",
             "description": "CRIT threshold in percent.",
@@ -571,7 +598,7 @@
             },
             "uuid": "45e2ee2f-239e-4d54-9ee5-40238ddc6c7f"
         },
-        "16": {
+        "17": {
             "varname": "dhcp_scope_usage_windows_hostname",
             "caption": "Dhcp Scope Usage: Hostname",
             "description": "DNS name, IPv4, or IPv6 address of the DHCP server.",
@@ -582,7 +609,7 @@
             },
             "uuid": "28e109e0-f90f-4c32-9c21-672236ec2536"
         },
-        "17": {
+        "18": {
             "varname": "dhcp_scope_usage_windows_no_perfdata",
             "caption": "Dhcp Scope Usage: No Perfdata?",
             "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
@@ -591,7 +618,7 @@
             "settings": {},
             "uuid": "8325915d-8037-4192-a1cb-bab0c96bd95e"
         },
-        "18": {
+        "19": {
             "varname": "dhcp_scope_usage_windows_timeout",
             "caption": "Dhcp Scope Usage: Timeout",
             "description": "Network timeout in seconds.",
@@ -602,7 +629,7 @@
             },
             "uuid": "4f0375cf-4bbd-4d02-9de1-1c07fcf6213e"
         },
-        "19": {
+        "20": {
             "varname": "dhcp_scope_usage_windows_warning",
             "caption": "Dhcp Scope Usage: Warning",
             "description": "WARN threshold in percent.",
@@ -613,7 +640,7 @@
             },
             "uuid": "e1aed9dd-dbca-4fd9-aa9d-3d8997968edb"
         },
-        "20": {
+        "21": {
             "varname": "dhcp_scope_usage_windows_winrm_domain",
             "caption": "Dhcp Scope Usage: Winrm Domain",
             "description": "AD domain name for NTLM authentication. When set, the username is sent as user@DOMAIN. Not needed for Kerberos or local accounts.",
@@ -624,7 +651,7 @@
             },
             "uuid": "8beb4b32-d0e8-48b0-b981-fb3fea4e9a18"
         },
-        "21": {
+        "22": {
             "varname": "dhcp_scope_usage_windows_winrm_hostname",
             "caption": "Dhcp Scope Usage: Winrm Hostname",
             "description": "Target Windows computer on which the command will be executed. Without it, the command runs on the local Windows host.",
@@ -635,7 +662,7 @@
             },
             "uuid": "6b495cd6-17f3-4b12-b078-d029ad54aee1"
         },
-        "22": {
+        "23": {
             "varname": "dhcp_scope_usage_windows_winrm_password",
             "caption": "Dhcp Scope Usage: Winrm Password",
             "description": "WinRM account password. Optional for Kerberos (uses the credential cache from kinit).",
@@ -646,7 +673,18 @@
             },
             "uuid": "2ff33e08-8ff3-4f7f-a70f-8d2082bfcdbe"
         },
-        "23": {
+        "24": {
+            "varname": "dhcp_scope_usage_windows_winrm_password_file",
+            "caption": "Dhcp Scope Usage: Winrm Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--winrm-password`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "b31f30e0-41c2-44f1-887d-2929895774b6"
+        },
+        "25": {
             "varname": "dhcp_scope_usage_windows_winrm_transport",
             "caption": "Dhcp Scope Usage: Winrm Transport",
             "description": "WinRM transport type.",
@@ -659,7 +697,7 @@
             },
             "uuid": "7aaef76f-105a-4ee5-b03d-ba7a05e43303"
         },
-        "24": {
+        "26": {
             "varname": "dhcp_scope_usage_windows_winrm_username",
             "caption": "Dhcp Scope Usage: Winrm Username",
             "description": "WinRM account name. Optional for Kerberos (uses the credential cache from kinit).",

@@ -23,6 +23,9 @@
                 "--password": {
                     "value": "$fortios_ha_stats_password$"
                 },
+                "--password-file": {
+                    "value": "$fortios_ha_stats_password_file$"
+                },
                 "--proxy": {
                     "value": "$fortios_ha_stats_proxy$"
                 },
@@ -65,7 +68,7 @@
                 },
                 {
                     "datafield_id": 7,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -75,6 +78,11 @@
                 },
                 {
                     "datafield_id": 9,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 10,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -214,6 +222,17 @@
             "uuid": "bbaec2ce-90a7-4a45-904f-9d8890d9882f"
         },
         "8": {
+            "varname": "fortios_ha_stats_password_file",
+            "caption": "FortiOS HA Stats: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "1e19acec-30ac-4ac1-900a-01d96cb17f55"
+        },
+        "9": {
             "varname": "fortios_ha_stats_proxy",
             "caption": "FortiOS HA Stats: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -224,7 +243,7 @@
             },
             "uuid": "fc16bccf-6b72-4426-ba6e-186c6be0f762"
         },
-        "9": {
+        "10": {
             "varname": "fortios_ha_stats_timeout",
             "caption": "FortiOS HA Stats: Timeout",
             "description": "Network timeout in seconds.",

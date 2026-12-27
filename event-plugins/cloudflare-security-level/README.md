@@ -8,7 +8,7 @@ Changes the Cloudflare security level for one or more zones based on the current
 **Data Collection:**
 
 * Uses the [Cloudflare API v4](https://api.cloudflare.com/#zone-settings-change-security-level-setting) to change the security level setting per zone
-* Authenticates via `--username` (Cloudflare email) and `--key` (Cloudflare API key)
+* Authenticates via `--username` (Cloudflare email) and the API key from `--key-file`, `--key` or `CLOUDFLARE_API_KEY`, in that order.
 * Supports multiple zones via repeated `--zone-id` parameters
 
 
@@ -24,7 +24,7 @@ Changes the Cloudflare security level for one or more zones based on the current
 ## Help
 
 ```text
-usage: cloudflare-security-level [-h] [-V] --key KEY
+usage: cloudflare-security-level [-h] [-V] [--key KEY] [--key-file KEY_FILE]
                                  --servicestate {CRITICAL,OK,UNKNOWN,WARNING}
                                  --username USERNAME --zone-id ZONE_ID
 
@@ -38,7 +38,11 @@ Apache httpd status check reports overuse.
 options:
   -h, --help            show this help message and exit
   -V, --version         show program's version number and exit
-  --key KEY             Cloudflare API key.
+  --key KEY             Cloudflare API key. Falls back to CLOUDFLARE_API_KEY
+                        if neither --key-file nor --key is given.
+  --key-file KEY_FILE   Path to a file holding the API key, read from its
+                        first line. Takes precedence over `--key`. Keep the
+                        file readable only by the monitoring user.
   --servicestate {CRITICAL,OK,UNKNOWN,WARNING}
                         The current state of the service.
   --username USERNAME   Cloudflare API username (email address).

@@ -52,6 +52,7 @@ Build, CI/CD:
 
 Monitoring Plugins:
 
+* 97 plugins can read credentials from files instead of command-line arguments; supported vendor environment variables are a fallback ([#675](https://github.com/Linuxfabrik/monitoring-plugins/issues/675)).
 * Log checks list what they alert on, repeated lines grouped and counted, and keep the first line short (logfile and the `*-logfile` checks for Apache, MySQL, PHP-FPM, Postfix and sshd).
 * `--insecure` only applies to the monitored product, the certificates of endoflife.date and GitHub are always verified (all \*-version checks, icingaweb2-module-updates, [#1777](https://github.com/Linuxfabrik/monitoring-plugins/issues/1777)).
 * about-me: `--tags` proposes the new `data-partition` tag on hosts with a partition mounted at `/data`, and the new `bitwarden-server`, `blocky`, `certmonger`, `icinga-director`, `laravel`, `regula-document-reader`, `regula-face-sdk` and `supervisor` tags.

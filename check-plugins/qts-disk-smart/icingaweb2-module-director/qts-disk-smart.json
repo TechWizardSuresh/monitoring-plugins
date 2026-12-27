@@ -17,6 +17,9 @@
                 "--password": {
                     "value": "$qts_disk_smart_password$"
                 },
+                "--password-file": {
+                    "value": "$qts_disk_smart_password_file$"
+                },
                 "--proxy": {
                     "value": "$qts_disk_smart_proxy$"
                 },
@@ -55,7 +58,7 @@
                 },
                 {
                     "datafield_id": 5,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -70,11 +73,16 @@
                 },
                 {
                     "datafield_id": 8,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 9,
+                    "is_required": "y",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 10,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -192,6 +200,17 @@
             "uuid": "5ba57af4-190a-44d6-ac2f-d0645c98862a"
         },
         "6": {
+            "varname": "qts_disk_smart_password_file",
+            "caption": "QTS Disk SMART: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "6edfd684-07c2-4b20-bdc4-34552f4b05cb"
+        },
+        "7": {
             "varname": "qts_disk_smart_proxy",
             "caption": "QTS Disk SMART: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -202,7 +221,7 @@
             },
             "uuid": "ba81b6fd-5864-411b-b30c-5963a3e4c6b4"
         },
-        "7": {
+        "8": {
             "varname": "qts_disk_smart_timeout",
             "caption": "QTS Disk SMART: Timeout",
             "description": "Network timeout in seconds.",
@@ -213,7 +232,7 @@
             },
             "uuid": "89004c22-37c5-402e-91ce-a1bce1de69b4"
         },
-        "8": {
+        "9": {
             "varname": "qts_disk_smart_url",
             "caption": "QTS Disk SMART: URL",
             "description": "QTS-based appliance URL. Example: `--url=https://192.0.2.10:8080`.",
@@ -224,7 +243,7 @@
             },
             "uuid": "9a12f567-b0ae-45be-a313-06df16bd354c"
         },
-        "9": {
+        "10": {
             "varname": "qts_disk_smart_username",
             "caption": "QTS Disk SMART: Username",
             "description": "QTS API username.",

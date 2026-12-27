@@ -57,8 +57,9 @@ usage: lynis [-h] [-V] [--always-ok] [--audit-timeout AUDIT_TIMEOUT]
              [--lynis-test-category LYNIS_TEST_CATEGORY]
              [--lynis-test-group LYNIS_TEST_GROUP] [--max-workers MAX_WORKERS]
              [--network NETWORK] [--no-match-severity {ok,warn,crit,unknown}]
-             [--no-perfdata] [-p PASSWORD] [--port PORT] [--quiet]
-             [--ssh-option SSH_OPTION] [-u USERNAME] [--verbose] [-w WARN]
+             [--no-perfdata] [-p PASSWORD] [--password-file PASSWORD_FILE]
+             [--port PORT] [--quiet] [--ssh-option SSH_OPTION] [-u USERNAME]
+             [--verbose] [-w WARN]
 
 Runs a lynis security audit across the hosts of a subnet or a host list from a
 single management host, and reports each host's hardening index, its findings
@@ -188,8 +189,18 @@ options:
   -p, --password PASSWORD
                         SSH: Password authentication. NOT RECOMMENDED.
                         Requires `sshpass`. If you need to use password-based
-                        SSH login, run this plugin only on trusted hosts. `ps`
-                        will expose the SSH password.
+                        SSH login, run this plugin only on trusted hosts.
+                        Passing `--password` exposes it in the process list.
+                        Falls back to SSHPASS if neither --password-file nor
+                        --password is given.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --port PORT           SSH: Port to connect to on the remote host. This can
                         be specified on a per-host basis in the configuration
                         file. Default: 22

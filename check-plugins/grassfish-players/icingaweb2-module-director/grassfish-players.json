@@ -57,6 +57,9 @@
                 "--token": {
                     "value": "$grassfish_players_token$"
                 },
+                "--token-file": {
+                    "value": "$grassfish_players_token_file$"
+                },
                 "--transfer-status": {
                     "value": "$grassfish_players_transfer_status$",
                     "repeat_key": true
@@ -153,7 +156,7 @@
                 },
                 {
                     "datafield_id": 17,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -168,6 +171,11 @@
                 },
                 {
                     "datafield_id": 20,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 21,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -571,6 +579,17 @@
             "uuid": "b1896e35-634a-4699-91c5-22d3791915a1"
         },
         "18": {
+            "varname": "grassfish_players_token_file",
+            "caption": "Grassfish Players: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "842c0b80-cae5-4f1d-880e-beb46c58b5f1"
+        },
+        "19": {
             "varname": "grassfish_players_transfer_status",
             "caption": "Grassfish Players: Transfer Status",
             "description": "Filter by data transfer status. Can be specified multiple times.",
@@ -583,7 +602,7 @@
             },
             "uuid": "90f9d62b-219e-4d5e-9aab-3eff86daeb01"
         },
-        "19": {
+        "20": {
             "varname": "grassfish_players_url",
             "caption": "Grassfish Players: URL",
             "description": "Grassfish API URL.",
@@ -594,7 +613,7 @@
             },
             "uuid": "5fe7ecd1-e5b4-429e-a37f-dc2ccc9d4ffd"
         },
-        "20": {
+        "21": {
             "varname": "grassfish_players_warning",
             "caption": "Grassfish Players: Warning",
             "description": "WARN threshold for last access in hours (player considered offline above this value).",

@@ -22,7 +22,7 @@ import lib.mail
 from lib.globals import STATE_UNKNOWN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026091401'
+__version__ = '2026122701'
 
 DESCRIPTION = """Sends notifications for services using mail."""
 
@@ -99,6 +99,14 @@ def parse_args():
         '--mail-password',
         help=lib.args.help('--mail-password'),
         dest='MAIL_PASSWORD',
+    )
+
+    parser.add_argument(
+        '--mail-password-file',
+        help='Path to a file holding the password, read from its first line. '
+        'Takes precedence over `--mail-password`. '
+        'Keep the file readable only by the monitoring user.',
+        dest='MAIL_PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -348,6 +356,11 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.MAIL_PASSWORD_FILE is not None:
+        args.MAIL_PASSWORD = lib.args.load_secret(
+            args.MAIL_PASSWORD_FILE, '--mail-password-file'
+        )
 
     # build the message
     subject = ''

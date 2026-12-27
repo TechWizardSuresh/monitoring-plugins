@@ -34,7 +34,7 @@ Checks each backup device (slot) across all Infomaniak Swiss Backup products via
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/infomaniak-swiss-backup-devices> |
 | Nagios/Icinga Check Name              | `check_infomaniak_swiss_backup_devices` |
 | Check Interval Recommendation         | Every hour |
-| Can be called without parameters      | No (`--account-id` and `--token` are required) |
+| Can be called without parameters      | No (`--account-id` and (`--token` or `--token-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 
@@ -52,8 +52,8 @@ usage: infomaniak-swiss-backup-devices [-h] [-V] --account-id ACCOUNT_ID
                                        [--insecure] [--no-perfdata]
                                        [--no-proxy] [--proxy PROXY]
                                        [--severity {warn,crit}]
-                                       [--timeout TIMEOUT] --token TOKEN
-                                       [-w WARN]
+                                       [--timeout TIMEOUT] [--token TOKEN]
+                                       [--token-file TOKEN_FILE] [-w WARN]
 
 Checks each backup device (slot) across all Infomaniak Swiss Backup products
 via the Infomaniak API. Alerts when storage usage exceeds the configured
@@ -113,6 +113,10 @@ options:
                         Severity for alerting on locked devices. Default: warn
   --timeout TIMEOUT     Network timeout in seconds. Default: 8 (seconds)
   --token TOKEN         Infomaniak API token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
   -w, --warning WARN    WARN threshold in percent. Default: >= 90
 
 Documentation:

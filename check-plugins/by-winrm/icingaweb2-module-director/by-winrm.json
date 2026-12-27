@@ -69,6 +69,9 @@
                 "--winrm-password": {
                     "value": "$by_winrm_winrm_password$"
                 },
+                "--winrm-password-file": {
+                    "value": "$by_winrm_winrm_password_file$"
+                },
                 "--winrm-transport": {
                     "value": "$by_winrm_winrm_transport$"
                 },
@@ -191,6 +194,11 @@
                 },
                 {
                     "datafield_id": 23,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 24,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -665,6 +673,17 @@
             "uuid": "c410134d-fe3a-4481-a6ba-15943de55b9b"
         },
         "22": {
+            "varname": "by_winrm_winrm_password_file",
+            "caption": "By Winrm: Winrm Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--winrm-password`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "9e395f17-74c0-4842-893c-d5e490fabaa1"
+        },
+        "23": {
             "varname": "by_winrm_winrm_transport",
             "caption": "By Winrm: Winrm Transport",
             "description": "WinRM transport type.",
@@ -677,7 +696,7 @@
             },
             "uuid": "b1b9821d-ecdb-4fa0-a135-6379414989d8"
         },
-        "23": {
+        "24": {
             "varname": "by_winrm_winrm_username",
             "caption": "By Winrm: Winrm Username",
             "description": "WinRM account name. Optional for Kerberos (uses the credential cache from kinit).",

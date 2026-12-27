@@ -32,7 +32,7 @@ Checks Infomaniak Swiss Backup product details via the Infomaniak API. Alerts wh
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/infomaniak-swiss-backup-products> |
 | Nagios/Icinga Check Name              | `check_infomaniak_swiss_backup_products` |
 | Check Interval Recommendation         | Every hour |
-| Can be called without parameters      | No (`--account-id` and `--token` are required) |
+| Can be called without parameters      | No (`--account-id` and (`--token` or `--token-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 
@@ -49,8 +49,8 @@ usage: infomaniak-swiss-backup-products [-h] [-V] --account-id ACCOUNT_ID
                                         [--no-perfdata] [--no-proxy]
                                         [--proxy PROXY]
                                         [--severity {warn,crit}]
-                                        [--timeout TIMEOUT] --token TOKEN
-                                        [-w WARN]
+                                        [--timeout TIMEOUT] [--token TOKEN]
+                                        [--token-file TOKEN_FILE] [-w WARN]
 
 Checks Infomaniak Swiss Backup product details via the Infomaniak API. Alerts
 when products are locked, maintenance window is active, or storage quota is
@@ -102,6 +102,10 @@ options:
                         products. Default: warn
   --timeout TIMEOUT     Network timeout in seconds. Default: 8 (seconds)
   --token TOKEN         Infomaniak API token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
   -w, --warning WARN    WARN threshold for the expiration date, in days.
                         Default: 5
 

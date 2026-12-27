@@ -22,14 +22,13 @@ Note: We do not send markdown as this is currently not supported by the Incoming
 ## Help
 
 ```text
-usage: notify-host-zoom [-h] [-V] --datetime DATETIME
-                        --host-displayname HOST_DISPLAYNAME
-                        [--host-output HOST_OUTPUT] --host-state HOST_STATE
-                        [--hostname HOSTNAME]
+usage: notify-host-zoom [-h] [-V] --datetime DATETIME --host-displayname
+                        HOST_DISPLAYNAME [--host-output HOST_OUTPUT]
+                        --host-state HOST_STATE [--hostname HOSTNAME]
                         [--icingaweb2-url ICINGAWEB2_URL]
                         [--notification-author NOTIFICATION_AUTHOR]
                         [--notification-comment NOTIFICATION_COMMENT]
-                        --token TOKEN --url URL
+                        [--token TOKEN] [--token-file TOKEN_FILE] --url URL
 
 Sends notifications for hosts using the Zoom Incoming Webhook API.
 
@@ -46,13 +45,17 @@ options:
                         Set the host state ($host.state$).
   --hostname HOSTNAME   Set the hostname ($host.name$).
   --icingaweb2-url ICINGAWEB2_URL
-                        Set the Icinga Web 2 URL. Example: `--icingaweb2-
-                        url=https://icinga.example.com/icingaweb2`.
+                        Set the Icinga Web 2 URL. Example: `--icingaweb2-url=h
+                        ttps://icinga.example.com/icingaweb2`.
   --notification-author NOTIFICATION_AUTHOR
                         Set the author of the comment ($notification.author$).
   --notification-comment NOTIFICATION_COMMENT
                         Set the comment ($notification.comment$).
   --token TOKEN         Set the Zoom verification token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
   --url URL             Set the URL of the Zoom Incoming Webhook API.
 
 Documentation:

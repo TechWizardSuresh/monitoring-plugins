@@ -24,7 +24,7 @@ Retrieves NodeBB process and system information via the admin API, including Nod
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/nodebb-info> |
 | Nagios/Icinga Check Name              | `check_nodebb_info` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--token` is required) |
+| Can be called without parameters      | No (`--token` or `--token-file` is required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 
@@ -34,37 +34,44 @@ Retrieves NodeBB process and system information via the admin API, including Nod
 ```text
 usage: nodebb-info [-h] [-V] [--always-ok] [-c CRIT] [--insecure]
                    [--no-perfdata] [--no-proxy] [--proxy PROXY]
-                   [--timeout TIMEOUT] -p TOKEN [--url URL] [-w WARN]
+                   [--timeout TIMEOUT] [-p TOKEN] [--token-file TOKEN_FILE]
+                   [--url URL] [-w WARN]
 
 Retrieves NodeBB process and system information via the admin API, including
 Node.js version, uptime, memory usage, and Git commit hash. Alerts when memory
 usage exceeds the configured thresholds.
 
 options:
-  -h, --help           show this help message and exit
-  -V, --version        show program's version number and exit
-  --always-ok          Always returns OK.
-  -c, --critical CRIT  CRIT threshold in percent. Default: >= 95
-  --insecure           This option explicitly allows insecure SSL connections.
-  --no-perfdata        Suppress the performance data section from the output.
-                       The status message and the exit code are unaffected, so
-                       alerting keeps working while trending data is dropped.
-  --no-proxy           Do not use a proxy, not even one the environment names.
-                       Overrides `--proxy`.
-  --proxy PROXY        Proxy to reach the target through. The scheme defaults
-                       to `http` when omitted. Overrides the proxy the
-                       environment names (`http_proxy`, `https_proxy`,
-                       `all_proxy`) together with the exceptions it lists in
-                       `no_proxy`, and is itself overridden by `--no-proxy`.
-                       Without either parameter the environment applies.
-                       Credentials belong into the environment variable rather
-                       than here, because a command-line argument is visible
-                       to every user on the host. Example:
-                       `--proxy=http://proxy.example.com:3128`.
-  --timeout TIMEOUT    Network timeout in seconds. Default: 3 (seconds)
-  -p, --token TOKEN    NodeBB API bearer token.
-  --url URL            NodeBB API URL. Default: http://localhost:4567/forum
-  -w, --warning WARN   WARN threshold in percent. Default: >= 90
+  -h, --help            show this help message and exit
+  -V, --version         show program's version number and exit
+  --always-ok           Always returns OK.
+  -c, --critical CRIT   CRIT threshold in percent. Default: >= 95
+  --insecure            This option explicitly allows insecure SSL
+                        connections.
+  --no-perfdata         Suppress the performance data section from the output.
+                        The status message and the exit code are unaffected,
+                        so alerting keeps working while trending data is
+                        dropped.
+  --no-proxy            Do not use a proxy, not even one the environment
+                        names. Overrides `--proxy`.
+  --proxy PROXY         Proxy to reach the target through. The scheme defaults
+                        to `http` when omitted. Overrides the proxy the
+                        environment names (`http_proxy`, `https_proxy`,
+                        `all_proxy`) together with the exceptions it lists in
+                        `no_proxy`, and is itself overridden by `--no-proxy`.
+                        Without either parameter the environment applies.
+                        Credentials belong into the environment variable
+                        rather than here, because a command-line argument is
+                        visible to every user on the host. Example:
+                        `--proxy=http://proxy.example.com:3128`.
+  --timeout TIMEOUT     Network timeout in seconds. Default: 3 (seconds)
+  -p, --token TOKEN     NodeBB API bearer token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
+  --url URL             NodeBB API URL. Default: http://localhost:4567/forum
+  -w, --warning WARN    WARN threshold in percent. Default: >= 90
 
 Documentation:
 https://linuxfabrik.github.io/monitoring-plugins/check-plugins/nodebb-info/

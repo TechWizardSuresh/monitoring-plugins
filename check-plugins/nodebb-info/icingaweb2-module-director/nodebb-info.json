@@ -26,6 +26,9 @@
                 "--token": {
                     "value": "$nodebb_info_token$"
                 },
+                "--token-file": {
+                    "value": "$nodebb_info_token_file$"
+                },
                 "--url": {
                     "value": "$nodebb_info_url$"
                 },
@@ -73,7 +76,7 @@
                 },
                 {
                     "datafield_id": 8,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -83,6 +86,11 @@
                 },
                 {
                     "datafield_id": 10,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 11,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -235,6 +243,17 @@
             "uuid": "8f2debb2-5332-43cd-92ab-5f3f756049cb"
         },
         "9": {
+            "varname": "nodebb_info_token_file",
+            "caption": "Nodebb Info: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "a550f90d-3ded-4860-87f3-ea0992c4a8b2"
+        },
+        "10": {
             "varname": "nodebb_info_url",
             "caption": "Nodebb Info: URL",
             "description": "NodeBB API URL.",
@@ -245,7 +264,7 @@
             },
             "uuid": "27adb14e-7fda-4b4b-b899-27a1598848fa"
         },
-        "10": {
+        "11": {
             "varname": "nodebb_info_warning",
             "caption": "Nodebb Info: Warning",
             "description": "WARN threshold in percent.",

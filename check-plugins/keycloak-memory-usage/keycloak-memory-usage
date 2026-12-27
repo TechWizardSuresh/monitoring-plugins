@@ -21,7 +21,7 @@ import lib.lftest
 from lib.globals import STATE_OK, STATE_UNKNOWN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102501'
+__version__ = '2026122701'
 
 DESCRIPTION = """Monitors Java heap and non-heap memory usage of a Keycloak server via its HTTP API.
 Alerts when memory usage exceeds the configured thresholds, and if the server does not
@@ -112,6 +112,12 @@ def parse_args():
     )
 
     parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
+    )
+
+    parser.add_argument(
         '--proxy',
         help=lib.args.help('--proxy'),
         dest='PROXY',
@@ -173,6 +179,9 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
 
     # fetch data
     if args.TEST is None:

@@ -41,7 +41,8 @@ Monitors a Redis server via the `INFO` command, reporting memory usage, fragment
 usage: redis-status [-h] [-V] [--always-ok] [--cacert CACERT] [-c CRIT]
                     [-H HOSTNAME] [--ignore-maxmemory0] [--ignore-overcommit]
                     [--ignore-somaxconn] [--ignore-sync-partial-err]
-                    [--ignore-thp] [--no-perfdata] [-p PASSWORD] [--port PORT]
+                    [--ignore-thp] [--no-perfdata] [-p PASSWORD]
+                    [--password-file PASSWORD_FILE] [--port PORT]
                     [--socket SOCKET] [--timeout TIMEOUT] [--tls]
                     [--username USERNAME] [--verbose] [-w WARN]
 
@@ -80,7 +81,17 @@ options:
                         so alerting keeps working while trending data is
                         dropped.
   -p, --password PASSWORD
-                        Password for Redis server authentication.
+                        Password for Redis server authentication. Falls back
+                        to REDISCLI_AUTH if neither --password-file nor
+                        --password is given.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --port PORT           Redis server port. Default: 6379
   --socket SOCKET       Redis server Unix socket path. Overrides --hostname
                         and --port.
@@ -131,7 +142,7 @@ the system jemalloc (Debian, Ubuntu) refuse that and need a restart) [WARNING]
 * WARN if replicas were denied a partial resync since the previous check and had to fall back to a full sync, unless suppressed via `--ignore-sync-partial-err`. A denial before the previous check, still counted by the server until its restart, does not warn again.
 * WARN on OS-level misconfigurations (`vm.overcommit_memory`, transparent huge pages, `somaxconn`), each individually suppressible.
 * WARN if `redis-cli` cannot reach the server, or gets no answer within `--timeout`.
-* UNKNOWN if the login fails, because `--password` is missing or Redis rejects the username or password.
+* UNKNOWN if the login fails, because the password is missing or Redis rejects the username or password.
 * `--always-ok` suppresses all alerts and always returns OK.
 
 
@@ -185,7 +196,7 @@ Latest info can be found [here](https://redis.io/commands/INFO).
 
 ### `Failed to authenticate`
 
-`redis-cli` reports a refused login with exit code 0, so the plugin reads the answer. Redis requires a password (`requirepass` or an ACL user) and none was given: pass it with `--password`, and the account with `--username` if it is an ACL user. Redis rejected the credentials: check `--username` and `--password` against the `requirepass` or `user` line of the Redis configuration. The state is UNKNOWN, because the check cannot say anything about the server without logging in.
+`redis-cli` reports a refused login with exit code 0, so the plugin reads the answer. Redis requires a password (`requirepass` or an ACL user) and none was given: pass it with `--password-file` or `--password`, and the account with `--username` if it is an ACL user. Redis rejected the credentials: check `--username` and `--password` against the `requirepass` or `user` line of the Redis configuration. The state is UNKNOWN, because the check cannot say anything about the server without logging in.
 
 ### `vm.overcommit_memory is not set to 1`
 

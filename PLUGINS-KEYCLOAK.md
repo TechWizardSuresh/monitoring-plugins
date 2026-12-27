@@ -39,7 +39,7 @@ Setup in the Admin Console (Keycloak 19 and later):
    client and assign `manage-realm`.
 
 The plugins are invoked with `--url`, `--realm master` (the default),
-`--username keycloak-monitoring` and `--password`.
+`--username keycloak-monitoring` and `--password-file` or `--password`.
 
 
 ## Common parameters
@@ -50,7 +50,7 @@ Shared across all Keycloak plugins (run `<plugin> --help` for the full list):
 * `--realm`: realm the user authenticates against. Default `master`.
 * `--client-id`: OIDC client used to obtain the admin token. Default
   `admin-cli`.
-* `--username` / `--password`: credentials of the monitoring user.
+* `--username` and `--password-file` or `--password`: credentials of the monitoring user. The [password file](CREDENTIALS.md) takes precedence.
 * `--insecure`: skip TLS certificate verification.
 * `--no-proxy`: ignore `HTTP_PROXY` / `HTTPS_PROXY`.
 * `--timeout`: network timeout in seconds.

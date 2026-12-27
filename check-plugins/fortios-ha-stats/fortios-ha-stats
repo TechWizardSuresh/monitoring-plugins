@@ -22,7 +22,7 @@ import lib.url
 from lib.globals import STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026082501'
+__version__ = '2026122701'
 
 DESCRIPTION = """Monitors the high-availability cluster status on FortiGate appliances running FortiOS
 via the REST API. Alerts if the number of HA members differs from the expected count
@@ -105,7 +105,12 @@ def parse_args():
         '--password',
         help='FortiOS REST API single-use access token.',
         dest='PASSWORD',
-        required=True,
+    )
+
+    parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -135,6 +140,11 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
+    if not args.PASSWORD:
+        lib.base.cu('Provide the password via --password or --password-file.')
 
     # fetch data
     url = f'https://{args.HOSTNAME}/api/v2/monitor/system/ha-statistics/select/?access_token={urllib.parse.quote(args.PASSWORD)}'

@@ -24,7 +24,7 @@ import lib.url
 from lib.globals import STATE_OK, STATE_UNKNOWN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102401'
+__version__ = '2026122701'
 
 DESCRIPTION = """Imports a CSV file (local, remote via URL, or from an SMB share) into a temporary
 SQLite database and runs configurable SQL queries against it. Separate queries can be
@@ -159,6 +159,12 @@ def parse_args():
     )
 
     parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
+    )
+
+    parser.add_argument(
         '--proxy',
         help=lib.args.help('--proxy'),
         dest='PROXY',
@@ -262,6 +268,9 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
 
     if args.WARNING_QUERY == '' and args.CRITICAL_QUERY == '':
         lib.base.cu('Nothing to check, no queries provided.')

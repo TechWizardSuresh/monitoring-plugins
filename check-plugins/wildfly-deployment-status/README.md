@@ -12,7 +12,7 @@ Checks the deployment status of applications on a WildFly/JBoss AS server via it
 **Data Collection:**
 
 * Queries the WildFly management API at `/deployment/*` using the `read-attribute` operation for the `status` attribute
-* Authenticates via HTTP Digest Auth (`--username`, `--password`)
+* Authenticates via HTTP Digest Auth (`--username`, `--password-file` or `--password`)
 * Specific deployments can be checked using `--deployment` (repeatable); if omitted, all deployments are checked
 
 
@@ -23,7 +23,7 @@ Checks the deployment status of applications on a WildFly/JBoss AS server via it
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/wildfly-deployment-status> |
 | Nagios/Icinga Check Name              | `check_wildfly_deployment_status` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--username` and `--password` are required) |
+| Can be called without parameters      | No (`--username` and (`--password` or `--password-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 
@@ -35,7 +35,8 @@ usage: wildfly-deployment-status [-h] [-V] [--always-ok]
                                  [--deployment DEPLOYMENT] [--insecure]
                                  [--instance INSTANCE]
                                  [--mode {standalone,domain}] [--no-perfdata]
-                                 [--no-proxy] [--node NODE] -p PASSWORD
+                                 [--no-proxy] [--node NODE] [-p PASSWORD]
+                                 [--password-file PASSWORD_FILE]
                                  [--proxy PROXY] [--timeout TIMEOUT]
                                  [--url URL] --username USERNAME
 
@@ -66,6 +67,14 @@ options:
   --node NODE           WildFly node (host) when running in domain mode.
   -p, --password PASSWORD
                         WildFly management API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

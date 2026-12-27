@@ -20,7 +20,7 @@ import lib.wildfly
 from lib.globals import STATE_UNKNOWN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026083001'
+__version__ = '2026122701'
 
 DESCRIPTION = """Reports the uptime of a WildFly/JBoss AS server via its HTTP management API. Alerts
 when the uptime exceeds the configured thresholds (useful for detecting application
@@ -114,7 +114,12 @@ def parse_args():
         '--password',
         help='WildFly management API password.',
         dest='PASSWORD',
-        required=True,
+    )
+
+    parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -166,6 +171,11 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
+    if not args.PASSWORD:
+        lib.base.cu('Provide the password via --password or --password-file.')
 
     # fetch data
     # https://docs.wildfly.org/23/Admin_Guide.html

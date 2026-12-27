@@ -26,6 +26,9 @@
                 "--token": {
                     "value": "$nodebb_users_token$"
                 },
+                "--token-file": {
+                    "value": "$nodebb_users_token_file$"
+                },
                 "--url": {
                     "value": "$nodebb_users_url$"
                 }
@@ -70,11 +73,16 @@
                 },
                 {
                     "datafield_id": 8,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 9,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 10,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -249,6 +257,17 @@
             "uuid": "16e14e09-2819-4f20-8ad5-5bd85bcc00aa"
         },
         "9": {
+            "varname": "nodebb_users_token_file",
+            "caption": "Nodebb Users: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "d8d5a428-0d92-4961-a704-a5f72376d09b"
+        },
+        "10": {
             "varname": "nodebb_users_url",
             "caption": "Nodebb Users: URL",
             "description": "NodeBB API URL.",

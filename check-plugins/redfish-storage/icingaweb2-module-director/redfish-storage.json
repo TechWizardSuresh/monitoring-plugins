@@ -37,6 +37,9 @@
                 "--password": {
                     "value": "$redfish_storage_password$"
                 },
+                "--password-file": {
+                    "value": "$redfish_storage_password_file$"
+                },
                 "--proxy": {
                     "value": "$redfish_storage_proxy$"
                 },
@@ -131,16 +134,21 @@
                 },
                 {
                     "datafield_id": 15,
-                    "is_required": "y",
-                    "var_filter": null
-                },
-                {
-                    "datafield_id": 16,
                     "is_required": "n",
                     "var_filter": null
                 },
                 {
+                    "datafield_id": 16,
+                    "is_required": "y",
+                    "var_filter": null
+                },
+                {
                     "datafield_id": 17,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 18,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -367,6 +375,17 @@
             "uuid": "77904e59-da06-4e8f-a17b-2a632985a6b1"
         },
         "12": {
+            "varname": "redfish_storage_password_file",
+            "caption": "Redfish Storage: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "98132f1c-4fda-4328-bfe9-3de48a752dff"
+        },
+        "13": {
             "varname": "redfish_storage_proxy",
             "caption": "Redfish Storage: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -377,7 +396,7 @@
             },
             "uuid": "d7d09b20-7082-41ca-954a-e0c24b34c0da"
         },
-        "13": {
+        "14": {
             "varname": "redfish_storage_retries",
             "caption": "Redfish Storage: Retries",
             "description": "Number of extra attempts if a request to the Redfish API fails, before the check gives up. Helps against an occasionally slow or flaky management controller.",
@@ -388,7 +407,7 @@
             },
             "uuid": "78bf9467-bdb5-4114-ae03-e64f4ddfda72"
         },
-        "14": {
+        "15": {
             "varname": "redfish_storage_timeout",
             "caption": "Redfish Storage: Timeout",
             "description": "Network timeout in seconds.",
@@ -399,7 +418,7 @@
             },
             "uuid": "59ca2c35-414e-4763-82e2-3b59c39524f6"
         },
-        "15": {
+        "16": {
             "varname": "redfish_storage_url",
             "caption": "Redfish Storage: URL",
             "description": "Redfish API URL.",
@@ -410,7 +429,7 @@
             },
             "uuid": "a2f07a98-af67-482c-a037-669e8edf578b"
         },
-        "16": {
+        "17": {
             "varname": "redfish_storage_username",
             "caption": "Redfish Storage: Username",
             "description": "Redfish API username.",
@@ -421,7 +440,7 @@
             },
             "uuid": "b2bd915d-f555-4258-bb09-83a3d9984f88"
         },
-        "17": {
+        "18": {
             "varname": "redfish_storage_verbose",
             "caption": "Redfish Storage: Verbose?",
             "description": "Makes this plugin verbose during the operation. Useful for debugging and seeing what is going on under the hood. For this check that also appends every Redfish response it evaluated to its output, ready to be attached to a bug report, and writes a trace of every Redfish request, with timings, to linuxfabrik-monitoring-plugins-redfish-trace.log below the temporary directory. Unlike this check's output, the trace survives a check that the monitoring server terminates for exceeding its timeout, which is what makes it useful against a slow management controller. Passwords and session tokens are kept out of both. The output grows with the responses, so keep this switched on in a service definition only while chasing a problem.",

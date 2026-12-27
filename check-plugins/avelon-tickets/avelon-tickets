@@ -26,7 +26,7 @@ import lib.url
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026122201'
+__version__ = '2026122701'
 
 DESCRIPTION = """Checks the tickets of the Avelon Cloud building management platform, which
 its devices and data points raise as alarms. Alerts when a ticket is in a status that
@@ -130,7 +130,14 @@ def parse_args():
         help='Client secret of the Avelon Public API. '
         'Shown in Avelon under Settings > General > Public API.',
         dest='CLIENT_SECRET',
-        required=True,
+    )
+
+    parser.add_argument(
+        '--client-secret-file',
+        help='Path to a file holding the client secret, read from its first line. '
+        'Takes precedence over `--client-secret`. '
+        'Keep the file readable only by the monitoring user.',
+        dest='CLIENT_SECRET_FILE',
     )
 
     parser.add_argument(
@@ -224,7 +231,12 @@ def parse_args():
         '--password',
         help=lib.args.help('--password'),
         dest='PASSWORD',
-        required=True,
+    )
+
+    parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -480,6 +492,20 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.CLIENT_SECRET_FILE is not None:
+        args.CLIENT_SECRET = lib.args.load_secret(
+            args.CLIENT_SECRET_FILE, '--client-secret-file'
+        )
+    if not args.CLIENT_SECRET:
+        lib.base.cu(
+            'Provide the client secret via --client-secret or --client-secret-file.'
+        )
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
+    if not args.PASSWORD:
+        lib.base.cu('Provide the password via --password or --password-file.')
 
     # set default values for append parameters that were not specified
     if args.CRIT is None:

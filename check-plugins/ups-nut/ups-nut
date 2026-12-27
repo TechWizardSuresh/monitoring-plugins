@@ -23,7 +23,7 @@ import lib.txt
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102501'
+__version__ = '2026122701'
 
 DESCRIPTION = """Monitors an Uninterruptible Power Supply (UPS) managed by Network UPS Tools
 (NUT, https://networkupstools.org). Talks to the upsd daemon over TCP and reports battery
@@ -34,7 +34,8 @@ threshold, or when battery charge or runtime drop below threshold. The NUT daemo
 underlying connection to the UPS (USB, serial, SNMP), so the same plugin works for any UPS that
 NUT supports. Without --device the plugin queries upsd and picks the only configured UPS; on a
 multi-UPS host it picks the first entry and surfaces the choice in the plugin output. Optional
-NUT authentication via --username and --password. Supports extended reporting via --lengthy."""
+NUT authentication via --username and either --password-file or --password. Supports extended
+reporting via --lengthy."""
 
 DEFAULT_CRITICAL_CHARGE = '10:'
 DEFAULT_CRITICAL_LOAD = '~:95'
@@ -175,6 +176,12 @@ def parse_args():
         '--password',
         help=lib.args.help('--password'),
         dest='PASSWORD',
+    )
+
+    parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -493,6 +500,9 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
 
     # Auto-discover the UPS device when --device was not specified. Skipped in --test mode
     # because the fixture is already self-contained.

@@ -47,7 +47,7 @@ connection for server to server Jakarta Enterprise Beans calls.
 yes/no? no
 ```
 
-The plugins are then called with `--url` (e.g. `http://localhost:9990`), `--username=wildfly-monitoring` and `--password`.
+The plugins are then called with `--url` (e.g. `http://localhost:9990`), `--username=wildfly-monitoring` and `--password-file` or `--password`.
 
 
 ## Common parameters
@@ -55,7 +55,7 @@ The plugins are then called with `--url` (e.g. `http://localhost:9990`), `--user
 Shared across all WildFly plugins (run `<plugin> --help` for the full list):
 
 * `--url`: WildFly management API base URL. Default `http://localhost:9990`.
-* `--username` / `--password`: credentials of the management user.
+* `--username` and `--password-file` or `--password`: credentials of the management user. The [password file](CREDENTIALS.md) takes precedence.
 * `--mode`: `standalone` (default) or `domain`.
 * `--node`: host-controller name to query. Domain mode only.
 * `--instance`: server-config name to query. Domain mode only.

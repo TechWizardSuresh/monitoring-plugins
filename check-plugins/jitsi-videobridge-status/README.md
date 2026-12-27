@@ -34,6 +34,7 @@ Checks the Jitsi Videobridge health state via the `/about/health` REST endpoint.
 ```text
 usage: jitsi-videobridge-status [-h] [-V] [--always-ok] [--insecure]
                                 [--no-perfdata] [--no-proxy] [-p PASSWORD]
+                                [--password-file PASSWORD_FILE]
                                 [--proxy PROXY] [--severity {warn,crit}]
                                 [--timeout TIMEOUT] [--url URL]
                                 [--username USERNAME]
@@ -56,6 +57,14 @@ options:
                         names. Overrides `--proxy`.
   -p, --password PASSWORD
                         Jitsi API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

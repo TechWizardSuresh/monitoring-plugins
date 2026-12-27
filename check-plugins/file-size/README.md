@@ -37,8 +37,9 @@ This plugin is part of the file plugin group. Selecting files with globs, readin
 ```text
 usage: file-size [-h] [-V] [--always-ok] [--brief] [-c CRIT]
                  [--filename FILENAME] [--no-perfdata] [--password PASSWORD]
-                 [--pattern PATTERN] [--perfdata-mode {mean,median,None}]
-                 [--timeout TIMEOUT] [-u URL] [--username USERNAME] [-w WARN]
+                 [--password-file PASSWORD_FILE] [--pattern PATTERN]
+                 [--perfdata-mode {mean,median,None}] [--timeout TIMEOUT]
+                 [-u URL] [--username USERNAME] [-w WARN]
 
 Checks file sizes against configurable thresholds using human-readable units
 (e.g. 25M, 1G). Supports glob patterns, SMB shares, and optional aggregation
@@ -74,6 +75,14 @@ options:
                         so alerting keeps working while trending data is
                         dropped.
   --password PASSWORD   Password for SMB authentication.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --pattern PATTERN     Search string to match against SMB directory or file
                         names. Use `*` as a wildcard for multiple characters
                         and `?` for a single character. Does not support regex

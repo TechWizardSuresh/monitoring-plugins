@@ -14,6 +14,9 @@
                 "--icinga-password": {
                     "value": "$journald_query_icinga_password$"
                 },
+                "--icinga-password-file": {
+                    "value": "$journald_query_icinga_password_file$"
+                },
                 "--icinga-service-name": {
                     "value": "$journald_query_icinga_service_name$"
                 },
@@ -185,6 +188,11 @@
                     "datafield_id": 22,
                     "is_required": "n",
                     "var_filter": null
+                },
+                {
+                    "datafield_id": 23,
+                    "is_required": "n",
+                    "var_filter": null
                 }
             ],
             "imports": [],
@@ -335,7 +343,7 @@
         "3": {
             "varname": "journald_query_icinga_callback",
             "caption": "Journald Query: Icinga Callback?",
-            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` and `--icinga-service-name`.",
+            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` or `--icinga-password-file` and `--icinga-service-name`.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
             "format": null,
             "settings": {},
@@ -353,6 +361,17 @@
             "uuid": "e926a25f-0619-49ae-b2df-c2bbc19d569c"
         },
         "5": {
+            "varname": "journald_query_icinga_password_file",
+            "caption": "Journald Query: Icinga Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--icinga-password`. Only available when running without root privileges. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "3b2a380a-54c3-4709-aa51-4364ab58814f"
+        },
+        "6": {
             "varname": "journald_query_icinga_service_name",
             "caption": "Journald Query: Icinga Service Name",
             "description": "Unique name of the service running this check, as the monitoring server knows it. Take it from the `__name` service attribute. Example: `monitoring-server!my-service-name`.",
@@ -363,7 +382,7 @@
             },
             "uuid": "c089e878-e795-44fd-8eb3-b8ed3a481c91"
         },
-        "6": {
+        "7": {
             "varname": "journald_query_icinga_url",
             "caption": "Journald Query: Icinga URL",
             "description": "Monitoring server API URL. Example: `https://monitoring.example.com:5665`.",
@@ -374,7 +393,7 @@
             },
             "uuid": "c9673f89-f55d-4e48-a963-289f3eee4d5a"
         },
-        "7": {
+        "8": {
             "varname": "journald_query_icinga_username",
             "caption": "Journald Query: Icinga Username",
             "description": "Monitoring server API username.",
@@ -385,7 +404,7 @@
             },
             "uuid": "7f4f778f-2111-416a-b464-a60be0dec120"
         },
-        "8": {
+        "9": {
             "varname": "journald_query_identifier",
             "caption": "Journald Query: Identifier",
             "description": "Show messages for the specified syslog identifier (passed to journalctl).",
@@ -396,7 +415,7 @@
             },
             "uuid": "f8067419-b975-4dc2-8907-1d55b64f4895"
         },
-        "9": {
+        "10": {
             "varname": "journald_query_ignore",
             "caption": "Journald Query: Ignore",
             "description": "Ignore an event whose MESSAGE field matches this Python regular expression. Case-sensitive by default; use `(?i)` for case-insensitive matching. Can be specified multiple times. Example: `--ignore='(?i)linuxfabrik'`.",
@@ -407,7 +426,7 @@
             },
             "uuid": "a7605c6c-dd26-4859-9b2e-12eac6957349"
         },
-        "10": {
+        "11": {
             "varname": "journald_query_insecure",
             "caption": "Journald Query: Insecure?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. This option explicitly allows insecure SSL connections.",
@@ -416,7 +435,7 @@
             "settings": {},
             "uuid": "7d905e4c-8461-4a4e-b98d-3dc3412562cf"
         },
-        "11": {
+        "12": {
             "varname": "journald_query_match",
             "caption": "Journald Query: Match",
             "description": "Only report an event whose MESSAGE field matches this Python regular expression. Case-sensitive by default; use `(?i)` for case-insensitive matching. Can be specified multiple times. If both `--match` and `--ignore` are given, an item must match `--match` AND not match `--ignore` to be reported (include first, exclude second). Example: `--match='(?i)out of memory'`.",
@@ -427,7 +446,7 @@
             },
             "uuid": "fc6c6893-3581-4063-bae6-5e868fb637b9"
         },
-        "12": {
+        "13": {
             "varname": "journald_query_no_insecure",
             "caption": "Journald Query: No Insecure?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Verify the TLS certificate against the system trust store, overriding the insecure default of this check. Use it once the endpoint presents a publicly trusted certificate, or once its CA has been added to the system trust store.",
@@ -436,7 +455,7 @@
             "settings": {},
             "uuid": "c0c48247-d133-48de-925e-65e57a7d66d5"
         },
-        "13": {
+        "14": {
             "varname": "journald_query_no_match_severity",
             "caption": "Journald Query: No Match Severity",
             "description": "State to report when no item matches the filters and nothing is checked.",
@@ -449,7 +468,7 @@
             },
             "uuid": "74b7ec4f-372b-4957-bb84-f8c9ba3929d6"
         },
-        "14": {
+        "15": {
             "varname": "journald_query_no_perfdata",
             "caption": "Journald Query: No Perfdata?",
             "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
@@ -458,7 +477,7 @@
             "settings": {},
             "uuid": "1e52be09-5804-4288-91d7-203047c24e79"
         },
-        "15": {
+        "16": {
             "varname": "journald_query_no_proxy",
             "caption": "Journald Query: No Proxy?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Do not use a proxy, not even one the environment names. Overrides `--proxy`.",
@@ -467,7 +486,7 @@
             "settings": {},
             "uuid": "55e6d16f-1454-46a3-927e-78d19f7fd1f0"
         },
-        "16": {
+        "17": {
             "varname": "journald_query_priority",
             "caption": "Journald Query: Priority",
             "description": "Filter output by message priorities or priority ranges (passed to journalctl).",
@@ -478,7 +497,7 @@
             },
             "uuid": "365b15ae-a51c-4e48-a457-994549b05d76"
         },
-        "17": {
+        "18": {
             "varname": "journald_query_proxy",
             "caption": "Journald Query: Proxy",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -489,7 +508,7 @@
             },
             "uuid": "6152a13b-e966-4c68-8ee9-a9a697e440e4"
         },
-        "18": {
+        "19": {
             "varname": "journald_query_severity",
             "caption": "Journald Query: Severity",
             "description": "Severity for alerts when journalctl returns results.",
@@ -502,7 +521,7 @@
             },
             "uuid": "13f9360c-fa85-47f2-9503-9e91a73695f7"
         },
-        "19": {
+        "20": {
             "varname": "journald_query_since",
             "caption": "Journald Query: Since",
             "description": "Show entries on or newer than the specified date (passed to journalctl).",
@@ -513,7 +532,7 @@
             },
             "uuid": "858a4298-5f7e-41af-be65-a0028115b7be"
         },
-        "20": {
+        "21": {
             "varname": "journald_query_timeout",
             "caption": "Journald Query: Timeout",
             "description": "Network timeout in seconds.",
@@ -524,7 +543,7 @@
             },
             "uuid": "157f271f-7d0a-449b-87a3-422afaba2ce1"
         },
-        "21": {
+        "22": {
             "varname": "journald_query_unit",
             "caption": "Journald Query: Unit",
             "description": "Show messages for the specified systemd unit UNIT|PATTERN (passed to journalctl). Can be specified multiple times.",
@@ -535,7 +554,7 @@
             },
             "uuid": "8a6371ec-9b10-4bd3-b689-731b4dfeea67"
         },
-        "22": {
+        "23": {
             "varname": "journald_query_user_unit",
             "caption": "Journald Query: User Unit",
             "description": "Show messages for the specified user session unit (passed to journalctl). Can be specified multiple times.",

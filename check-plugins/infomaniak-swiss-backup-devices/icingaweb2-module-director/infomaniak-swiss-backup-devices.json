@@ -51,6 +51,9 @@
                 "--token": {
                     "value": "$infomaniak_swiss_backup_devices_token$"
                 },
+                "--token-file": {
+                    "value": "$infomaniak_swiss_backup_devices_token_file$"
+                },
                 "--warning": {
                     "value": "$infomaniak_swiss_backup_devices_warning$"
                 }
@@ -130,11 +133,16 @@
                 },
                 {
                     "datafield_id": 15,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 16,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 17,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -392,6 +400,17 @@
             "uuid": "af1fbc6f-68ec-4c76-856e-fdf7853208af"
         },
         "16": {
+            "varname": "infomaniak_swiss_backup_devices_token_file",
+            "caption": "Infomaniak Swiss Backup Devices: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "2f31f1f1-85c4-4300-a136-369cde7c18d0"
+        },
+        "17": {
             "varname": "infomaniak_swiss_backup_devices_warning",
             "caption": "Infomaniak Swiss Backup Devices: Warning",
             "description": "WARN threshold in percent.",

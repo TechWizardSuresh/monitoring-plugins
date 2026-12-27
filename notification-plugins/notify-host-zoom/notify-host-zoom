@@ -20,7 +20,7 @@ import lib.url
 from lib.globals import STATE_UNKNOWN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026091401'
+__version__ = '2026122701'
 
 DESCRIPTION = """Sends notifications for hosts using the Zoom Incoming Webhook API."""
 
@@ -97,7 +97,14 @@ def parse_args():
         '--token',
         help='Set the Zoom verification token.',
         dest='TOKEN',
-        required=True,
+    )
+
+    parser.add_argument(
+        '--token-file',
+        help='Path to a file holding the token, read from its first line. '
+        'Takes precedence over `--token`. '
+        'Keep the file readable only by the monitoring user.',
+        dest='TOKEN_FILE',
     )
 
     parser.add_argument(
@@ -119,6 +126,11 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.TOKEN_FILE is not None:
+        args.TOKEN = lib.args.load_secret(args.TOKEN_FILE, '--token-file')
+    if not args.TOKEN:
+        lib.base.cu('Provide the token via --token or --token-file.')
 
     # build the message
     head = f'{args.HOST_STATE:.4}: {args.HOST_DISPLAYNAME} ({args.DATETIME})'

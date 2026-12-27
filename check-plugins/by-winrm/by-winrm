@@ -24,7 +24,7 @@ import lib.winrm
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102403'
+__version__ = '2026122701'
 
 DESCRIPTION = """Executes a PowerShell command or script on a remote Windows host via WinRM,
 JEA endpoints included, and evaluates the result. Returns STDOUT and, in case of failure,
@@ -246,6 +246,14 @@ def parse_args():
     )
 
     parser.add_argument(
+        '--winrm-password-file',
+        help='Path to a file holding the password, read from its first line. '
+        'Takes precedence over `--winrm-password`. '
+        'Keep the file readable only by the monitoring user.',
+        dest='WINRM_PASSWORD_FILE',
+    )
+
+    parser.add_argument(
         '--winrm-transport',
         help=lib.args.help('--winrm-transport') + ' Default: %(default)s',
         dest='WINRM_TRANSPORT',
@@ -329,6 +337,11 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.WINRM_PASSWORD_FILE is not None:
+        args.WINRM_PASSWORD = lib.args.load_secret(
+            args.WINRM_PASSWORD_FILE, '--winrm-password-file'
+        )
     if args.SEVERITY_CONNTIMEOUT is None:
         timeout_state = STATE_WARN
         args.SEVERITY_CONNTIMEOUT = DEFAULT_SEVERITY_CONNTIMEOUT

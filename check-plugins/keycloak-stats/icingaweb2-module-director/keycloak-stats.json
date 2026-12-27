@@ -20,6 +20,9 @@
                 "--password": {
                     "value": "$keycloak_stats_password$"
                 },
+                "--password-file": {
+                    "value": "$keycloak_stats_password_file$"
+                },
                 "--proxy": {
                     "value": "$keycloak_stats_proxy$"
                 },
@@ -91,6 +94,11 @@
                 },
                 {
                     "datafield_id": 11,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 12,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -266,6 +274,17 @@
             "uuid": "068764b2-ad47-49d7-a8dd-a49968108bb4"
         },
         "7": {
+            "varname": "keycloak_stats_password_file",
+            "caption": "Keycloak Stats: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "6d2907df-d7f7-49fd-82e1-3325046d06f2"
+        },
+        "8": {
             "varname": "keycloak_stats_proxy",
             "caption": "Keycloak Stats: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -276,7 +295,7 @@
             },
             "uuid": "eed02cd8-c12b-43c0-9d98-b87f81d8fe5d"
         },
-        "8": {
+        "9": {
             "varname": "keycloak_stats_realm",
             "caption": "Keycloak Stats: Realm",
             "description": "Keycloak API realm.",
@@ -287,7 +306,7 @@
             },
             "uuid": "86786481-d041-4835-87c8-5262cbfd3762"
         },
-        "9": {
+        "10": {
             "varname": "keycloak_stats_timeout",
             "caption": "Keycloak Stats: Timeout",
             "description": "Network timeout in seconds.",
@@ -298,7 +317,7 @@
             },
             "uuid": "44262198-3f0e-4ca0-9bb0-4b3591e09082"
         },
-        "10": {
+        "11": {
             "varname": "keycloak_stats_url",
             "caption": "Keycloak Stats: URL",
             "description": "Keycloak API URL.",
@@ -309,7 +328,7 @@
             },
             "uuid": "f328f6a3-b01d-43ae-96e5-661bf0d2f32f"
         },
-        "11": {
+        "12": {
             "varname": "keycloak_stats_username",
             "caption": "Keycloak Stats: Username",
             "description": "Keycloak API username.",

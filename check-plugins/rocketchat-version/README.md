@@ -24,7 +24,7 @@ Checks the installed Rocket.Chat version against the endoflife.date API and aler
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/rocketchat-version> |
 | Nagios/Icinga Check Name              | `check_rocketchat_version` |
 | Check Interval Recommendation         | Every day |
-| Can be called without parameters      | No (`--username` and `--password` are required) |
+| Can be called without parameters      | No (`--username` and (`--password` or `--password-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Requirements                          | Requires a user with strong password and `view-statistics` permission (only). |
@@ -37,8 +37,9 @@ Checks the installed Rocket.Chat version against the endoflife.date API and aler
 usage: rocketchat-version [-h] [-V] [--always-ok] [--check-major]
                           [--check-minor] [--check-patch] [--insecure]
                           [--no-perfdata] [--no-proxy]
-                          [--offset-eol OFFSET_EOL] -p PASSWORD
-                          [--proxy PROXY] [--timeout TIMEOUT]
+                          [--offset-eol OFFSET_EOL] [-p PASSWORD]
+                          [--password-file PASSWORD_FILE] [--proxy PROXY]
+                          [--timeout TIMEOUT]
                           [--unreachable-severity {ok,warn,crit,unknown}]
                           [--url URL] --username USERNAME
 
@@ -75,6 +76,14 @@ options:
                         or "+30"). Default: -30 days
   -p, --password PASSWORD
                         Rocket.Chat API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

@@ -20,7 +20,7 @@ import lib.url
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026083001'
+__version__ = '2026122701'
 
 DESCRIPTION = """Retrieves common analytics values from a Matomo instance, including visits, unique
 visitors, bounce rate, and actions. Supports one or multiple websites and any date
@@ -128,6 +128,12 @@ def parse_args():
     )
 
     parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
+    )
+
+    parser.add_argument(
         '--period',
         help='Matomo REST API period parameter. '
         'Example: `range` or `day`. '
@@ -171,6 +177,9 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
 
     # set default values for append parameters that were not specified
     if args.METRIC is None:

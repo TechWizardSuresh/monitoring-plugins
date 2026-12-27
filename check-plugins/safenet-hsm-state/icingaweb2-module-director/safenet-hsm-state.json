@@ -17,6 +17,9 @@
                 "--password": {
                     "value": "$safenet_hsm_state_password$"
                 },
+                "--password-file": {
+                    "value": "$safenet_hsm_state_password_file$"
+                },
                 "--severity": {
                     "value": "$safenet_hsm_state_severity$"
                 },
@@ -55,7 +58,7 @@
                 },
                 {
                     "datafield_id": 5,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -75,6 +78,11 @@
                 },
                 {
                     "datafield_id": 9,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 10,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -228,7 +236,7 @@
         "5": {
             "varname": "safenet_hsm_state_password",
             "caption": "Safenet Hsm State: Password",
-            "description": "SafeNet HSM password.",
+            "description": "SafeNet HSM password. Falls back to SSHPASS if neither --password-file nor --password is given.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
             "format": null,
             "settings": {
@@ -237,6 +245,17 @@
             "uuid": "372ba494-b827-4188-8499-131973e7d0b3"
         },
         "6": {
+            "varname": "safenet_hsm_state_password_file",
+            "caption": "Safenet Hsm State: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "ba0dbe1f-a5e6-47e7-9acc-ab5f4fc01e57"
+        },
+        "7": {
             "varname": "safenet_hsm_state_severity",
             "caption": "Safenet Hsm State: Severity",
             "description": "Severity for alerting.",
@@ -249,7 +268,7 @@
             },
             "uuid": "ae5ebe7e-afaf-4dba-9950-4c74680d8ed7"
         },
-        "7": {
+        "8": {
             "varname": "safenet_hsm_state_timeout",
             "caption": "Safenet Hsm State: Timeout",
             "description": "Network timeout in seconds.",
@@ -260,7 +279,7 @@
             },
             "uuid": "10e5728f-648c-4221-b357-533eddffa59d"
         },
-        "8": {
+        "9": {
             "varname": "safenet_hsm_state_username",
             "caption": "Safenet Hsm State: Username",
             "description": "SafeNet HSM username. Example: `--username admin`.",
@@ -273,7 +292,7 @@
             },
             "uuid": "c33c3c95-3129-40be-bcfb-b0893f8e8e28"
         },
-        "9": {
+        "10": {
             "varname": "safenet_hsm_state_warning",
             "caption": "Safenet Hsm State: Warning",
             "description": "WARN threshold in percent.",

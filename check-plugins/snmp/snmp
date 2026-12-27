@@ -24,7 +24,7 @@ import lib.shell
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102501'
+__version__ = '2026122701'
 
 DESCRIPTION = """Queries SNMP OIDs defined in a CSV file and checks the returned values
 against optional warning and critical thresholds. Supports SNMP v1, v2c, and v3 with
@@ -83,6 +83,15 @@ def parse_args():
         help='SNMP v1/v2c community string. Default: %(default)s',
         default='public',
         dest='COMMUNITY',
+    )
+
+    parser.add_argument(
+        '--community-file',
+        help='Path to a file holding the community string, read from its first line. '
+        'Takes precedence over `--community`. '
+        'Visible in the snmpget command line; prefer `--snmpconf-path`. '
+        'Keep the file readable only by the monitoring user.',
+        dest='COMMUNITY_FILE',
     )
 
     parser.add_argument(
@@ -169,7 +178,7 @@ def parse_args():
         'Put a file named `snmp.conf` (or `snmpget.conf`) into one of the directories and set '
         '`defCommunity` (v1/v2c) or `defAuthPassphrase`/`defPrivPassphrase` (v3) in it. '
         'When set, `--community`, `--v3-auth-prot-password` and `--v3-priv-prot-password` are '
-        'ignored. '
+        'ignored, as are their file variants. '
         'Keep the file readable only by the monitoring user. '
         'Example: `--snmpconf-path=/var/spool/icinga2/.snmp`.',
         dest='SNMPCONF_PATH',
@@ -202,6 +211,15 @@ def parse_args():
         '--v3-auth-prot-password',
         help='SNMPv3 authentication protocol passphrase.',
         dest='V3_AUTH_PROT_PASSWORD',
+    )
+
+    parser.add_argument(
+        '--v3-auth-prot-password-file',
+        help='Read the authentication passphrase from the first line of this file. '
+        'Takes precedence over `--v3-auth-prot-password`. '
+        'Visible in the snmpget command line; prefer `--snmpconf-path`. '
+        'Keep the file readable only by the monitoring user.',
+        dest='V3_AUTH_PROT_PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -245,6 +263,15 @@ def parse_args():
         '--v3-priv-prot-password',
         help='SNMPv3 privacy protocol passphrase.',
         dest='V3_PRIV_PROT_PASSWORD',
+    )
+
+    parser.add_argument(
+        '--v3-priv-prot-password-file',
+        help='Read the privacy passphrase from the first line of this file. '
+        'Takes precedence over `--v3-priv-prot-password`. '
+        'Visible in the snmpget command line; prefer `--snmpconf-path`. '
+        'Keep the file readable only by the monitoring user.',
+        dest='V3_PRIV_PROT_PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -775,6 +802,20 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if not args.SNMPCONF_PATH:
+        if args.COMMUNITY_FILE is not None:
+            args.COMMUNITY = lib.args.load_secret(
+                args.COMMUNITY_FILE, '--community-file'
+            )
+        if args.V3_AUTH_PROT_PASSWORD_FILE is not None:
+            args.V3_AUTH_PROT_PASSWORD = lib.args.load_secret(
+                args.V3_AUTH_PROT_PASSWORD_FILE, '--v3-auth-prot-password-file'
+            )
+        if args.V3_PRIV_PROT_PASSWORD_FILE is not None:
+            args.V3_PRIV_PROT_PASSWORD = lib.args.load_secret(
+                args.V3_PRIV_PROT_PASSWORD_FILE, '--v3-priv-prot-password-file'
+            )
 
     # read oid list for our device from the CSV file
     snmp_objects = read_device_oids(args)

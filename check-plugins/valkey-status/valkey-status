@@ -11,6 +11,7 @@
 """See the check's README for more details."""
 
 import argparse
+import os
 import sys
 import time
 
@@ -28,7 +29,7 @@ __author__ = """
 Linuxfabrik GmbH, Zurich/Switzerland;
 enhanced by Claudio Kuenzler
 """
-__version__ = '2026120801'
+__version__ = '2026122701'
 
 DESCRIPTION = """Monitors a Valkey server via the INFO command. Reports memory usage, fragmentation
 ratio, keyspace hit rate, connected clients, replication status, and persistence state.
@@ -159,8 +160,15 @@ def parse_args():
     parser.add_argument(
         '-p',
         '--password',
-        help='Password for Valkey server authentication.',
+        help='Password for Valkey server authentication. '
+        'Falls back to VALKEYCLI_AUTH then REDISCLI_AUTH if neither --password-file nor --password is given.',
         dest='PASSWORD',
+    )
+
+    parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -379,6 +387,13 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
+    elif args.PASSWORD is None:
+        args.PASSWORD = os.environ.get('VALKEYCLI_AUTH') or os.environ.get(
+            'REDISCLI_AUTH'
+        )
     args.DEADLINE = time.monotonic() + args.TIMEOUT
 
     # build the base x-cli command line
@@ -432,7 +447,7 @@ def main():
     if stdout.startswith('NOAUTH'):
         lib.base.cu(
             'Failed to authenticate: Valkey requires a password. Pass it with'
-            ' `--password` (and `--username` for an ACL user).'
+            ' `--password-file` or `--password` (and `--username` for an ACL user).'
         )
 
     # connection problems, for example "RR max number of clients reached"

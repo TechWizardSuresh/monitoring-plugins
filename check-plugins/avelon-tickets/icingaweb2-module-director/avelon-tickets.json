@@ -11,6 +11,9 @@
                 "--client-secret": {
                     "value": "$avelon_tickets_client_secret$"
                 },
+                "--client-secret-file": {
+                    "value": "$avelon_tickets_client_secret_file$"
+                },
                 "--closed-ticket": {
                     "set_if": "$avelon_tickets_closed_ticket$"
                 },
@@ -45,6 +48,9 @@
                 },
                 "--password": {
                     "value": "$avelon_tickets_password$"
+                },
+                "--password-file": {
+                    "value": "$avelon_tickets_password_file$"
                 },
                 "--proxy": {
                     "value": "$avelon_tickets_proxy$"
@@ -82,7 +88,7 @@
                 },
                 {
                     "datafield_id": 3,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -132,7 +138,7 @@
                 },
                 {
                     "datafield_id": 13,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -157,11 +163,21 @@
                 },
                 {
                     "datafield_id": 18,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 19,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 20,
+                    "is_required": "y",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 21,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -531,6 +547,17 @@
             "uuid": "6d8ab140-f879-4f2e-a901-014290ae01cf"
         },
         "4": {
+            "varname": "avelon_tickets_client_secret_file",
+            "caption": "Avelon Tickets: Client Secret File",
+            "description": "Path to a file holding the client secret, read from its first line. Takes precedence over `--client-secret`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "e6a2110d-27f8-4ed0-acb4-7db37ae04744"
+        },
+        "5": {
             "varname": "avelon_tickets_closed_ticket",
             "caption": "Avelon Tickets: Closed Ticket?",
             "description": "Also list the tickets that were closed within the past seven days. They never change the state of the check.",
@@ -539,7 +566,7 @@
             "settings": {},
             "uuid": "6301cf2d-170e-4c4f-bcc1-c80647dccb17"
         },
-        "5": {
+        "6": {
             "varname": "avelon_tickets_critical",
             "caption": "Avelon Tickets: Critical",
             "description": "Ticket status that returns CRIT. `none` returns CRIT for no status. Takes precedence over `--warning`. Can be specified multiple times. Example: `--critical=OPEN --critical=REOPENED`.",
@@ -552,7 +579,7 @@
             },
             "uuid": "72f5f94f-6a5c-4b01-91df-46e543399755"
         },
-        "6": {
+        "7": {
             "varname": "avelon_tickets_extend_type",
             "caption": "Avelon Tickets: Extend Type",
             "description": "Ticket type to check, appended to the default or the `--type` list. Can be specified multiple times. Example: `--extend-type=SYSTEM_MONITOR`.",
@@ -565,7 +592,7 @@
             },
             "uuid": "452867cd-8907-4650-a33e-edc4ee106c10"
         },
-        "7": {
+        "8": {
             "varname": "avelon_tickets_extend_warning",
             "caption": "Avelon Tickets: Extend Warning",
             "description": "Ticket status that returns WARN, appended to the default or the `--warning` list. Can be specified multiple times. Example: `--extend-warning=ACKNOWLEDGED_AND_GONE`.",
@@ -578,7 +605,7 @@
             },
             "uuid": "7b76d1d9-9e1b-4ab5-8154-b7ba4d3e2041"
         },
-        "8": {
+        "9": {
             "varname": "avelon_tickets_ignore",
             "caption": "Avelon Tickets: Ignore",
             "description": "Any item matching this Python regex will be ignored. Can be specified multiple times. Example: `(?i)linuxfabrik` for a case-insensitive match.",
@@ -589,7 +616,7 @@
             },
             "uuid": "2dc6b06f-3ab9-4d7f-aa96-508416b55370"
         },
-        "9": {
+        "10": {
             "varname": "avelon_tickets_insecure",
             "caption": "Avelon Tickets: Insecure?",
             "description": "This option explicitly allows insecure SSL connections.",
@@ -598,7 +625,7 @@
             "settings": {},
             "uuid": "13013b8a-daf3-4510-837b-81e01c4f9477"
         },
-        "10": {
+        "11": {
             "varname": "avelon_tickets_lengthy",
             "caption": "Avelon Tickets: Lengthy?",
             "description": "Extended reporting.",
@@ -607,7 +634,7 @@
             "settings": {},
             "uuid": "596b76d4-137a-4479-9292-fff70e9fd4a3"
         },
-        "11": {
+        "12": {
             "varname": "avelon_tickets_match",
             "caption": "Avelon Tickets: Match",
             "description": "Filter by this Python regular expression. Case-sensitive by default; use `(?i)` for case-insensitive matching. Can be specified multiple times. If both `--match` and `--ignore` are given, an item must match `--match` AND not match `--ignore` to be reported (include first, exclude second). Examples: `(?i)example` to match \"example\" regardless of case. `^(?!.*example).*$` to match any string except \"example\" (negative lookahead).",
@@ -618,7 +645,7 @@
             },
             "uuid": "7ce4080b-20f3-410a-a48a-dad505b5d440"
         },
-        "12": {
+        "13": {
             "varname": "avelon_tickets_no_proxy",
             "caption": "Avelon Tickets: No Proxy?",
             "description": "Do not use a proxy, not even one the environment names. Overrides `--proxy`.",
@@ -627,7 +654,7 @@
             "settings": {},
             "uuid": "1ecc5f5a-d5e5-42a4-9643-2cc1925b0f8c"
         },
-        "13": {
+        "14": {
             "varname": "avelon_tickets_password",
             "caption": "Avelon Tickets: Password",
             "description": "Password.",
@@ -638,7 +665,18 @@
             },
             "uuid": "f87eaa68-f459-4f24-b500-7b9a095f7b68"
         },
-        "14": {
+        "15": {
+            "varname": "avelon_tickets_password_file",
+            "caption": "Avelon Tickets: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "63dfbdfa-d034-4fbe-92c4-ad19a8157706"
+        },
+        "16": {
             "varname": "avelon_tickets_proxy",
             "caption": "Avelon Tickets: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -649,7 +687,7 @@
             },
             "uuid": "b0323fc4-ad10-4771-ada4-09012ce6b1f4"
         },
-        "15": {
+        "17": {
             "varname": "avelon_tickets_timeout",
             "caption": "Avelon Tickets: Timeout",
             "description": "Network timeout in seconds.",
@@ -660,7 +698,7 @@
             },
             "uuid": "9d51d510-5b36-4853-9a5c-7adbc0bef9af"
         },
-        "16": {
+        "18": {
             "varname": "avelon_tickets_type",
             "caption": "Avelon Tickets: Type",
             "description": "Ticket type to check. `ALARM` is raised by a device or a data point, `BUILDING` is a report by a tenant or a user, `SYSTEM_MONITOR` is a system event. Replaces the default list, use `--extend-type` to append to it. Can be specified multiple times. Example: `--type=ALARM --type=SYSTEM_MONITOR`. Default: ALARM.",
@@ -673,7 +711,7 @@
             },
             "uuid": "7369d158-c903-4f70-9937-b5063ec834dd"
         },
-        "17": {
+        "19": {
             "varname": "avelon_tickets_url",
             "caption": "Avelon Tickets: URL",
             "description": "Base URL of the Avelon Cloud.",
@@ -684,7 +722,7 @@
             },
             "uuid": "7039595e-0043-40a3-a733-7f305408de54"
         },
-        "18": {
+        "20": {
             "varname": "avelon_tickets_username",
             "caption": "Avelon Tickets: Username",
             "description": "Username.",
@@ -695,7 +733,7 @@
             },
             "uuid": "068bf4d3-a7a0-4214-b9ce-2e5a6215bcff"
         },
-        "19": {
+        "21": {
             "varname": "avelon_tickets_warning",
             "caption": "Avelon Tickets: Warning",
             "description": "Ticket status that returns WARN. `none` returns WARN for no status. Replaces the default list, use `--extend-warning` to append to it. Can be specified multiple times. Example: `--warning=OPEN --warning=REOPENED`. Default: ACKNOWLEDGED, ACKNOWLEDGED_AND_GONE, GONE, OPEN, REOPENED.",

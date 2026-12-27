@@ -32,6 +32,9 @@
                 "--mail-password": {
                     "value": "$notify_host_mail_mail_password$"
                 },
+                "--mail-password-file": {
+                    "value": "$notify_host_mail_mail_password_file$"
+                },
                 "--mail-port": {
                     "value": "$notify_host_mail_mail_port$"
                 },
@@ -129,7 +132,7 @@
                 },
                 {
                     "datafield_id": 12,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -139,7 +142,7 @@
                 },
                 {
                     "datafield_id": 14,
-                    "is_required": "n",
+                    "is_required": "y",
                     "var_filter": null
                 },
                 {
@@ -179,6 +182,11 @@
                 },
                 {
                     "datafield_id": 22,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 23,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -258,7 +266,7 @@
                 },
                 {
                     "datafield_id": 12,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -268,7 +276,7 @@
                 },
                 {
                     "datafield_id": 14,
-                    "is_required": "n",
+                    "is_required": "y",
                     "var_filter": null
                 },
                 {
@@ -308,6 +316,11 @@
                 },
                 {
                     "datafield_id": 22,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 23,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -495,6 +508,17 @@
             "uuid": "28aaf67a-b299-4957-8aa1-18674eeb7140"
         },
         "11": {
+            "varname": "notify_host_mail_mail_password_file",
+            "caption": "Notify Host Mail: Mail Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--mail-password`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "5c009e1a-85d9-4620-a994-d91b76098a7f"
+        },
+        "12": {
             "varname": "notify_host_mail_mail_port",
             "caption": "Notify Host Mail: Mail Port",
             "description": "Set the mail server port.",
@@ -505,7 +529,7 @@
             },
             "uuid": "18d17f0e-cf63-43c0-a42e-346eac8e291a"
         },
-        "12": {
+        "13": {
             "varname": "notify_host_mail_mail_recipient",
             "caption": "Notify Host Mail: Mail Recipient",
             "description": "Set the mail recipient.",
@@ -516,7 +540,7 @@
             },
             "uuid": "9ccd58df-49d3-4841-b197-44f79a6d5c09"
         },
-        "13": {
+        "14": {
             "varname": "notify_host_mail_mail_sender",
             "caption": "Notify Host Mail: Mail Sender",
             "description": "Set the mail sender.",
@@ -527,7 +551,7 @@
             },
             "uuid": "7966e1e3-3656-47a2-a6b6-233b9668d753"
         },
-        "14": {
+        "15": {
             "varname": "notify_host_mail_mail_server",
             "caption": "Notify Host Mail: Mail Server",
             "description": "Set the mail server.",
@@ -538,7 +562,7 @@
             },
             "uuid": "58ff4f1f-9c0e-4889-9ae1-6f56cdc4e002"
         },
-        "15": {
+        "16": {
             "varname": "notify_host_mail_mail_user",
             "caption": "Notify Host Mail: Mail User",
             "description": "Set the mail server login user.",
@@ -549,7 +573,7 @@
             },
             "uuid": "2cd70c96-abfc-4719-a831-42ee6fb069e5"
         },
-        "16": {
+        "17": {
             "varname": "notify_host_mail_notes",
             "caption": "Notify Host Mail: Notes",
             "description": "Set the notes.",
@@ -560,7 +584,7 @@
             },
             "uuid": "87f9867e-10c1-4787-8370-8470c173342e"
         },
-        "17": {
+        "18": {
             "varname": "notify_host_mail_notes_url",
             "caption": "Notify Host Mail: Notes URL",
             "description": "Set the notes url.",
@@ -571,7 +595,7 @@
             },
             "uuid": "18f4b127-9433-460d-914d-3feacec9666e"
         },
-        "18": {
+        "19": {
             "varname": "notify_host_mail_notification_author",
             "caption": "Notify Host Mail: Notification Author",
             "description": "Set the author of the comment ($notification.author$).",
@@ -582,7 +606,7 @@
             },
             "uuid": "b0d2315c-3113-4830-bf86-3e05f0af30c3"
         },
-        "19": {
+        "20": {
             "varname": "notify_host_mail_notification_comment",
             "caption": "Notify Host Mail: Notification Comment",
             "description": "Set the comment ($notification.comment$).",
@@ -593,7 +617,7 @@
             },
             "uuid": "9bcc9a5d-9e99-48c9-94fa-bfc96df100dc"
         },
-        "20": {
+        "21": {
             "varname": "notify_host_mail_notification_type",
             "caption": "Notify Host Mail: Notification Type",
             "description": "Set the type of notification ($notification.type$). Example: `--notification-type=PROBLEM`.",
@@ -604,7 +628,7 @@
             },
             "uuid": "b4693f94-f0df-4573-8911-7d1e4114d3bb"
         },
-        "21": {
+        "22": {
             "varname": "notify_host_mail_perfdata",
             "caption": "Notify Host Mail: Perfdata",
             "description": "Set the perfdata.",
@@ -615,7 +639,7 @@
             },
             "uuid": "458ac183-3b5f-44ab-9e01-ef958df0306e"
         },
-        "22": {
+        "23": {
             "varname": "notify_host_mail_short",
             "caption": "Notify Host Mail: Short?",
             "description": "Send a short message. This can be useful when using an SMS relay, for example.",

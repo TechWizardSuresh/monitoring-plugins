@@ -43,6 +43,9 @@
                 "--token": {
                     "value": "$infomaniak_swiss_backup_products_token$"
                 },
+                "--token-file": {
+                    "value": "$infomaniak_swiss_backup_products_token_file$"
+                },
                 "--warning": {
                     "value": "$infomaniak_swiss_backup_products_warning$"
                 }
@@ -112,11 +115,16 @@
                 },
                 {
                     "datafield_id": 13,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 14,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 15,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -350,6 +358,17 @@
             "uuid": "012e5339-a577-468a-9182-423b1005cee1"
         },
         "14": {
+            "varname": "infomaniak_swiss_backup_products_token_file",
+            "caption": "Infomaniak Swiss Backup Products: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "cc23a3fe-e94a-4517-bcab-ec34bffb4146"
+        },
+        "15": {
             "varname": "infomaniak_swiss_backup_products_warning",
             "caption": "Infomaniak Swiss Backup Products: Warning",
             "description": "WARN threshold for the expiration date, in days.",

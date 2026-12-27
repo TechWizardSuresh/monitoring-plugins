@@ -45,9 +45,10 @@ Use it where a size threshold answers the wrong question. A log file that sits a
 ```text
 usage: file-growth [-h] [-V] [--always-ok] [--brief] [--count COUNT] [-c CRIT]
                    [--filename FILENAME] [--lengthy] [--no-perfdata]
-                   [--password PASSWORD] [--pattern PATTERN]
-                   [--perfdata-mode {mean,median,None}] [--timeout TIMEOUT]
-                   [-u URL] [--username USERNAME] [-w WARN]
+                   [--password PASSWORD] [--password-file PASSWORD_FILE]
+                   [--pattern PATTERN] [--perfdata-mode {mean,median,None}]
+                   [--timeout TIMEOUT] [-u URL] [--username USERNAME]
+                   [-w WARN]
 
 Checks how fast files grow or shrink, by comparing their size against the
 previous check runs and reporting the change as a rate per second. Supports
@@ -95,6 +96,14 @@ options:
                         so alerting keeps working while trending data is
                         dropped.
   --password PASSWORD   Password for SMB authentication.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --pattern PATTERN     Search string to match against SMB directory or file
                         names. Use `*` as a wildcard for multiple characters
                         and `?` for a single character. Does not support regex

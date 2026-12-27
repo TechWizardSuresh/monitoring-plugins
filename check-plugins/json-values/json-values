@@ -23,7 +23,7 @@ import lib.url
 from lib.globals import STATE_OK, STATE_UNKNOWN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102402'
+__version__ = '2026122701'
 
 DESCRIPTION = """Parses a JSON object from a file, URL, or SMB share and extracts message, state,
 and perfdata values from configurable keys. Useful for integrating custom applications or
@@ -153,6 +153,12 @@ def parse_args():
     )
 
     parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
+    )
+
+    parser.add_argument(
         '--perfdata-key',
         help='Name of the JSON key containing the perfdata. Supports '
         'dot-notation for nested keys (e.g. `meta.perfdata`). '
@@ -201,6 +207,14 @@ def parse_args():
         dest='TOKEN',
         type=str,
         default=None,
+    )
+
+    parser.add_argument(
+        '--token-file',
+        help='Path to a file holding the token, read from its first line. '
+        'Takes precedence over `--token`. '
+        'Keep the file readable only by the monitoring user.',
+        dest='TOKEN_FILE',
     )
 
     parser.add_argument(
@@ -399,6 +413,12 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
+
+    if args.TOKEN_FILE is not None:
+        args.TOKEN = lib.args.load_secret(args.TOKEN_FILE, '--token-file')
 
     if not args.FILENAME and not args.URL:
         lib.base.cu('Provide the JSON source via --filename or --url.')

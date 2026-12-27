@@ -41,6 +41,7 @@ usage: dhcp-scope-usage [-h] [-V] [--always-ok] [--brief] [-c CRIT]
                         [-w WARN] [--winrm-domain WINRM_DOMAIN]
                         [--winrm-hostname WINRM_HOSTNAME]
                         [--winrm-password WINRM_PASSWORD]
+                        [--winrm-password-file WINRM_PASSWORD_FILE]
                         [--winrm-transport {basic,ntlm,kerberos,credssp,plaintext}]
                         [--winrm-username WINRM_USERNAME]
 
@@ -80,6 +81,10 @@ options:
   --winrm-password WINRM_PASSWORD
                         WinRM account password. Optional for Kerberos (uses
                         the credential cache from kinit).
+  --winrm-password-file WINRM_PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Takes precedence over `--winrm-password`.
+                        Keep the file readable only by the monitoring user.
   --winrm-transport {basic,ntlm,kerberos,credssp,plaintext}
                         WinRM transport type. Default: ntlm
   --winrm-username WINRM_USERNAME

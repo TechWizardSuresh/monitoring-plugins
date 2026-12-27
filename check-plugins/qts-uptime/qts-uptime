@@ -29,7 +29,7 @@ except ImportError:
 
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102301'
+__version__ = '2026122701'
 
 DESCRIPTION = """Reports how long a QNAP appliance running QTS has been running since the last boot.
 The uptime is reported for trending and never alerts on its own."""
@@ -91,7 +91,12 @@ def parse_args():
         '--password',
         help='QTS API password.',
         dest='PASSWORD',
-        required=True,
+    )
+
+    parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -142,6 +147,11 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
+    if not args.PASSWORD:
+        lib.base.cu('Provide the password via --password or --password-file.')
 
     # fetch data
     if args.TEST is None:

@@ -41,9 +41,9 @@ This plugin is part of the file plugin group. Selecting files with globs, readin
 usage: file-age [-h] [-V] [--always-ok] [--brief] [-c CRIT]
                 [--critical-count CRIT_COUNT] [--filename FILENAME]
                 [--lengthy] [--no-perfdata] [--only-dirs] [--only-files]
-                [--password PASSWORD] [--pattern PATTERN]
-                [--perfdata-mode {mean,median,None}] [--timeout TIMEOUT]
-                [-u URL] [--username USERNAME] [-w WARN]
+                [--password PASSWORD] [--password-file PASSWORD_FILE]
+                [--pattern PATTERN] [--perfdata-mode {mean,median,None}]
+                [--timeout TIMEOUT] [-u URL] [--username USERNAME] [-w WARN]
                 [--warning-count WARN_COUNT]
 
 Checks the time since last modification of one or more files or directories.
@@ -87,6 +87,14 @@ options:
   --only-dirs           Only consider directories, ignoring files.
   --only-files          Only consider files, ignoring directories.
   --password PASSWORD   Password for SMB authentication.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --pattern PATTERN     SMB search pattern to match directory or file names.
                         Use `*` for multiple characters and `?` for a single
                         character. Does not support regex. Default: *

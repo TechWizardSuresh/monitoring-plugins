@@ -26,6 +26,9 @@
                 "--icinga-password": {
                     "value": "$apache_httpd_logfile_icinga_password$"
                 },
+                "--icinga-password-file": {
+                    "value": "$apache_httpd_logfile_icinga_password_file$"
+                },
                 "--icinga-service-name": {
                     "value": "$apache_httpd_logfile_icinga_service_name$"
                 },
@@ -238,6 +241,11 @@
                 },
                 {
                     "datafield_id": 29,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 30,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -511,7 +519,7 @@
         "7": {
             "varname": "apache_httpd_logfile_icinga_callback",
             "caption": "Apache httpd Logfile: Icinga Callback?",
-            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` and `--icinga-service-name`.",
+            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` or `--icinga-password-file` and `--icinga-service-name`.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
             "format": null,
             "settings": {},
@@ -529,6 +537,17 @@
             "uuid": "ee466d54-215f-4c5e-8729-f57f0dc365ff"
         },
         "9": {
+            "varname": "apache_httpd_logfile_icinga_password_file",
+            "caption": "Apache httpd Logfile: Icinga Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--icinga-password`. Only available when running without root privileges. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "5e500a01-3577-4068-8e5f-7394845017e8"
+        },
+        "10": {
             "varname": "apache_httpd_logfile_icinga_service_name",
             "caption": "Apache httpd Logfile: Icinga Service Name",
             "description": "Unique name of the service running this check, as the monitoring server knows it. Take it from the `__name` service attribute. Example: `monitoring-server!my-service-name`.",
@@ -539,7 +558,7 @@
             },
             "uuid": "e03044dd-5c34-4b8e-8c0d-a0e6a4101766"
         },
-        "10": {
+        "11": {
             "varname": "apache_httpd_logfile_icinga_url",
             "caption": "Apache httpd Logfile: Icinga URL",
             "description": "Monitoring server API URL. Example: `https://monitoring.example.com:5665`.",
@@ -550,7 +569,7 @@
             },
             "uuid": "1204f1d2-b677-47d1-8d32-33f5e6836c03"
         },
-        "11": {
+        "12": {
             "varname": "apache_httpd_logfile_icinga_username",
             "caption": "Apache httpd Logfile: Icinga Username",
             "description": "Monitoring server API username.",
@@ -561,7 +580,7 @@
             },
             "uuid": "d2ab7fe9-0977-4f44-b250-1e211a999917"
         },
-        "12": {
+        "13": {
             "varname": "apache_httpd_logfile_ignore",
             "caption": "Apache httpd Logfile: Ignore",
             "description": "Ignore a log line matching this Python regular expression. The log line is lowercased before matching, so write the pattern in lowercase (or use the `(?i)` flag). Can be specified multiple times. Example: `--ignore='ah01630'`.",
@@ -572,7 +591,7 @@
             },
             "uuid": "d1f0c307-8be2-435d-b65b-480f1d451eec"
         },
-        "13": {
+        "14": {
             "varname": "apache_httpd_logfile_insecure",
             "caption": "Apache httpd Logfile: Insecure?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. This option explicitly allows insecure SSL connections.",
@@ -581,7 +600,7 @@
             "settings": {},
             "uuid": "610d085f-d7b3-482f-b5ee-b1c02c381111"
         },
-        "14": {
+        "15": {
             "varname": "apache_httpd_logfile_lookback",
             "caption": "Apache httpd Logfile: Lookback",
             "description": "Denied requests, failed passwords and failed requests are counted within this window rather than reported one by one. Time window in seconds to look back over, ending at the moment of the run. Only what falls within it is counted, so what is reported is how often something happened lately rather than a total that keeps growing for as long as the source is kept. Example: `--lookback=3600`.",
@@ -592,7 +611,7 @@
             },
             "uuid": "1b3d72a7-39f9-45ab-97d8-ce25aef58d67"
         },
-        "15": {
+        "16": {
             "varname": "apache_httpd_logfile_match",
             "caption": "Apache httpd Logfile: Match",
             "description": "Only consider a log line matching this Python regular expression. The log line is lowercased before matching, so write the pattern in lowercase (or use the `(?i)` flag). Can be specified multiple times. If both `--match` and `--ignore` are given, an item must match `--match` AND not match `--ignore` to be reported (include first, exclude second). Example: `--match='\\[ssl:'`.",
@@ -603,7 +622,7 @@
             },
             "uuid": "ae40fad1-0e48-4fb6-9c74-802877ac4844"
         },
-        "16": {
+        "17": {
             "varname": "apache_httpd_logfile_no_insecure",
             "caption": "Apache httpd Logfile: No Insecure?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Verify the TLS certificate against the system trust store, overriding the insecure default of this check. Use it once the endpoint presents a publicly trusted certificate, or once its CA has been added to the system trust store.",
@@ -612,7 +631,7 @@
             "settings": {},
             "uuid": "642c82b3-4286-4c17-9917-11be2c8464a3"
         },
-        "17": {
+        "18": {
             "varname": "apache_httpd_logfile_no_match_severity",
             "caption": "Apache httpd Logfile: No Match Severity",
             "description": "State to report when no item matches the filters and nothing is checked.",
@@ -625,7 +644,7 @@
             },
             "uuid": "579473b5-18a6-462e-975a-a320d353c25d"
         },
-        "18": {
+        "19": {
             "varname": "apache_httpd_logfile_no_per_source",
             "caption": "Apache httpd Logfile: No Per Source?",
             "description": "Judge a rate by everything that arrived within the window, whatever source the lines name. Use this where the log reaches this check through something that rewrites or drops the address of the peer, or where every source is as interesting as the next.",
@@ -634,7 +653,7 @@
             "settings": {},
             "uuid": "02526e26-ef40-415b-9b4b-c8b049076a03"
         },
-        "19": {
+        "20": {
             "varname": "apache_httpd_logfile_no_perfdata",
             "caption": "Apache httpd Logfile: No Perfdata?",
             "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
@@ -643,7 +662,7 @@
             "settings": {},
             "uuid": "5efcba01-3c69-45af-8dd5-d9e3c714f326"
         },
-        "20": {
+        "21": {
             "varname": "apache_httpd_logfile_no_proxy",
             "caption": "Apache httpd Logfile: No Proxy?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Do not use a proxy, not even one the environment names. Overrides `--proxy`.",
@@ -652,7 +671,7 @@
             "settings": {},
             "uuid": "ed77e704-0d0e-45c2-878f-3d7b6ceabbb1"
         },
-        "21": {
+        "22": {
             "varname": "apache_httpd_logfile_per_source",
             "caption": "Apache httpd Logfile: Per Source?",
             "description": "Judge a rate by the busiest single source address rather than by everything that arrived. A handful of failures from one address within the window is somebody working on this host; the same number spread over as many addresses is the background of an open network going past, and only the first is worth reporting. Lines that name no source are counted together as one, so a burst of those still reports.",
@@ -661,7 +680,7 @@
             "settings": {},
             "uuid": "1af5187c-eb08-42a4-87bf-a68e3b01ab15"
         },
-        "22": {
+        "23": {
             "varname": "apache_httpd_logfile_proxy",
             "caption": "Apache httpd Logfile: Proxy",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -672,7 +691,7 @@
             },
             "uuid": "7a785f61-5511-44e4-81d4-da760ce4aefe"
         },
-        "23": {
+        "24": {
             "varname": "apache_httpd_logfile_proxy_failures_critical",
             "caption": "Apache httpd Logfile: Proxy Failures Critical",
             "description": "Number of unreachable backends within `--lookback` that returns CRITICAL. 0 turns the threshold off. Example: `--proxy-failures-critical=50`.",
@@ -683,7 +702,7 @@
             },
             "uuid": "4b2c1551-3a0d-4022-b8ae-58c1baa81140"
         },
-        "24": {
+        "25": {
             "varname": "apache_httpd_logfile_proxy_failures_warning",
             "caption": "Apache httpd Logfile: Proxy Failures Warning",
             "description": "Number of unreachable backends within `--lookback` that returns WARNING. One of them is a backend being restarted, so this counts how many arrived rather than that any did. 0 turns the threshold off. Example: `--proxy-failures-warning=1`.",
@@ -694,7 +713,7 @@
             },
             "uuid": "c24f7e2d-4e23-4dc7-8872-e762403dd709"
         },
-        "25": {
+        "26": {
             "varname": "apache_httpd_logfile_request_errors_critical",
             "caption": "Apache httpd Logfile: Request Errors Critical",
             "description": "Number of failed requests within `--lookback` that returns CRITICAL. Counts what Apache logged about one request and one client, denied requests and failed passwords excluded, as those have counters of their own. 0 turns the threshold off. Example: `--request-errors-critical=200`.",
@@ -705,7 +724,7 @@
             },
             "uuid": "62d8813b-1781-40cd-91ef-5429921da616"
         },
-        "26": {
+        "27": {
             "varname": "apache_httpd_logfile_request_errors_warning",
             "caption": "Apache httpd Logfile: Request Errors Warning",
             "description": "Number of failed requests within `--lookback` that returns WARNING. Counts what Apache logged about one request and one client, denied requests and failed passwords excluded, as those have counters of their own. 0 turns the threshold off. Example: `--request-errors-warning=50`.",
@@ -716,7 +735,7 @@
             },
             "uuid": "9b2136a5-b6c3-4527-80fd-a7c96c2cf502"
         },
-        "27": {
+        "28": {
             "varname": "apache_httpd_logfile_server_log",
             "caption": "Apache httpd Logfile: Server Log",
             "description": "Log source to read from. Accepts a file path, `docker:CONTAINER`, `podman:CONTAINER`, `kubectl:CONTAINER` or `systemd:UNITNAME`. Can be specified multiple times, and everything named is then read as one window; a source named twice is read once. If omitted, the check reads the `ErrorLog` of the main Apache configuration file and of every virtual host it configures, falls back to the common locations of the distributions, and reads the journal of the Apache unit along with them; what they share is counted once. Example: `--server-log=systemd:httpd.service`.",
@@ -727,7 +746,7 @@
             },
             "uuid": "3a82abc7-ac17-4071-8b0a-376fcfa779d6"
         },
-        "28": {
+        "29": {
             "varname": "apache_httpd_logfile_timeout",
             "caption": "Apache httpd Logfile: Timeout",
             "description": "Network timeout in seconds.",
@@ -738,7 +757,7 @@
             },
             "uuid": "79d94090-5c1b-493d-b0dc-ec02ad20f79d"
         },
-        "29": {
+        "30": {
             "varname": "apache_httpd_logfile_warning_level",
             "caption": "Apache httpd Logfile: Warning Level",
             "description": "Least severe Apache log level that returns WARNING. Each level includes everything more severe than itself, and a level that `--critical-level` already covers returns CRITICAL instead. Case-sensitive. `none` lets no level return WARNING, which leaves the events this check names as the only way to reach it. Example: `--warning-level=warn`.",

@@ -43,17 +43,20 @@ Queries SNMP OIDs defined in a CSV file and checks the returned values against o
 ## Help
 
 ```text
-usage: snmp [-h] [-V] [--always-ok] [--community COMMUNITY] [--device DEVICE]
-            [--hide-ok] [--hide-table] -H HOSTNAME [--mib MIB]
-            [--mib-dir MIB_DIR] [--no-perfdata] [--snmp-version {1,2c,3}]
+usage: snmp [-h] [-V] [--always-ok] [--community COMMUNITY]
+            [--community-file COMMUNITY_FILE] [--device DEVICE] [--hide-ok]
+            [--hide-table] -H HOSTNAME [--mib MIB] [--mib-dir MIB_DIR]
+            [--no-perfdata] [--snmp-version {1,2c,3}]
             [--snmpconf-path SNMPCONF_PATH] [-t TIMEOUT]
             [--v3-auth-prot {MD5,SHA,SHA-224,SHA-256,SHA-384,SHA-512}]
             [--v3-auth-prot-password V3_AUTH_PROT_PASSWORD]
+            [--v3-auth-prot-password-file V3_AUTH_PROT_PASSWORD_FILE]
             [--v3-boots-time V3_BOOTS_TIME] [--v3-context V3_CONTEXT]
             [--v3-context-engine-id V3_CONTEXT_ENGINE_ID]
             [--v3-level {noAuthNoPriv,authNoPriv,authPriv}]
             [--v3-priv-prot {DES,AES,AES-192,AES-256}]
             [--v3-priv-prot-password V3_PRIV_PROT_PASSWORD]
+            [--v3-priv-prot-password-file V3_PRIV_PROT_PASSWORD_FILE]
             [--v3-security-engine-id V3_SECURITY_ENGINE_ID]
             [--v3-username V3_USERNAME]
 
@@ -68,6 +71,12 @@ options:
   --always-ok           Always returns OK.
   --community COMMUNITY
                         SNMP v1/v2c community string. Default: public
+  --community-file COMMUNITY_FILE
+                        Path to a file holding the community string, read from
+                        its first line. Takes precedence over `--community`.
+                        Visible in the snmpget command line; prefer
+                        `--snmpconf-path`. Keep the file readable only by the
+                        monitoring user.
   --device DEVICE       CSV file containing the SNMP OIDs. A bare filename is
                         looked up under the bundled `./device-oids` directory.
                         An absolute path loads a CSV from anywhere on the
@@ -111,15 +120,22 @@ options:
                         into one of the directories and set `defCommunity`
                         (v1/v2c) or `defAuthPassphrase`/`defPrivPassphrase`
                         (v3) in it. When set, `--community`, `--v3-auth-prot-
-                        password` and `--v3-priv-prot-password` are ignored.
-                        Keep the file readable only by the monitoring user.
-                        Example: `--snmpconf-path=/var/spool/icinga2/.snmp`.
+                        password` and `--v3-priv-prot-password` are ignored,
+                        as are their file variants. Keep the file readable
+                        only by the monitoring user. Example: `--snmpconf-
+                        path=/var/spool/icinga2/.snmp`.
   -t, --timeout TIMEOUT
                         Network timeout in seconds. Default: 7 (seconds)
   --v3-auth-prot {MD5,SHA,SHA-224,SHA-256,SHA-384,SHA-512}
                         SNMPv3 authentication protocol.
   --v3-auth-prot-password V3_AUTH_PROT_PASSWORD
                         SNMPv3 authentication protocol passphrase.
+  --v3-auth-prot-password-file V3_AUTH_PROT_PASSWORD_FILE
+                        Read the authentication passphrase from the first line
+                        of this file. Takes precedence over `--v3-auth-prot-
+                        password`. Visible in the snmpget command line; prefer
+                        `--snmpconf-path`. Keep the file readable only by the
+                        monitoring user.
   --v3-boots-time V3_BOOTS_TIME
                         SNMPv3 destination engine boots and time, as the
                         comma-separated pair `boots,time` expected by `snmpget
@@ -137,6 +153,12 @@ options:
                         support; a stock build rejects them.
   --v3-priv-prot-password V3_PRIV_PROT_PASSWORD
                         SNMPv3 privacy protocol passphrase.
+  --v3-priv-prot-password-file V3_PRIV_PROT_PASSWORD_FILE
+                        Read the privacy passphrase from the first line of
+                        this file. Takes precedence over `--v3-priv-prot-
+                        password`. Visible in the snmpget command line; prefer
+                        `--snmpconf-path`. Keep the file readable only by the
+                        monitoring user.
   --v3-security-engine-id V3_SECURITY_ENGINE_ID
                         SNMPv3 security engine ID. Example: `--v3-security-
                         engine-id 800000020109840301`.

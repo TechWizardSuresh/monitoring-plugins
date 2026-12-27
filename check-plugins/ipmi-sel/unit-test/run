@@ -8,14 +8,20 @@
 
 # https://github.com/Linuxfabrik/monitoring-plugins/blob/main/CONTRIBUTING.md
 
+import contextlib
+import io
+import os
+import runpy
 import sys
+import unittest
+from unittest import mock
 
 sys.path.insert(0, '..')
 
-import unittest
-
+import lib.args
 import lib.lftest
-from lib.globals import STATE_OK, STATE_WARN
+import lib.shell
+from lib.globals import STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 TESTS = [
     {
@@ -72,6 +78,55 @@ class TestCheck(unittest.TestCase):
 
 
 lib.lftest.attach_tests(TestCheck, TESTS)
+
+
+class TestPasswordFile(unittest.TestCase):
+    def setUp(self):
+        self.main = runpy.run_path(TestCheck.check)['main']
+        self.argv = [
+            TestCheck.check,
+            '--hostname=bmc.example.com',
+            '--password=from-cli',
+            '--password-file=fixtures/password',
+        ]
+
+    def test_password_not_in_child_argv(self):
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.object(sys, 'argv', self.argv))
+            stack.enter_context(
+                mock.patch.object(os, 'geteuid', return_value=1000, create=True)
+            )
+            stack.enter_context(
+                mock.patch.dict(
+                    os.environ, {'IPMITOOL_PASSWORD': self.id()}, clear=True
+                )
+            )
+            execute = stack.enter_context(
+                mock.patch.object(lib.shell, 'shell_exec', side_effect=SystemExit)
+            )
+            with self.assertRaises(SystemExit):
+                self.main()
+        execute.assert_called_once()
+        command = execute.call_args.args[0]
+        self.assertIn('-E', command)
+        self.assertNotIn('linuxfabrik', command)
+        self.assertEqual(
+            execute.call_args.kwargs['env']['IPMITOOL_PASSWORD'], 'linuxfabrik'
+        )
+
+    def test_root_refuses_before_reading(self):
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.object(sys, 'argv', self.argv))
+            stack.enter_context(
+                mock.patch.object(os, 'geteuid', return_value=0, create=True)
+            )
+            read = stack.enter_context(mock.patch.object(lib.args, 'load_secret'))
+            output = stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            with self.assertRaises(SystemExit) as result:
+                self.main()
+        self.assertEqual(result.exception.code, STATE_UNKNOWN)
+        self.assertIn('--password-file cannot be used as root', output.getvalue())
+        read.assert_not_called()
 
 
 if __name__ == '__main__':

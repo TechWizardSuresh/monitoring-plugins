@@ -26,6 +26,9 @@
                 "--token": {
                     "value": "$virustotal_scan_url_token$"
                 },
+                "--token-file": {
+                    "value": "$virustotal_scan_url_token_file$"
+                },
                 "--url": {
                     "value": "$virustotal_scan_url_url$"
                 }
@@ -70,11 +73,16 @@
                 },
                 {
                     "datafield_id": 8,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 9,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 10,
                     "is_required": "y",
                     "var_filter": null
                 }
@@ -239,7 +247,7 @@
         "8": {
             "varname": "virustotal_scan_url_token",
             "caption": "Virustotal Scan URL: Token",
-            "description": "VirusTotal API token.",
+            "description": "VirusTotal API token. Falls back to VTCLI_APIKEY if neither --token-file nor --token is given.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
             "format": null,
             "settings": {
@@ -248,6 +256,17 @@
             "uuid": "8dd31141-3b80-47ee-9aec-9b6a415942dc"
         },
         "9": {
+            "varname": "virustotal_scan_url_token_file",
+            "caption": "Virustotal Scan URL: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "389d2d7b-5f49-41b8-8a3b-7554ac1876eb"
+        },
+        "10": {
             "varname": "virustotal_scan_url_url",
             "caption": "Virustotal Scan URL: URL",
             "description": "URL to submit for scanning.",

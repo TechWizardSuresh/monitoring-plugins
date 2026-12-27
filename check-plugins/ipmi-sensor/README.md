@@ -3,7 +3,7 @@
 
 ## Overview
 
-Checks IPMI sensor readings (temperature, voltage, fan speed, power, etc.) using ipmitool. Alerts when any sensor reports a non-ok status. Provides detailed output including current values, thresholds, and sensor states. Requires root or sudo.
+Checks IPMI sensor readings (temperature, voltage, fan speed, power, etc.) using ipmitool. Alerts when any sensor reports a non-ok status. Provides detailed output including current values, thresholds, and sensor states. Local access requires root or sudo. Run remote checks without sudo to use `--password-file`.
 
 **Important Notes:**
 
@@ -38,14 +38,16 @@ Checks IPMI sensor readings (temperature, voltage, fan speed, power, etc.) using
 usage: ipmi-sensor [-h] [-V] [--always-ok]
                    [--authtype {NONE,PASSWORD,MD2,MD5,OEM}] [-H HOSTNAME]
                    [--interface {lan,lanplus}] [--no-perfdata]
-                   [--password PASSWORD] [--port PORT]
+                   [--password PASSWORD] [--password-file PASSWORD_FILE]
+                   [--port PORT]
                    [--privlevel {CALLBACK,USER,OPERATOR,ADMINISTRATOR}]
                    [--username USERNAME]
 
 Checks IPMI sensor readings (temperature, voltage, fan speed, power, etc.)
 using ipmitool. Alerts when any sensor reports a non-ok status. Provides
-detailed output including current values, thresholds, and sensor states.
-Requires root or sudo.
+detailed output including current values, thresholds, and sensor states. Local
+access requires root or sudo. Run remote checks without sudo to use
+--password-file.
 
 options:
   -h, --help            show this help message and exit
@@ -65,7 +67,14 @@ options:
                         The status message and the exit code are unaffected,
                         so alerting keeps working while trending data is
                         dropped.
-  --password PASSWORD   Remote server password.
+  --password PASSWORD   Remote server password. Falls back to
+                        IPMITOOL_PASSWORD then IPMI_PASSWORD if neither
+                        --password-file nor --password is given.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Takes precedence over `--password`. Only
+                        available when running without root privileges. Keep
+                        the file readable only by the monitoring user.
   --port PORT           Remote server UDP port to connect to. Default: 623
   --privlevel {CALLBACK,USER,OPERATOR,ADMINISTRATOR}
                         Force session privilege level. Can be CALLBACK, USER,
@@ -80,7 +89,7 @@ https://linuxfabrik.github.io/monitoring-plugins/check-plugins/ipmi-sensor/
 ## Usage Examples
 
 ```bash
-./ipmi-sensor --privlevel=USER --interface=lanplus --hostname=10.100.184.29 --username='user' --password='pa$$word'
+./ipmi-sensor --privlevel=USER --interface=lanplus --hostname=bmc.example.com --username=monitoring --password-file=/etc/icinga2/secrets/ipmi
 ```
 
 Output:

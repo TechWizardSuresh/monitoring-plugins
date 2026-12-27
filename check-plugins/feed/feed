@@ -23,7 +23,7 @@ import lib.time
 from lib.globals import STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102501'
+__version__ = '2026122701'
 
 DESCRIPTION = """Monitors an RSS or Atom feed for new entries and alerts when new items appear within
 a configurable time window (default: 3 days). With the callback enabled, the alert is
@@ -64,7 +64,9 @@ def parse_args():
     )
     parser.add_argument(
         '--icinga-callback',
-        help=lib.args.help('--icinga-callback'),
+        help=lib.args.help('--icinga-callback').replace(
+            '`--icinga-password`', '`--icinga-password` or `--icinga-password-file`'
+        ),
         dest='ICINGA_CALLBACK',
         action='store_true',
         default=DEFAULT_ICINGA_CALLBACK,  # False
@@ -73,6 +75,14 @@ def parse_args():
         '--icinga-password',
         help=lib.args.help('--icinga-password'),
         dest='ICINGA_PASSWORD',
+    )
+
+    parser.add_argument(
+        '--icinga-password-file',
+        help='Path to a file holding the password, read from its first line. '
+        'Takes precedence over `--icinga-password`. '
+        'Keep the file readable only by the monitoring user.',
+        dest='ICINGA_PASSWORD_FILE',
     )
     parser.add_argument(
         '--icinga-service-name',
@@ -277,6 +287,11 @@ def main():
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
 
+    if args.ICINGA_PASSWORD_FILE is not None:
+        args.ICINGA_PASSWORD = lib.args.load_secret(
+            args.ICINGA_PASSWORD_FILE, '--icinga-password-file'
+        )
+
     if args.ICINGA_CALLBACK and (
         not args.ICINGA_URL
         or not args.ICINGA_PASSWORD
@@ -284,7 +299,7 @@ def main():
         or not args.ICINGA_SERVICE_NAME
     ):
         lib.base.cu(
-            '--icinga-callback requires --icinga-url, --icinga-password, --icinga-username and --icinga-service-name'
+            '--icinga-callback requires --icinga-url, --icinga-password or --icinga-password-file, --icinga-username and --icinga-service-name'
         )
 
     # fetch data

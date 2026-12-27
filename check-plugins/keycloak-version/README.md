@@ -15,7 +15,7 @@ Checks the installed Keycloak version against the endoflife.date API and alerts 
 **Data Collection:**
 
 * Reads the installed Keycloak version from `version.txt` in the installation directory (default: `/opt/keycloak`, configurable via `--path`)
-* Falls back to the Keycloak Admin REST API at `/admin/serverinfo` where that file is absent, which needs `--url`, `--username` and `--password`
+* Falls back to the Keycloak Admin REST API at `/admin/serverinfo` where that file is absent, which needs `--url`, `--username` and `--password-file` or `--password`
 * Compares against the [endoflife.date API](https://endoflife.date/api/keycloak.json) to determine EOL status and available updates
 * Caches endoflife.date responses locally for 24 hours to reduce external requests
 
@@ -40,8 +40,8 @@ usage: keycloak-version [-h] [-V] [--always-ok] [--check-major]
                         [--check-minor] [--check-patch]
                         [--client-id CLIENT_ID] [--insecure] [--no-perfdata]
                         [--no-proxy] [--offset-eol OFFSET_EOL] [-p PASSWORD]
-                        [--path PATH] [--proxy PROXY] [--realm REALM]
-                        [--timeout TIMEOUT]
+                        [--password-file PASSWORD_FILE] [--path PATH]
+                        [--proxy PROXY] [--realm REALM] [--timeout TIMEOUT]
                         [--unreachable-severity {ok,warn,crit,unknown}]
                         [--url URL] [--username USERNAME]
 
@@ -80,6 +80,14 @@ options:
                         or "+30"). Default: -30 days
   -p, --password PASSWORD
                         Keycloak API password. Default: admin
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --path PATH           Local path to your Keycloak installation. Default:
                         /opt/keycloak
   --proxy PROXY         Proxy to reach the target through. The scheme defaults

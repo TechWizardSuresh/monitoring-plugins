@@ -20,6 +20,9 @@
                 "--password": {
                     "value": "$fortios_sensor_password$"
                 },
+                "--password-file": {
+                    "value": "$fortios_sensor_password_file$"
+                },
                 "--proxy": {
                     "value": "$fortios_sensor_proxy$"
                 },
@@ -57,7 +60,7 @@
                 },
                 {
                     "datafield_id": 6,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -67,6 +70,11 @@
                 },
                 {
                     "datafield_id": 8,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 9,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -194,6 +202,17 @@
             "uuid": "bea8fce0-315d-4b0c-82eb-9aec990ce85a"
         },
         "7": {
+            "varname": "fortios_sensor_password_file",
+            "caption": "FortiOS Sensor: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "86837636-e6cb-428d-bfad-6946500d9dfe"
+        },
+        "8": {
             "varname": "fortios_sensor_proxy",
             "caption": "FortiOS Sensor: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -204,7 +223,7 @@
             },
             "uuid": "90f6ad14-990e-409b-a7b1-28ddf179d7a4"
         },
-        "8": {
+        "9": {
             "varname": "fortios_sensor_timeout",
             "caption": "FortiOS Sensor: Timeout",
             "description": "Network timeout in seconds.",

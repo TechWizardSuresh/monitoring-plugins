@@ -26,7 +26,7 @@ Submits a URL to VirusTotal for analysis and checks the scan results. Alerts whe
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/virustotal-scan-url> |
 | Nagios/Icinga Check Name              | `check_virustotal_scan_url` |
 | Check Interval Recommendation         | Every hour |
-| Can be called without parameters      | No (`--token` and `--url` are required) |
+| Can be called without parameters      | No ((`--token`, `--token-file` or `VTCLI_APIKEY`) and `--url` are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Requirements                          | VirusTotal account and API key; Premium API if used in commercial products/services |
@@ -38,7 +38,7 @@ Submits a URL to VirusTotal for analysis and checks the scan results. Alerts whe
 usage: virustotal-scan-url [-h] [-V] [--always-ok] [--insecure]
                            [--no-perfdata] [--no-proxy] [--proxy PROXY]
                            [--severity {warn,crit}] [--timeout TIMEOUT]
-                           --token TOKEN --url URL
+                           [--token TOKEN] [--token-file TOKEN_FILE] --url URL
 
 Submits a URL to VirusTotal for analysis and checks the scan results. Alerts
 when any antivirus engine flags the URL as malicious or suspicious. Requires a
@@ -69,7 +69,12 @@ options:
   --severity {warn,crit}
                         Severity for alerting. Default: warn
   --timeout TIMEOUT     Network timeout in seconds. Default: 8 (seconds)
-  --token TOKEN         VirusTotal API token.
+  --token TOKEN         VirusTotal API token. Falls back to VTCLI_APIKEY if
+                        neither --token-file nor --token is given.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
   --url URL             URL to submit for scanning.
 
 Documentation:

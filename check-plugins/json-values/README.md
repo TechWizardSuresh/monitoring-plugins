@@ -12,7 +12,7 @@ Parses a JSON object from a local file, HTTP/HTTPS URL, or SMB share and extract
 * Extracts the perfdata string from the key specified by `--perfdata-key` (default: `perfdata`)
 * Extracts the return state from the key specified by `--state-key` (default: `state`)
 * All `--*-key` parameters support dot-notation for nested keys (e.g. `--state-key=meta.state`)
-* HTTP endpoints can be authenticated with a bearer token (`--token`) and/or custom request headers (`--header`, curl-style `"Name: Value"`, can be specified multiple times)
+* HTTP endpoints can be authenticated with a bearer token (`--token-file` or `--token`) and/or custom request headers (`--header`, curl-style `"Name: Value"`, can be specified multiple times)
 * In addition to the state extracted from the JSON itself, the value at a specific JSON key can be alerted on via `--warning-key`/`--warning` and `--critical-key`/`--critical` (Nagios range syntax); the value at the referenced key must be numeric, otherwise the check returns UNKNOWN. The overall check state is the worst of the JSON state and the two key-level thresholds.
 
 
@@ -36,10 +36,11 @@ usage: json-values [-h] [-V] [--always-ok] [-c CRIT]
                    [--critical-key CRITICAL_KEY] [--filename FILENAME]
                    [--header HEADER] [--insecure] [--message-key MESSAGE_KEY]
                    [--no-perfdata] [--no-proxy] [--password PASSWORD]
+                   [--password-file PASSWORD_FILE]
                    [--perfdata-key PERFDATA_KEY] [--proxy PROXY]
                    [--state-key STATE_KEY] [--timeout TIMEOUT] [--token TOKEN]
-                   [-u URL] [--username USERNAME] [-w WARN]
-                   [--warning-key WARNING_KEY]
+                   [--token-file TOKEN_FILE] [-u URL] [--username USERNAME]
+                   [-w WARN] [--warning-key WARNING_KEY]
 
 Parses a JSON object from a file, URL, or SMB share and extracts message,
 state, and perfdata values from configurable keys. Useful for integrating
@@ -89,6 +90,14 @@ options:
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   Password for SMB authentication.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --perfdata-key PERFDATA_KEY
                         Name of the JSON key containing the perfdata. Supports
                         dot-notation for nested keys (e.g. `meta.perfdata`).
@@ -116,6 +125,10 @@ options:
                         application/json"`); a manual
                         `--header="Authorization: ..."` is overridden by
                         --token if both are specified. Default: None
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
   -u, --url URL         URL of the JSON file, starting with "http://",
                         "https://", or "smb://". Mutually exclusive with
                         --filename.

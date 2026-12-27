@@ -25,7 +25,7 @@ This plugin is the skeleton for new check plugins. It demonstrates the standard 
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/example> |
 | Nagios/Icinga Check Name              | `check_example` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--token` is required) |
+| Can be called without parameters      | No (`--token` or `--token-file` is required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | 3rd Party Python modules              | `psutil` |
@@ -39,8 +39,8 @@ usage: example [-h] [-V] [--always-ok] [-c CRIT]
                [--extend-module EXTEND_MODULE] [--ignore IGNORE] [--insecure]
                [--lengthy] [--match MATCH] [--module MODULE] [--name NAME]
                [--no-match-severity {ok,warn,crit,unknown}] [--no-perfdata]
-               [--no-proxy] [--proxy PROXY] [--timeout TIMEOUT] --token TOKEN
-               [--url URL] [-w WARN]
+               [--no-proxy] [--proxy PROXY] [--timeout TIMEOUT]
+               [--token TOKEN] [--token-file TOKEN_FILE] [--url URL] [-w WARN]
 
 Monitors the relative humidity reported by a sensor endpoint and the rate at
 which the host receives data, measured between two consecutive check runs.
@@ -103,6 +103,10 @@ options:
                         `--proxy=http://proxy.example.com:3128`.
   --timeout TIMEOUT     Network timeout in seconds. Default: 8 (seconds)
   --token TOKEN         Software API token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
   --url URL             URL to the endpoint. Default: http://localhost
   -w, --warning WARN    WARN threshold in percent. Supports Nagios ranges.
                         Default: 80

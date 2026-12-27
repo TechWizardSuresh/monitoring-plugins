@@ -24,7 +24,7 @@ Monitors NodeBB cache usage via the admin API. Alerts when cache utilization exc
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/nodebb-cache> |
 | Nagios/Icinga Check Name              | `check_nodebb_cache` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--token` is required) |
+| Can be called without parameters      | No (`--token` or `--token-file` is required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Uses State File                       | `$TEMP/linuxfabrik-monitoring-plugins-nodebb-cache.db` |
@@ -35,8 +35,8 @@ Monitors NodeBB cache usage via the admin API. Alerts when cache utilization exc
 ```text
 usage: nodebb-cache [-h] [-V] [--always-ok] [-c CRIT] [--insecure]
                     [--no-perfdata] [--no-proxy] [--proxy PROXY]
-                    [--severity {warn,crit}] [--timeout TIMEOUT] -p TOKEN
-                    [--url URL] [-w WARN]
+                    [--severity {warn,crit}] [--timeout TIMEOUT] [-p TOKEN]
+                    [--token-file TOKEN_FILE] [--url URL] [-w WARN]
 
 Monitors NodeBB cache usage via the admin API. Alerts when cache utilization
 exceeds the configured thresholds.
@@ -69,6 +69,10 @@ options:
                         One of "warn" or "crit". Default: warn
   --timeout TIMEOUT     Network timeout in seconds. Default: 3 (seconds)
   -p, --token TOKEN     NodeBB API bearer token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
   --url URL             NodeBB API URL. Default: http://localhost:4567/forum
   -w, --warning WARN    WARN threshold in percent. Default: >= 80
 

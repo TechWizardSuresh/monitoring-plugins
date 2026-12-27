@@ -22,16 +22,15 @@ Note: We do not send markdown as this is currently not supported by the Incoming
 ## Help
 
 ```text
-usage: notify-service-zoom [-h] [-V] --datetime DATETIME
-                           --host-displayname HOST_DISPLAYNAME
-                           [--hostname HOSTNAME]
+usage: notify-service-zoom [-h] [-V] --datetime DATETIME --host-displayname
+                           HOST_DISPLAYNAME [--hostname HOSTNAME]
                            [--icingaweb2-url ICINGAWEB2_URL]
                            [--notification-author NOTIFICATION_AUTHOR]
                            [--notification-comment NOTIFICATION_COMMENT]
                            --service-displayname SERVICE_DISPLAYNAME
-                           [--service-output SERVICE_OUTPUT]
-                           --service-state SERVICE_STATE
-                           [--servicename SERVICENAME] --token TOKEN --url URL
+                           [--service-output SERVICE_OUTPUT] --service-state
+                           SERVICE_STATE [--servicename SERVICENAME]
+                           [--token TOKEN] [--token-file TOKEN_FILE] --url URL
 
 Sends notifications for services using the Zoom Incoming Webhook API.
 
@@ -44,8 +43,8 @@ options:
                         ($host.display_name$).
   --hostname HOSTNAME   Set the hostname ($host.name$).
   --icingaweb2-url ICINGAWEB2_URL
-                        Set the Icinga Web 2 URL. Example: `--icingaweb2-
-                        url=https://icinga.example.com/icingaweb2`.
+                        Set the Icinga Web 2 URL. Example: `--icingaweb2-url=h
+                        ttps://icinga.example.com/icingaweb2`.
   --notification-author NOTIFICATION_AUTHOR
                         Set the author of the comment ($notification.author$).
   --notification-comment NOTIFICATION_COMMENT
@@ -60,6 +59,10 @@ options:
   --servicename SERVICENAME
                         Set the servicename ($service.name$).
   --token TOKEN         Set the Zoom verification token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
   --url URL             Set the URL of the Zoom Incoming Webhook API.
 
 Documentation:

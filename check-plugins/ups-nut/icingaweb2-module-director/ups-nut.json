@@ -32,6 +32,9 @@
                 "--password": {
                     "value": "$ups_nut_password$"
                 },
+                "--password-file": {
+                    "value": "$ups_nut_password_file$"
+                },
                 "--port": {
                     "value": "$ups_nut_port$"
                 },
@@ -141,6 +144,11 @@
                     "datafield_id": 17,
                     "is_required": "n",
                     "var_filter": null
+                },
+                {
+                    "datafield_id": 18,
+                    "is_required": "n",
+                    "var_filter": null
                 }
             ],
             "imports": [],
@@ -184,7 +192,7 @@
                 "tpl-service-generic"
             ],
             "max_check_attempts": 5,
-            "notes": "Monitors an Uninterruptible Power Supply (UPS) managed by Network UPS Tools (NUT, https://networkupstools.org). Talks to the upsd daemon over TCP and reports battery charge, runtime, load, input/output voltage, real power and temperature, plus the aggregated ups.status flags. Alerts when the UPS goes on battery, when the battery runs low, when the UPS signals a forced shutdown, when the load is above threshold, when battery temperature is above threshold, or when battery charge or runtime drop below threshold. The NUT daemon abstracts the underlying connection to the UPS (USB, serial, SNMP), so the same plugin works for any UPS that NUT supports. Without --device the plugin queries upsd and picks the only configured UPS; on a multi-UPS host it picks the first entry and surfaces the choice in the plugin output. Optional NUT authentication via --username and --password. Supports extended reporting via --lengthy.",
+            "notes": "Monitors an Uninterruptible Power Supply (UPS) managed by Network UPS Tools (NUT, https://networkupstools.org). Talks to the upsd daemon over TCP and reports battery charge, runtime, load, input/output voltage, real power and temperature, plus the aggregated ups.status flags. Alerts when the UPS goes on battery, when the battery runs low, when the UPS signals a forced shutdown, when the load is above threshold, when battery temperature is above threshold, or when battery charge or runtime drop below threshold. The NUT daemon abstracts the underlying connection to the UPS (USB, serial, SNMP), so the same plugin works for any UPS that NUT supports. Without --device the plugin queries upsd and picks the only configured UPS; on a multi-UPS host it picks the first entry and surfaces the choice in the plugin output. Optional NUT authentication via --username and either --password-file or --password. Supports extended reporting via --lengthy.",
             "notes_url": "https://linuxfabrik.github.io/monitoring-plugins/check-plugins/ups-nut/",
             "object_name": "tpl-service-ups-nut",
             "object_type": "template",
@@ -318,6 +326,17 @@
             "uuid": "8e6e13d4-2a48-43d7-9008-7977e0c99deb"
         },
         "11": {
+            "varname": "ups_nut_password_file",
+            "caption": "Ups Nut: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "86fe706e-6cdf-47b7-8250-d4220f062777"
+        },
+        "12": {
             "varname": "ups_nut_port",
             "caption": "Ups Nut: Port",
             "description": "Port number.",
@@ -328,7 +347,7 @@
             },
             "uuid": "f2d460b9-e000-4e26-b76c-dd5e5c678009"
         },
-        "12": {
+        "13": {
             "varname": "ups_nut_timeout",
             "caption": "Ups Nut: Timeout",
             "description": "Network timeout in seconds.",
@@ -339,7 +358,7 @@
             },
             "uuid": "b382fecd-fce8-40aa-abda-9f34ae5ce187"
         },
-        "13": {
+        "14": {
             "varname": "ups_nut_username",
             "caption": "Ups Nut: Username",
             "description": "Username.",
@@ -350,7 +369,7 @@
             },
             "uuid": "1f91e064-7c80-4358-bca1-97dae74f074d"
         },
-        "14": {
+        "15": {
             "varname": "ups_nut_warning_charge",
             "caption": "Ups Nut: Warning Charge",
             "description": "WARN threshold for battery charge in percent. When omitted, the plugin prefers the UPS-reported `battery.charge.warning`. Falls back to '30:' if neither the UPS nor the admin configured a value. Supports Nagios ranges.",
@@ -361,7 +380,7 @@
             },
             "uuid": "baa8fe32-0f34-465e-b593-102213470996"
         },
-        "15": {
+        "16": {
             "varname": "ups_nut_warning_load",
             "caption": "Ups Nut: Warning Load",
             "description": "WARN threshold for UPS load in percent. Supports Nagios ranges.",
@@ -372,7 +391,7 @@
             },
             "uuid": "dea631c3-9f3f-4f22-aeb2-e82c15a43b46"
         },
-        "16": {
+        "17": {
             "varname": "ups_nut_warning_runtime",
             "caption": "Ups Nut: Warning Runtime",
             "description": "WARN threshold for remaining battery runtime in seconds. Supports Nagios ranges.",
@@ -383,7 +402,7 @@
             },
             "uuid": "6a3619cf-7050-46d2-9218-987ff069d2ff"
         },
-        "17": {
+        "18": {
             "varname": "ups_nut_warning_temperature",
             "caption": "Ups Nut: Warning Temperature",
             "description": "WARN threshold for UPS temperature in degrees Celsius. Supports Nagios ranges.",

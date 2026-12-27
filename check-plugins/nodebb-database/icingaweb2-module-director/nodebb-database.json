@@ -29,6 +29,9 @@
                 "--token": {
                     "value": "$nodebb_database_token$"
                 },
+                "--token-file": {
+                    "value": "$nodebb_database_token_file$"
+                },
                 "--url": {
                     "value": "$nodebb_database_url$"
                 },
@@ -81,7 +84,7 @@
                 },
                 {
                     "datafield_id": 9,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -91,6 +94,11 @@
                 },
                 {
                     "datafield_id": 11,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 12,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -278,6 +286,17 @@
             "uuid": "1b048c8c-3f99-4866-936d-2a0f4a2744dd"
         },
         "10": {
+            "varname": "nodebb_database_token_file",
+            "caption": "Nodebb Database: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "c9303a98-dfad-4e16-8638-f4bf44c3a960"
+        },
+        "11": {
             "varname": "nodebb_database_url",
             "caption": "Nodebb Database: URL",
             "description": "NodeBB API URL.",
@@ -288,7 +307,7 @@
             },
             "uuid": "6a935a60-4bb1-462c-8df5-a86e0c22667d"
         },
-        "11": {
+        "12": {
             "varname": "nodebb_database_warning",
             "caption": "Nodebb Database: Warning",
             "description": "WARN threshold in percent.",

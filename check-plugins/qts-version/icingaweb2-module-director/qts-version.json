@@ -14,6 +14,9 @@
                 "--password": {
                     "value": "$qts_version_password$"
                 },
+                "--password-file": {
+                    "value": "$qts_version_password_file$"
+                },
                 "--proxy": {
                     "value": "$qts_version_proxy$"
                 },
@@ -47,7 +50,7 @@
                 },
                 {
                     "datafield_id": 4,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -62,11 +65,16 @@
                 },
                 {
                     "datafield_id": 7,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 8,
+                    "is_required": "y",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 9,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -174,6 +182,17 @@
             "uuid": "ee114e68-cb3a-42fb-947e-1facb9b7f7b9"
         },
         "5": {
+            "varname": "qts_version_password_file",
+            "caption": "QTS Version: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "e31397a8-24e0-486b-bf03-c7f007dc0db5"
+        },
+        "6": {
             "varname": "qts_version_proxy",
             "caption": "QTS Version: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -184,7 +203,7 @@
             },
             "uuid": "102ba377-4581-475e-8d48-4bad05120630"
         },
-        "6": {
+        "7": {
             "varname": "qts_version_timeout",
             "caption": "QTS Version: Timeout",
             "description": "Network timeout in seconds.",
@@ -195,7 +214,7 @@
             },
             "uuid": "ca2bf282-8d3e-4d61-9414-180aac3f0c3b"
         },
-        "7": {
+        "8": {
             "varname": "qts_version_url",
             "caption": "QTS Version: URL",
             "description": "QTS-based appliance URL. Example: `--url=https://192.0.2.10:8080`.",
@@ -206,7 +225,7 @@
             },
             "uuid": "42216358-787c-4566-8311-711cd864f6aa"
         },
-        "8": {
+        "9": {
             "varname": "qts_version_username",
             "caption": "QTS Version: Username",
             "description": "QTS API username.",

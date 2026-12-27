@@ -35,6 +35,9 @@
                 "--icinga-password": {
                     "value": "$mysql_logfile_icinga_password$"
                 },
+                "--icinga-password-file": {
+                    "value": "$mysql_logfile_icinga_password_file$"
+                },
                 "--icinga-service-name": {
                     "value": "$mysql_logfile_icinga_service_name$"
                 },
@@ -230,6 +233,11 @@
                 },
                 {
                     "datafield_id": 28,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 29,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -447,7 +455,7 @@
         "10": {
             "varname": "mysql_logfile_icinga_callback",
             "caption": "MySQL Logfile: Icinga Callback?",
-            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` and `--icinga-service-name`.",
+            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` or `--icinga-password-file` and `--icinga-service-name`.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
             "format": null,
             "settings": {},
@@ -465,6 +473,17 @@
             "uuid": "cd34c5c1-87d7-4d5e-8329-62b089893b37"
         },
         "12": {
+            "varname": "mysql_logfile_icinga_password_file",
+            "caption": "MySQL Logfile: Icinga Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--icinga-password`. Only available when running without root privileges. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "2daf6327-2429-487c-a233-91a8c7d7e0e0"
+        },
+        "13": {
             "varname": "mysql_logfile_icinga_service_name",
             "caption": "MySQL Logfile: Icinga Service Name",
             "description": "Unique name of the service running this check, as the monitoring server knows it. Take it from the `__name` service attribute. Example: `monitoring-server!my-service-name`.",
@@ -475,7 +494,7 @@
             },
             "uuid": "990a59f6-abca-4a50-be50-92706437e7c3"
         },
-        "13": {
+        "14": {
             "varname": "mysql_logfile_icinga_url",
             "caption": "MySQL Logfile: Icinga URL",
             "description": "Monitoring server API URL. Example: `https://monitoring.example.com:5665`.",
@@ -486,7 +505,7 @@
             },
             "uuid": "5d476017-b0b5-42cb-bf56-3d6d73f052bb"
         },
-        "14": {
+        "15": {
             "varname": "mysql_logfile_icinga_username",
             "caption": "MySQL Logfile: Icinga Username",
             "description": "Monitoring server API username.",
@@ -497,7 +516,7 @@
             },
             "uuid": "d6510ee3-c692-49b6-b3b6-3e61713c1f1f"
         },
-        "15": {
+        "16": {
             "varname": "mysql_logfile_ignore",
             "caption": "MySQL Logfile: Ignore",
             "description": "Ignore a log line matching this Python regular expression. The log line is lowercased before matching, so write the pattern in lowercase (or use the `(?i)` flag). Can be specified multiple times. Example: `--ignore='(?i)linuxfabrik'`.",
@@ -508,7 +527,7 @@
             },
             "uuid": "e2ffffd8-1847-47e8-8f89-d284c92baf15"
         },
-        "16": {
+        "17": {
             "varname": "mysql_logfile_insecure",
             "caption": "MySQL Logfile: Insecure?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes. This option explicitly allows insecure SSL connections.",
@@ -517,7 +536,7 @@
             "settings": {},
             "uuid": "ebd2176c-2102-437d-b6c3-1be8a0775aad"
         },
-        "17": {
+        "18": {
             "varname": "mysql_logfile_lookback",
             "caption": "MySQL Logfile: Lookback",
             "description": "Logins the server turned away are counted within this window rather than reported one by one. Time window in seconds to look back over, ending at the moment of the run. Only what falls within it is counted, so what is reported is how often something happened lately rather than a total that keeps growing for as long as the source is kept. Example: `--lookback=3600`.",
@@ -528,7 +547,7 @@
             },
             "uuid": "ed646c1e-f15a-4c4a-a0e1-ead7f18f02ab"
         },
-        "18": {
+        "19": {
             "varname": "mysql_logfile_match",
             "caption": "MySQL Logfile: Match",
             "description": "Only consider a log line matching this Python regular expression. The log line is lowercased before matching, so write the pattern in lowercase (or use the `(?i)` flag). Can be specified multiple times. If both `--match` and `--ignore` are given, an item must match `--match` AND not match `--ignore` to be reported (include first, exclude second). Example: `--match='innodb'`.",
@@ -539,7 +558,7 @@
             },
             "uuid": "6758938b-df16-4d4c-8335-09377f1d89d2"
         },
-        "19": {
+        "20": {
             "varname": "mysql_logfile_no_insecure",
             "caption": "MySQL Logfile: No Insecure?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes. Verify the TLS certificate against the system trust store, overriding the insecure default of this check. Use it once the endpoint presents a publicly trusted certificate, or once its CA has been added to the system trust store.",
@@ -548,7 +567,7 @@
             "settings": {},
             "uuid": "74335c0b-a0ec-4c5a-9f25-d432d2edef89"
         },
-        "20": {
+        "21": {
             "varname": "mysql_logfile_no_match_severity",
             "caption": "MySQL Logfile: No Match Severity",
             "description": "State to report when no item matches the filters and nothing is checked.",
@@ -561,7 +580,7 @@
             },
             "uuid": "ae701871-6717-4d99-b516-002a8e7e4452"
         },
-        "21": {
+        "22": {
             "varname": "mysql_logfile_no_per_source",
             "caption": "MySQL Logfile: No Per Source?",
             "description": "Judge a rate by everything that arrived within the window, whatever source the lines name. Use this where the log reaches this check through something that rewrites or drops the address of the peer, or where every source is as interesting as the next.",
@@ -570,7 +589,7 @@
             "settings": {},
             "uuid": "3315a9d9-4fba-4cdc-b6d5-99f2dd51bcec"
         },
-        "22": {
+        "23": {
             "varname": "mysql_logfile_no_perfdata",
             "caption": "MySQL Logfile: No Perfdata?",
             "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
@@ -579,7 +598,7 @@
             "settings": {},
             "uuid": "412891b4-a266-4965-9d4a-51770621f99b"
         },
-        "23": {
+        "24": {
             "varname": "mysql_logfile_no_proxy",
             "caption": "MySQL Logfile: No Proxy?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes. Do not use a proxy, not even one the environment names. Overrides `--proxy`.",
@@ -588,7 +607,7 @@
             "settings": {},
             "uuid": "58988fd2-3778-41f0-9840-6ca011fdc633"
         },
-        "24": {
+        "25": {
             "varname": "mysql_logfile_per_source",
             "caption": "MySQL Logfile: Per Source?",
             "description": "Judge a rate by the busiest single source address rather than by everything that arrived. A handful of failures from one address within the window is somebody working on this host; the same number spread over as many addresses is the background of an open network going past, and only the first is worth reporting. Lines that name no source are counted together as one, so a burst of those still reports.",
@@ -597,7 +616,7 @@
             "settings": {},
             "uuid": "c965756f-7855-433b-9ec3-7ccecaa90447"
         },
-        "25": {
+        "26": {
             "varname": "mysql_logfile_port",
             "caption": "MySQL Logfile: Port",
             "description": "MySQL/MariaDB port number.",
@@ -608,7 +627,7 @@
             },
             "uuid": "3b721c59-1a25-48a4-9ebe-70d27be7f341"
         },
-        "26": {
+        "27": {
             "varname": "mysql_logfile_proxy",
             "caption": "MySQL Logfile: Proxy",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes. Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -619,7 +638,7 @@
             },
             "uuid": "a2897d76-cf02-4d73-991a-ea0c814c700a"
         },
-        "27": {
+        "28": {
             "varname": "mysql_logfile_server_log",
             "caption": "MySQL Logfile: Server Log",
             "description": "Log source to read from. Accepts a file path, `docker:CONTAINER`, `podman:CONTAINER`, `kubectl:CONTAINER` or `systemd:UNITNAME`. Can be specified multiple times, and everything named is then read as one window; a source named twice is read once. If omitted, the check first probes `performance_schema.error_log` (MySQL 8.0.22+) and then falls back to the file from `log_error`, read along with the journal of the database unit; what the two share is counted once.",
@@ -630,7 +649,7 @@
             },
             "uuid": "e700457c-57c2-4934-ae9b-dd76d24a66db"
         },
-        "28": {
+        "29": {
             "varname": "mysql_logfile_timeout",
             "caption": "MySQL Logfile: Timeout",
             "description": "Network timeout in seconds.",

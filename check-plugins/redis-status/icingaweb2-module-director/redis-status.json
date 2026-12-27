@@ -35,6 +35,9 @@
                 "--password": {
                     "value": "$redis_status_password$"
                 },
+                "--password-file": {
+                    "value": "$redis_status_password_file$"
+                },
                 "--port": {
                     "value": "$redis_status_port$"
                 },
@@ -147,6 +150,11 @@
                 },
                 {
                     "datafield_id": 18,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 19,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -323,7 +331,7 @@
         "11": {
             "varname": "redis_status_password",
             "caption": "Redis Status: Password",
-            "description": "Password for Redis server authentication.",
+            "description": "Password for Redis server authentication. Falls back to REDISCLI_AUTH if neither --password-file nor --password is given.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
             "format": null,
             "settings": {
@@ -332,6 +340,17 @@
             "uuid": "eabaadd8-f4c3-4313-afee-cfea175f93aa"
         },
         "12": {
+            "varname": "redis_status_password_file",
+            "caption": "Redis Status: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "9f444d11-ad1f-4227-8d08-0a1e1f163c99"
+        },
+        "13": {
             "varname": "redis_status_port",
             "caption": "Redis Status: Port",
             "description": "Redis server port.",
@@ -342,7 +361,7 @@
             },
             "uuid": "15c740aa-0173-4b4f-b139-b1595d8052c8"
         },
-        "13": {
+        "14": {
             "varname": "redis_status_socket",
             "caption": "Redis Status: Socket",
             "description": "Redis server Unix socket path. Overrides --hostname and --port.",
@@ -353,7 +372,7 @@
             },
             "uuid": "bf84ac19-1b7a-406f-9699-08a66b0bd733"
         },
-        "14": {
+        "15": {
             "varname": "redis_status_timeout",
             "caption": "Redis Status: Timeout",
             "description": "Network timeout in seconds.",
@@ -364,7 +383,7 @@
             },
             "uuid": "9c342a4f-57cb-4a2a-8bc8-d797b4a65af2"
         },
-        "15": {
+        "16": {
             "varname": "redis_status_tls",
             "caption": "Redis Status: TLS?",
             "description": "Establish a secure TLS connection to Redis.",
@@ -373,7 +392,7 @@
             "settings": {},
             "uuid": "5390b14b-2ee3-4ad5-a1f0-dc8d94e1a5db"
         },
-        "16": {
+        "17": {
             "varname": "redis_status_username",
             "caption": "Redis Status: Username",
             "description": "Username for Redis server authentication.",
@@ -384,7 +403,7 @@
             },
             "uuid": "00b3c2c2-db14-46da-a0fe-27ac0b3d77ba"
         },
-        "17": {
+        "18": {
             "varname": "redis_status_verbose",
             "caption": "Redis Status: Verbose?",
             "description": "Makes this plugin verbose during the operation. Useful for debugging and seeing what is going on under the hood.",
@@ -393,7 +412,7 @@
             "settings": {},
             "uuid": "b810b444-d17e-4609-b579-0717285f17d1"
         },
-        "18": {
+        "19": {
             "varname": "redis_status_warning",
             "caption": "Redis Status: Warning",
             "description": "WARN threshold for memory usage as a percentage.",

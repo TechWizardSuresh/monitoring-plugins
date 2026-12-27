@@ -29,6 +29,9 @@
                 "--password": {
                     "value": "$wildfly_memory_usage_password$"
                 },
+                "--password-file": {
+                    "value": "$wildfly_memory_usage_password_file$"
+                },
                 "--proxy": {
                     "value": "$wildfly_memory_usage_proxy$"
                 },
@@ -90,7 +93,7 @@
                 },
                 {
                     "datafield_id": 9,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -110,11 +113,16 @@
                 },
                 {
                     "datafield_id": 13,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 14,
+                    "is_required": "y",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 15,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -303,6 +311,17 @@
             "uuid": "4f9581a4-98a4-4fa4-8c1a-34867fc17cad"
         },
         "10": {
+            "varname": "wildfly_memory_usage_password_file",
+            "caption": "Wildfly Memory Usage: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "d16e39a4-ed28-4085-9817-d9af4d813bde"
+        },
+        "11": {
             "varname": "wildfly_memory_usage_proxy",
             "caption": "Wildfly Memory Usage: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -313,7 +332,7 @@
             },
             "uuid": "502d5d62-d355-4b12-9579-caaa33d19855"
         },
-        "11": {
+        "12": {
             "varname": "wildfly_memory_usage_timeout",
             "caption": "Wildfly Memory Usage: Timeout",
             "description": "Network timeout in seconds.",
@@ -324,7 +343,7 @@
             },
             "uuid": "28c8d2c5-9fed-48e9-839c-9017340b5915"
         },
-        "12": {
+        "13": {
             "varname": "wildfly_memory_usage_url",
             "caption": "Wildfly Memory Usage: URL",
             "description": "WildFly management API URL.",
@@ -335,7 +354,7 @@
             },
             "uuid": "2ba2b2a6-8ff2-46a4-ae17-9bd03ff55fee"
         },
-        "13": {
+        "14": {
             "varname": "wildfly_memory_usage_username",
             "caption": "Wildfly Memory Usage: Username",
             "description": "WildFly management API username.",
@@ -346,7 +365,7 @@
             },
             "uuid": "e9f1726a-9f97-4ce0-a105-a113b71a2f7f"
         },
-        "14": {
+        "15": {
             "varname": "wildfly_memory_usage_warning",
             "caption": "Wildfly Memory Usage: Warning",
             "description": "WARN threshold in percent.",

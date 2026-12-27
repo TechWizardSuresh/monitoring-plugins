@@ -29,6 +29,9 @@
                 "--icinga-password": {
                     "value": "$sshd_logfile_icinga_password$"
                 },
+                "--icinga-password-file": {
+                    "value": "$sshd_logfile_icinga_password_file$"
+                },
                 "--icinga-service-name": {
                     "value": "$sshd_logfile_icinga_service_name$"
                 },
@@ -240,6 +243,11 @@
                     "datafield_id": 29,
                     "is_required": "n",
                     "var_filter": null
+                },
+                {
+                    "datafield_id": 30,
+                    "is_required": "n",
+                    "var_filter": null
                 }
             ],
             "imports": [],
@@ -434,7 +442,7 @@
         "8": {
             "varname": "sshd_logfile_icinga_callback",
             "caption": "Sshd Logfile: Icinga Callback?",
-            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` and `--icinga-service-name`.",
+            "description": "Ask the monitoring server whether the service running this check is acknowledged. Where it is, what this run reports is remembered as already handled, so it no longer raises an alert on the following runs. Requires `--icinga-url`, `--icinga-username`, `--icinga-password` or `--icinga-password-file` and `--icinga-service-name`.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeBoolean",
             "format": null,
             "settings": {},
@@ -452,6 +460,17 @@
             "uuid": "dbdf051d-1c01-43a4-8d15-98bfb96b00e2"
         },
         "10": {
+            "varname": "sshd_logfile_icinga_password_file",
+            "caption": "Sshd Logfile: Icinga Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--icinga-password`. Only available when running without root privileges. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "69fddf06-686e-4b3a-80fd-43a33c17ed38"
+        },
+        "11": {
             "varname": "sshd_logfile_icinga_service_name",
             "caption": "Sshd Logfile: Icinga Service Name",
             "description": "Unique name of the service running this check, as the monitoring server knows it. Take it from the `__name` service attribute. Example: `monitoring-server!my-service-name`.",
@@ -462,7 +481,7 @@
             },
             "uuid": "f9721277-938f-4683-a338-9313e2b901d1"
         },
-        "11": {
+        "12": {
             "varname": "sshd_logfile_icinga_url",
             "caption": "Sshd Logfile: Icinga URL",
             "description": "Monitoring server API URL. Example: `https://monitoring.example.com:5665`.",
@@ -473,7 +492,7 @@
             },
             "uuid": "0bae1d6c-0158-4be0-9a88-101144e8f431"
         },
-        "12": {
+        "13": {
             "varname": "sshd_logfile_icinga_username",
             "caption": "Sshd Logfile: Icinga Username",
             "description": "Monitoring server API username.",
@@ -484,7 +503,7 @@
             },
             "uuid": "34ea27f6-232a-4ab6-bc43-04dbca3f9aca"
         },
-        "13": {
+        "14": {
             "varname": "sshd_logfile_ignore",
             "caption": "Sshd Logfile: Ignore",
             "description": "Ignore a log line matching this Python regular expression. The log line is lowercased before matching, so write the pattern in lowercase (or use the `(?i)` flag). Can be specified multiple times. Example: `--ignore='invalid user'`.",
@@ -495,7 +514,7 @@
             },
             "uuid": "7e1cd102-e2b1-4554-8d26-e325f42da414"
         },
-        "14": {
+        "15": {
             "varname": "sshd_logfile_insecure",
             "caption": "Sshd Logfile: Insecure?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. This option explicitly allows insecure SSL connections.",
@@ -504,7 +523,7 @@
             "settings": {},
             "uuid": "8e0e75ad-dc87-4fcd-884b-c1d7c8d73d1f"
         },
-        "15": {
+        "16": {
             "varname": "sshd_logfile_invalid_users_critical",
             "caption": "Sshd Logfile: Invalid Users Critical",
             "description": "Number of logins attempted for accounts that do not exist within `--lookback` that returns CRITICAL. 0 turns the threshold off. Example: `--invalid-users-critical=500`.",
@@ -515,7 +534,7 @@
             },
             "uuid": "07640833-a2b0-4563-b5ac-4d7e8ba3372e"
         },
-        "16": {
+        "17": {
             "varname": "sshd_logfile_invalid_users_warning",
             "caption": "Sshd Logfile: Invalid Users Warning",
             "description": "Number of logins attempted for accounts that do not exist within `--lookback` that returns WARNING. Counted once per connection, however many passwords it went through. 0 turns the threshold off. Example: `--invalid-users-warning=50`.",
@@ -526,7 +545,7 @@
             },
             "uuid": "67113f2d-6cb9-45d6-9821-93d955147179"
         },
-        "17": {
+        "18": {
             "varname": "sshd_logfile_lookback",
             "caption": "Sshd Logfile: Lookback",
             "description": "Failed authentications, invalid users, access denials, throttled and aborted connections are counted within this window rather than reported one by one. Time window in seconds to look back over, ending at the moment of the run. Only what falls within it is counted, so what is reported is how often something happened lately rather than a total that keeps growing for as long as the source is kept. Example: `--lookback=3600`.",
@@ -537,7 +556,7 @@
             },
             "uuid": "ada6ca3b-f411-4dfe-8053-778e0fd727ba"
         },
-        "18": {
+        "19": {
             "varname": "sshd_logfile_match",
             "caption": "Sshd Logfile: Match",
             "description": "Only consider a log line matching this Python regular expression. The log line is lowercased before matching, so write the pattern in lowercase (or use the `(?i)` flag). Can be specified multiple times. If both `--match` and `--ignore` are given, an item must match `--match` AND not match `--ignore` to be reported (include first, exclude second). Example: `--match='sshd-session'`.",
@@ -548,7 +567,7 @@
             },
             "uuid": "4bcc32b7-9ce2-4588-82ec-f896e6b966ad"
         },
-        "19": {
+        "20": {
             "varname": "sshd_logfile_no_insecure",
             "caption": "Sshd Logfile: No Insecure?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Verify the TLS certificate against the system trust store, overriding the insecure default of this check. Use it once the endpoint presents a publicly trusted certificate, or once its CA has been added to the system trust store.",
@@ -557,7 +576,7 @@
             "settings": {},
             "uuid": "05c6071d-e1c5-4591-9b57-199e34733e13"
         },
-        "20": {
+        "21": {
             "varname": "sshd_logfile_no_match_severity",
             "caption": "Sshd Logfile: No Match Severity",
             "description": "State to report when no item matches the filters and nothing is checked.",
@@ -570,7 +589,7 @@
             },
             "uuid": "f0101888-ad93-4299-ba28-2c550e66b279"
         },
-        "21": {
+        "22": {
             "varname": "sshd_logfile_no_per_source",
             "caption": "Sshd Logfile: No Per Source?",
             "description": "Judge a rate by everything that arrived within the window, whatever source the lines name. Use this where the log reaches this check through something that rewrites or drops the address of the peer, or where every source is as interesting as the next.",
@@ -579,7 +598,7 @@
             "settings": {},
             "uuid": "2c48844d-fe95-42cd-a768-b586590e0780"
         },
-        "22": {
+        "23": {
             "varname": "sshd_logfile_no_perfdata",
             "caption": "Sshd Logfile: No Perfdata?",
             "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
@@ -588,7 +607,7 @@
             "settings": {},
             "uuid": "bf5a5c2f-2671-4871-8175-04a0196223b3"
         },
-        "23": {
+        "24": {
             "varname": "sshd_logfile_no_proxy",
             "caption": "Sshd Logfile: No Proxy?",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Do not use a proxy, not even one the environment names. Overrides `--proxy`.",
@@ -597,7 +616,7 @@
             "settings": {},
             "uuid": "fb4aefb0-d0b8-4fca-b036-e6b871078a72"
         },
-        "24": {
+        "25": {
             "varname": "sshd_logfile_per_source",
             "caption": "Sshd Logfile: Per Source?",
             "description": "Judge a rate by the busiest single source address rather than by everything that arrived. A handful of failures from one address within the window is somebody working on this host; the same number spread over as many addresses is the background of an open network going past, and only the first is worth reporting. Lines that name no source are counted together as one, so a burst of those still reports.",
@@ -606,7 +625,7 @@
             "settings": {},
             "uuid": "92aff35f-32cd-4982-9820-12643ac1714a"
         },
-        "25": {
+        "26": {
             "varname": "sshd_logfile_proxy",
             "caption": "Sshd Logfile: Proxy",
             "description": "Applies to the connection to the monitoring server that `--icinga-callback` makes, which is the only network connection this check opens. Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -617,7 +636,7 @@
             },
             "uuid": "5b0634d0-c337-4421-958f-289323b3c531"
         },
-        "26": {
+        "27": {
             "varname": "sshd_logfile_server_log",
             "caption": "Sshd Logfile: Server Log",
             "description": "Log source to read from. Accepts a file path, `docker:CONTAINER`, `podman:CONTAINER`, `kubectl:CONTAINER` or `systemd:UNITNAME`. Can be specified multiple times, and everything named is then read as one window; a source named twice is read once. If omitted, the check takes the first of the usual authentication logs of the distributions that exists and reads the journal of the sshd unit along with it; what the two share is counted once. Example: `--server-log=systemd:sshd.service`.",
@@ -628,7 +647,7 @@
             },
             "uuid": "19b70f53-c9b8-4362-8415-8262dee43d80"
         },
-        "27": {
+        "28": {
             "varname": "sshd_logfile_throttled_connections_critical",
             "caption": "Sshd Logfile: Throttled Connections Critical",
             "description": "Number of connections refused for being past `MaxStartups` within `--lookback` that returns CRITICAL. 0 turns the threshold off. Example: `--throttled-connections-critical=50`.",
@@ -639,7 +658,7 @@
             },
             "uuid": "ffa8e41c-231a-44b2-9ab9-726bb2d4ae0f"
         },
-        "28": {
+        "29": {
             "varname": "sshd_logfile_throttled_connections_warning",
             "caption": "Sshd Logfile: Throttled Connections Warning",
             "description": "Number of connections refused for being past `MaxStartups` within `--lookback` that returns WARNING. These hit whoever connects next, an administrator included, which is why one of them is already worth reporting. 0 turns the threshold off. Example: `--throttled-connections-warning=5`.",
@@ -650,7 +669,7 @@
             },
             "uuid": "2ccf7abd-f993-47be-8cf1-ad217b3093f5"
         },
-        "29": {
+        "30": {
             "varname": "sshd_logfile_timeout",
             "caption": "Sshd Logfile: Timeout",
             "description": "Network timeout in seconds.",

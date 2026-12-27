@@ -29,7 +29,7 @@ except ImportError:
 __author__ = """Linuxfabrik GmbH, Zurich/Switzerland;
                 originally written by Simon Wunderlin,
                 adapted by Dominik Riva, Universitätsspital Basel/Switzerland"""
-__version__ = '2026102501'
+__version__ = '2026122701'
 
 
 DESCRIPTION = """Fetches an XML document via HTTP(S) and checks for a matching string using XPath
@@ -103,6 +103,12 @@ def parse_args():
     )
 
     parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
+    )
+
+    parser.add_argument(
         '--proxy',
         help=lib.args.help('--proxy'),
         dest='PROXY',
@@ -150,6 +156,9 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
 
     header = {
         'Accept': 'application/xml',

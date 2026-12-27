@@ -25,7 +25,7 @@ Detects fast-flapping Icinga services by counting state changes per service with
 * Groups events by host and service, then counts state changes per service within the lookback window
 * Skips state changes that fall into a downtime of the service, including flexible downtimes from the moment they were triggered and cancelled downtimes up to their cancellation
 * Uses an in-memory SQLite database to aggregate the events of a check run
-* Credentials can be provided via command-line parameters or a password INI file (command-line takes precedence)
+* `--password-file` takes precedence over `--password`, which takes precedence over the password in the `--pwfile` INI file.
 
 
 ## Fact Sheet
@@ -46,7 +46,8 @@ Detects fast-flapping Icinga services by counting state changes per service with
 ```text
 usage: icinga-topflap-services [-h] [-V] [--always-ok] [-c CRIT] [--insecure]
                                [--lookback LOOKBACK] [--no-proxy]
-                               [--password PASSWORD] [--proxy PROXY]
+                               [--password PASSWORD]
+                               [--password-file PASSWORD_FILE] [--proxy PROXY]
                                [--pwfile PWFILE] [--timeout TIMEOUT]
                                [--url URL] [--username USERNAME] [-w WARN]
 
@@ -56,48 +57,57 @@ and alerts when any service exceeds the configured number of state changes.
 State changes that happened during a downtime of the service are not counted.
 
 options:
-  -h, --help           show this help message and exit
-  -V, --version        show program's version number and exit
-  --always-ok          Always returns OK.
-  -c, --critical CRIT  CRIT threshold for the number of state changes per
-                       service within the lookback period. Supports Nagios
-                       ranges. Default: 50
-  --insecure           This option explicitly allows insecure SSL connections.
-  --lookback LOOKBACK  State changes are counted within this window. Time
-                       window in seconds to look back over, ending at the
-                       moment of the run. Only what falls within it is
-                       counted, so what is reported is how often something
-                       happened lately rather than a total that keeps growing
-                       for as long as the source is kept. Example:
-                       `--lookback=7200`. Default: 14400 (seconds)
-  --no-proxy           Do not use a proxy, not even one the environment names.
-                       Overrides `--proxy`.
-  --password PASSWORD  Icinga Web 2 password. Takes precedence over the value
-                       in `--pwfile`.
-  --proxy PROXY        Proxy to reach the target through. The scheme defaults
-                       to `http` when omitted. Overrides the proxy the
-                       environment names (`http_proxy`, `https_proxy`,
-                       `all_proxy`) together with the exceptions it lists in
-                       `no_proxy`, and is itself overridden by `--no-proxy`.
-                       Without either parameter the environment applies.
-                       Credentials belong into the environment variable rather
-                       than here, because a command-line argument is visible
-                       to every user on the host. Example:
-                       `--proxy=http://proxy.example.com:3128`.
-  --pwfile PWFILE      Path to a password file containing "url", "user" and
-                       "password" for Icinga Web 2. Example:
-                       `--pwfile=/var/spool/icinga2/.icingaweb`. Default:
-                       /var/spool/icinga2/.icingaweb
-  --timeout TIMEOUT    Network timeout in seconds. Default: 8 (seconds)
-  --url URL            Icinga DB event history URL including filter
-                       parameters. Takes precedence over the value in
-                       `--pwfile`. Example: `--url
-                       https://icinga/icingaweb2/icingadb/history?limit=250`.
-  --username USERNAME  Icinga Web 2 username. Takes precedence over the value
-                       in `--pwfile`.
-  -w, --warning WARN   WARN threshold for the number of state changes per
-                       service within the lookback period. Supports Nagios
-                       ranges. Default: 20
+  -h, --help            show this help message and exit
+  -V, --version         show program's version number and exit
+  --always-ok           Always returns OK.
+  -c, --critical CRIT   CRIT threshold for the number of state changes per
+                        service within the lookback period. Supports Nagios
+                        ranges. Default: 50
+  --insecure            This option explicitly allows insecure SSL
+                        connections.
+  --lookback LOOKBACK   State changes are counted within this window. Time
+                        window in seconds to look back over, ending at the
+                        moment of the run. Only what falls within it is
+                        counted, so what is reported is how often something
+                        happened lately rather than a total that keeps growing
+                        for as long as the source is kept. Example:
+                        `--lookback=7200`. Default: 14400 (seconds)
+  --no-proxy            Do not use a proxy, not even one the environment
+                        names. Overrides `--proxy`.
+  --password PASSWORD   Icinga Web 2 password. Takes precedence over the value
+                        in `--pwfile`.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
+  --proxy PROXY         Proxy to reach the target through. The scheme defaults
+                        to `http` when omitted. Overrides the proxy the
+                        environment names (`http_proxy`, `https_proxy`,
+                        `all_proxy`) together with the exceptions it lists in
+                        `no_proxy`, and is itself overridden by `--no-proxy`.
+                        Without either parameter the environment applies.
+                        Credentials belong into the environment variable
+                        rather than here, because a command-line argument is
+                        visible to every user on the host. Example:
+                        `--proxy=http://proxy.example.com:3128`.
+  --pwfile PWFILE       Path to a password file containing "url", "user" and
+                        "password" for Icinga Web 2. Example:
+                        `--pwfile=/var/spool/icinga2/.icingaweb`. Default:
+                        /var/spool/icinga2/.icingaweb
+  --timeout TIMEOUT     Network timeout in seconds. Default: 8 (seconds)
+  --url URL             Icinga DB event history URL including filter
+                        parameters. Takes precedence over the value in
+                        `--pwfile`. Example: `--url
+                        https://icinga/icingaweb2/icingadb/history?limit=250`.
+  --username USERNAME   Icinga Web 2 username. Takes precedence over the value
+                        in `--pwfile`.
+  -w, --warning WARN    WARN threshold for the number of state changes per
+                        service within the lookback period. Supports Nagios
+                        ranges. Default: 20
 
 Documentation:
 https://linuxfabrik.github.io/monitoring-plugins/check-plugins/icinga-topflap-services/

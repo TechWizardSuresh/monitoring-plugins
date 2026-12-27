@@ -27,6 +27,9 @@
                 "--password": {
                     "value": "$matomo_reporting_password$"
                 },
+                "--password-file": {
+                    "value": "$matomo_reporting_password_file$"
+                },
                 "--period": {
                     "value": "$matomo_reporting_period$"
                 },
@@ -100,6 +103,11 @@
                 },
                 {
                     "datafield_id": 12,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 13,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -255,6 +263,17 @@
             "uuid": "a016ac07-2692-4200-a4d7-5701b1d993e6"
         },
         "9": {
+            "varname": "matomo_reporting_password_file",
+            "caption": "Matomo Reporting: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "222faa55-2f51-408d-8aa9-b5808db81e7c"
+        },
+        "10": {
             "varname": "matomo_reporting_period",
             "caption": "Matomo Reporting: Period",
             "description": "Matomo REST API period parameter. Example: `range` or `day`.",
@@ -265,7 +284,7 @@
             },
             "uuid": "d87ce70d-52ca-49ee-b4e4-4d3917e38d86"
         },
-        "10": {
+        "11": {
             "varname": "matomo_reporting_proxy",
             "caption": "Matomo Reporting: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -276,7 +295,7 @@
             },
             "uuid": "4184d524-0bfd-4079-9faa-ddb8718dc143"
         },
-        "11": {
+        "12": {
             "varname": "matomo_reporting_timeout",
             "caption": "Matomo Reporting: Timeout",
             "description": "Network timeout in seconds.",
@@ -287,7 +306,7 @@
             },
             "uuid": "a669c03a-2ba3-4971-be0b-21057d035e05"
         },
-        "12": {
+        "13": {
             "varname": "matomo_reporting_url",
             "caption": "Matomo Reporting: URL",
             "description": "Matomo URL.",

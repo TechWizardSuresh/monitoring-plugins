@@ -7,7 +7,7 @@ Checks the current state of a Gemalto SafeNet ProtectServer Network HSM via SSH 
 
 **Important Notes:**
 
-* Although it is not possible to log in as root when accessing the SafeNet ProtectServer Network HSM over SSH, **only run this plugin on trusted hosts** as the HSM only offers password-based SSH logins, so `ps` will expose the SSH password
+* The HSM only offers password-based SSH logins. Prefer `--password-file` to keep the password out of the process list. The plugin passes the password to `sshpass` through its environment.
 * Requires the `sshpass` command-line tool
 * SafeNet ProtectServer Network HSM Installation and Configuration Guide: <https://thalesdocs.com/gphsm/ptk/5.2/docs/Network_HSM_Installation_Guide.pdf>
 
@@ -24,7 +24,7 @@ Checks the current state of a Gemalto SafeNet ProtectServer Network HSM via SSH 
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/safenet-hsm-state> |
 | Nagios/Icinga Check Name              | `check_safenet_hsm_state` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--hostname` and `--password` are required) |
+| Can be called without parameters      | No (`--hostname` and (`--password`, `--password-file` or `SSHPASS`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Requirements                          | command-line tool `sshpass` |
@@ -34,9 +34,10 @@ Checks the current state of a Gemalto SafeNet ProtectServer Network HSM via SSH 
 
 ```text
 usage: safenet-hsm-state [-h] [-V] [--always-ok] [-c CRIT] -H HOSTNAME
-                         [--no-perfdata] -p PASSWORD [--severity {warn,crit}]
-                         [--timeout TIMEOUT] [-u {admin,pseoperator}]
-                         [-w WARN]
+                         [--no-perfdata] [-p PASSWORD]
+                         [--password-file PASSWORD_FILE]
+                         [--severity {warn,crit}] [--timeout TIMEOUT]
+                         [-u {admin,pseoperator}] [-w WARN]
 
 Checks the current state of a Gemalto SafeNet ProtectServer Network HSM via
 SSH by running a PSESH command on the appliance. Alerts when the HSM adapter
@@ -54,7 +55,16 @@ options:
                         so alerting keeps working while trending data is
                         dropped.
   -p, --password PASSWORD
-                        SafeNet HSM password.
+                        SafeNet HSM password. Falls back to SSHPASS if neither
+                        --password-file nor --password is given.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --severity {warn,crit}
                         Severity for alerting. Default: crit
   --timeout TIMEOUT     Network timeout in seconds. Default: 3 (seconds)

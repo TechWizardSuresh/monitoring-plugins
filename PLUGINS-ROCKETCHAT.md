@@ -45,7 +45,7 @@ built-in role instead.
 
 The plugins are then called with `--url` (e.g.
 `https://rocketchat.example.com/api/v1`), `--username=rocket-stats` and
-`--password`.
+`--password-file` or `--password`.
 
 
 ## Common parameters
@@ -55,7 +55,7 @@ list):
 
 * `--url`: Rocket.Chat API base URL. Default
   `http://localhost:3000/api/v1`.
-* `--username` / `--password`: credentials of the monitoring user.
+* `--username` and `--password-file` or `--password`: credentials of the monitoring user. The [password file](CREDENTIALS.md) takes precedence.
 * `--insecure`: skip TLS certificate verification.
 * `--no-proxy`: ignore `HTTP_PROXY` / `HTTPS_PROXY`.
 * `--timeout`: network timeout in seconds.

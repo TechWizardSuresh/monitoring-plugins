@@ -19,7 +19,7 @@ Checks the event log entries exposed under the LogServices of a Redfish-compatib
 * Follows only the links the controller advertises, so a controller that lets a request for a missing resource run into the timeout does not stall the check
 * Reads the entries of the selected logs and evaluates each entry's severity
 * Reads each collection in a single request via the Redfish `$expand` query where the controller supports it, otherwise falls back to one request per member
-* Uses HTTP Basic authentication if `--username` and `--password` are provided
+* Uses HTTP Basic authentication if `--username` and either `--password` or `--password-file` are provided
 
 
 ## Fact Sheet
@@ -43,9 +43,9 @@ usage: redfish-logservices [-h] [-V] [--always-ok]
                            [--insecure] [--log-type {sel,mel,both}]
                            [--match MATCH] [--max-age MAX_AGE] [--no-insecure]
                            [--no-perfdata] [--no-proxy] [--password PASSWORD]
-                           [--proxy PROXY] [--retries RETRIES]
-                           [--timeout TIMEOUT] --url URL [--username USERNAME]
-                           [--verbose]
+                           [--password-file PASSWORD_FILE] [--proxy PROXY]
+                           [--retries RETRIES] [--timeout TIMEOUT] --url URL
+                           [--username USERNAME] [--verbose]
 
 Checks the event log entries exposed under the LogServices of a
 Redfish-compatible server via the Redfish API. Alerts when a log entry has the
@@ -98,6 +98,14 @@ options:
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   Redfish API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

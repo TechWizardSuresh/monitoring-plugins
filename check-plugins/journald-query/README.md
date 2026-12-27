@@ -10,7 +10,7 @@ Queries the systemd journal using journalctl and alerts when matching entries ar
 * If the initial execution takes more than 10 seconds, the journal is probably too large. Check with [journald-usage](https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/journald-usage) and consider vacuuming the journal first.
 * Default priority range is `emerg..err`. Default lookback window is 8 hours (`--since=-8h`).
 * To monitor a specific application service, call this check separately with `--unit=httpd` (for example).
-* When using `--icinga-callback`, the parameters `--icinga-url`, `--icinga-password`, `--icinga-username`, and `--icinga-service-name` are all required. Create an Icinga API user like so:
+* When using `--icinga-callback`, the parameters `--icinga-url`, `--icinga-password` or `--icinga-password-file`, `--icinga-username`, and `--icinga-service-name` are all required. Create an Icinga API user like so:
 
 ```text
 object ApiUser "linuxfabrik-check-journald-query" {
@@ -51,6 +51,7 @@ object ApiUser "linuxfabrik-check-journald-query" {
 ```text
 usage: journald-query [-h] [-V] [--always-ok] [--facility FACILITY]
                       [--icinga-callback] [--icinga-password ICINGA_PASSWORD]
+                      [--icinga-password-file ICINGA_PASSWORD_FILE]
                       [--icinga-service-name ICINGA_SERVICE_NAME]
                       [--icinga-url ICINGA_URL]
                       [--icinga-username ICINGA_USERNAME]
@@ -82,9 +83,15 @@ options:
                         reports is remembered as already handled, so it no
                         longer raises an alert on the following runs. Requires
                         `--icinga-url`, `--icinga-username`, `--icinga-
-                        password` and `--icinga-service-name`.
+                        password` or `--icinga-password-file` and `--icinga-
+                        service-name`.
   --icinga-password ICINGA_PASSWORD
                         Monitoring server API password.
+  --icinga-password-file ICINGA_PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Takes precedence over `--icinga-password`.
+                        Only available when running without root privileges.
+                        Keep the file readable only by the monitoring user.
   --icinga-service-name ICINGA_SERVICE_NAME
                         Unique name of the service running this check, as the
                         monitoring server knows it. Take it from the `__name`

@@ -24,7 +24,7 @@ Monitors NodeBB group statistics via the admin API, including group count and me
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/nodebb-groups> |
 | Nagios/Icinga Check Name              | `check_nodebb_groups` |
 | Check Interval Recommendation         | Every day |
-| Can be called without parameters      | No (`--token` is required) |
+| Can be called without parameters      | No (`--token` or `--token-file` is required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 
@@ -33,35 +33,42 @@ Monitors NodeBB group statistics via the admin API, including group count and me
 
 ```text
 usage: nodebb-groups [-h] [-V] [--always-ok] [--insecure] [--no-perfdata]
-                     [--no-proxy] [--proxy PROXY] [--timeout TIMEOUT] -p TOKEN
-                     [--url URL]
+                     [--no-proxy] [--proxy PROXY] [--timeout TIMEOUT]
+                     [-p TOKEN] [--token-file TOKEN_FILE] [--url URL]
 
 Monitors NodeBB group statistics via the admin API, including group count and
 membership numbers. The figures are reported for trending and never alert on
 their own.
 
 options:
-  -h, --help         show this help message and exit
-  -V, --version      show program's version number and exit
-  --always-ok        Always returns OK.
-  --insecure         This option explicitly allows insecure SSL connections.
-  --no-perfdata      Suppress the performance data section from the output.
-                     The status message and the exit code are unaffected, so
-                     alerting keeps working while trending data is dropped.
-  --no-proxy         Do not use a proxy, not even one the environment names.
-                     Overrides `--proxy`.
-  --proxy PROXY      Proxy to reach the target through. The scheme defaults to
-                     `http` when omitted. Overrides the proxy the environment
-                     names (`http_proxy`, `https_proxy`, `all_proxy`) together
-                     with the exceptions it lists in `no_proxy`, and is itself
-                     overridden by `--no-proxy`. Without either parameter the
-                     environment applies. Credentials belong into the
-                     environment variable rather than here, because a command-
-                     line argument is visible to every user on the host.
-                     Example: `--proxy=http://proxy.example.com:3128`.
-  --timeout TIMEOUT  Network timeout in seconds. Default: 3 (seconds)
-  -p, --token TOKEN  NodeBB API bearer token.
-  --url URL          NodeBB API URL. Default: http://localhost:4567/forum
+  -h, --help            show this help message and exit
+  -V, --version         show program's version number and exit
+  --always-ok           Always returns OK.
+  --insecure            This option explicitly allows insecure SSL
+                        connections.
+  --no-perfdata         Suppress the performance data section from the output.
+                        The status message and the exit code are unaffected,
+                        so alerting keeps working while trending data is
+                        dropped.
+  --no-proxy            Do not use a proxy, not even one the environment
+                        names. Overrides `--proxy`.
+  --proxy PROXY         Proxy to reach the target through. The scheme defaults
+                        to `http` when omitted. Overrides the proxy the
+                        environment names (`http_proxy`, `https_proxy`,
+                        `all_proxy`) together with the exceptions it lists in
+                        `no_proxy`, and is itself overridden by `--no-proxy`.
+                        Without either parameter the environment applies.
+                        Credentials belong into the environment variable
+                        rather than here, because a command-line argument is
+                        visible to every user on the host. Example:
+                        `--proxy=http://proxy.example.com:3128`.
+  --timeout TIMEOUT     Network timeout in seconds. Default: 3 (seconds)
+  -p, --token TOKEN     NodeBB API bearer token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
+  --url URL             NodeBB API URL. Default: http://localhost:4567/forum
 
 Documentation:
 https://linuxfabrik.github.io/monitoring-plugins/check-plugins/nodebb-groups/

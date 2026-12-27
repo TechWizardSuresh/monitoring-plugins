@@ -15,7 +15,7 @@ Monitors a Veeam Backup & Replication environment via the Veeam Enterprise Manag
 **Data Collection:**
 
 * Queries the Veeam Enterprise Manager REST API endpoints: `/reports/summary/overview`, `/reports/summary/job_statistics`, `/reports/summary/vms_overview`, `/reports/summary/repository`
-* Authenticates via the Veeam session token mechanism using `--username` and `--password`
+* Authenticates via the Veeam session token mechanism using `--username` and `--password-file` or `--password`
 
 
 ## Fact Sheet
@@ -25,7 +25,7 @@ Monitors a Veeam Backup & Replication environment via the Veeam Enterprise Manag
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/veeam-status> |
 | Nagios/Icinga Check Name              | `check_veeam_status` |
 | Check Interval Recommendation         | Every 8 hours |
-| Can be called without parameters      | No (`--username` and `--password` are required) |
+| Can be called without parameters      | No (`--username` and (`--password` or `--password-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Requirements                          | Veeam Enterprise License |
@@ -40,9 +40,10 @@ usage: veeam-status [-h] [-V] [--always-ok] [-c CRIT]
                     [--insecure]
                     [--max-backup-job-duration MAX_BACKUP_JOB_DURATION]
                     [--max-replica-job-duration MAX_REPLICA_JOB_DURATION]
-                    [--no-insecure] [--no-perfdata] [--no-proxy] -p PASSWORD
-                    [--proxy PROXY] [--timeout TIMEOUT] [--url URL]
-                    --username USERNAME [-w WARN]
+                    [--no-insecure] [--no-perfdata] [--no-proxy] [-p PASSWORD]
+                    [--password-file PASSWORD_FILE] [--proxy PROXY]
+                    [--timeout TIMEOUT] [--url URL] --username USERNAME
+                    [-w WARN]
                     [--warning-vm-lastest-states WARNING_VM_LASTEST_STATES]
                     [--warnings-job-runs WARNINGS_JOB_RUNS]
 
@@ -85,6 +86,14 @@ options:
                         names. Overrides `--proxy`.
   -p, --password PASSWORD
                         Veeam REST API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

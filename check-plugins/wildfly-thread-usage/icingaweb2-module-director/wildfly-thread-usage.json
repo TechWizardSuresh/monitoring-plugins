@@ -29,6 +29,9 @@
                 "--password": {
                     "value": "$wildfly_thread_usage_password$"
                 },
+                "--password-file": {
+                    "value": "$wildfly_thread_usage_password_file$"
+                },
                 "--proxy": {
                     "value": "$wildfly_thread_usage_proxy$"
                 },
@@ -90,7 +93,7 @@
                 },
                 {
                     "datafield_id": 9,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -110,11 +113,16 @@
                 },
                 {
                     "datafield_id": 13,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 14,
+                    "is_required": "y",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 15,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -303,6 +311,17 @@
             "uuid": "bc9766cc-a898-4790-b3e3-592778835d62"
         },
         "10": {
+            "varname": "wildfly_thread_usage_password_file",
+            "caption": "Wildfly Thread Usage: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "ef201210-28c3-412d-b342-1e2cda926d2c"
+        },
+        "11": {
             "varname": "wildfly_thread_usage_proxy",
             "caption": "Wildfly Thread Usage: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -313,7 +332,7 @@
             },
             "uuid": "dc719ce3-15b3-44da-83b1-04de1e32688c"
         },
-        "11": {
+        "12": {
             "varname": "wildfly_thread_usage_timeout",
             "caption": "Wildfly Thread Usage: Timeout",
             "description": "Network timeout in seconds.",
@@ -324,7 +343,7 @@
             },
             "uuid": "096228bd-5e7c-4cdf-b56d-95a56f78ae7a"
         },
-        "12": {
+        "13": {
             "varname": "wildfly_thread_usage_url",
             "caption": "Wildfly Thread Usage: URL",
             "description": "WildFly management API URL.",
@@ -335,7 +354,7 @@
             },
             "uuid": "9d93157d-7630-4dc9-9863-fd647682a669"
         },
-        "13": {
+        "14": {
             "varname": "wildfly_thread_usage_username",
             "caption": "Wildfly Thread Usage: Username",
             "description": "WildFly management API username.",
@@ -346,7 +365,7 @@
             },
             "uuid": "0a57c78e-be34-412a-8354-8894d90bd9c9"
         },
-        "14": {
+        "15": {
             "varname": "wildfly_thread_usage_warning",
             "caption": "Wildfly Thread Usage: Warning",
             "description": "WARN threshold in percent.",

@@ -3,7 +3,7 @@
 
 ## Overview
 
-Checks the IPMI System Event Log (SEL) for entries and alerts when events are found. Entries can be filtered by regex using `--ignore`. To clear the SEL after resolving issues, run `ipmitool sel clear`. Requires root or sudo.
+Checks the IPMI System Event Log (SEL) for entries and alerts when events are found. Entries can be filtered by regex using `--ignore`. To clear the SEL after resolving issues, run `ipmitool sel clear`. Local access requires root or sudo. Run remote checks without sudo to use `--password-file`.
 
 **Important Notes:**
 
@@ -38,13 +38,15 @@ Checks the IPMI System Event Log (SEL) for entries and alerts when events are fo
 usage: ipmi-sel [-h] [-V] [--always-ok]
                 [--authtype {NONE,PASSWORD,MD2,MD5,OEM}] [-H HOSTNAME]
                 [--ignore IGNORE] [--interface {lan,lanplus}]
-                [--password PASSWORD] [--port PORT]
+                [--password PASSWORD] [--password-file PASSWORD_FILE]
+                [--port PORT]
                 [--privlevel {CALLBACK,USER,OPERATOR,ADMINISTRATOR}]
                 [--username USERNAME]
 
 Checks the IPMI System Event Log (SEL) for entries and alerts when events are
 found. Entries can be filtered by regex using --ignore. To clear the SEL after
-resolving issues, run "ipmitool sel clear". Requires root or sudo.
+resolving issues, run "ipmitool sel clear". Local access requires root or
+sudo. Run remote checks without sudo to use --password-file.
 
 options:
   -h, --help            show this help message and exit
@@ -63,7 +65,14 @@ options:
   --interface {lan,lanplus}
                         IPMI interface to use. Supported types are "lan" (IPMI
                         v1.5) or "lanplus" (IPMI v2.0). Default: lan
-  --password PASSWORD   Remote server password.
+  --password PASSWORD   Remote server password. Falls back to
+                        IPMITOOL_PASSWORD then IPMI_PASSWORD if neither
+                        --password-file nor --password is given.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Takes precedence over `--password`. Only
+                        available when running without root privileges. Keep
+                        the file readable only by the monitoring user.
   --port PORT           Remote server UDP port to connect to. Default: 623
   --privlevel {CALLBACK,USER,OPERATOR,ADMINISTRATOR}
                         Force session privilege level. Can be CALLBACK, USER,
@@ -78,7 +87,7 @@ https://linuxfabrik.github.io/monitoring-plugins/check-plugins/ipmi-sel/
 ## Usage Examples
 
 ```bash
-./ipmi-sel --privlevel=USER --interface=lanplus --hostname=10.100.184.29 --username='user' --password='pa$$word'
+./ipmi-sel --privlevel=USER --interface=lanplus --hostname=bmc.example.com --username=monitoring --password-file=/etc/icinga2/secrets/ipmi
 ```
 
 Output:

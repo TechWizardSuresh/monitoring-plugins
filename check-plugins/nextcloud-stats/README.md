@@ -31,7 +31,7 @@ Monitors Nextcloud usage statistics via the server info API, including active us
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/nextcloud-stats> |
 | Nagios/Icinga Check Name              | `check_nextcloud_stats` |
 | Check Interval Recommendation         | Every 15 minutes |
-| Can be called without parameters      | No (`--password` is required) |
+| Can be called without parameters      | No (`--password` or `--password-file` is required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Requirements                          | Nextcloud App 'serverinfo' |
@@ -41,7 +41,8 @@ Monitors Nextcloud usage statistics via the server info API, including active us
 
 ```text
 usage: nextcloud-stats [-h] [-V] [--always-ok] [--insecure] [--no-perfdata]
-                       [--no-proxy] --password PASSWORD [--proxy PROXY]
+                       [--no-proxy] [--password PASSWORD]
+                       [--password-file PASSWORD_FILE] [--proxy PROXY]
                        [--timeout TIMEOUT] [--top TOP]
                        [--top-timeout TOP_TIMEOUT] [--url URL]
                        [--username USERNAME]
@@ -65,6 +66,14 @@ options:
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   Password for authenticating against the Nextcloud API.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

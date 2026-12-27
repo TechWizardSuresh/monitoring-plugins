@@ -26,6 +26,9 @@
                 "--password": {
                     "value": "$wildfly_gc_status_password$"
                 },
+                "--password-file": {
+                    "value": "$wildfly_gc_status_password_file$"
+                },
                 "--proxy": {
                     "value": "$wildfly_gc_status_proxy$"
                 },
@@ -79,7 +82,7 @@
                 },
                 {
                     "datafield_id": 8,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -99,6 +102,11 @@
                 },
                 {
                     "datafield_id": 12,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 13,
                     "is_required": "y",
                     "var_filter": null
                 }
@@ -274,6 +282,17 @@
             "uuid": "aae3a9b4-7fdc-4897-9c71-8c57ea2539ac"
         },
         "9": {
+            "varname": "wildfly_gc_status_password_file",
+            "caption": "Wildfly GC Status: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "dc196955-3cc5-4053-9a67-375cfcdc118f"
+        },
+        "10": {
             "varname": "wildfly_gc_status_proxy",
             "caption": "Wildfly GC Status: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -284,7 +303,7 @@
             },
             "uuid": "7e6a0e0d-0856-4501-80a1-19d4418dc7f7"
         },
-        "10": {
+        "11": {
             "varname": "wildfly_gc_status_timeout",
             "caption": "Wildfly GC Status: Timeout",
             "description": "Network timeout in seconds.",
@@ -295,7 +314,7 @@
             },
             "uuid": "87383eff-02cb-4dea-95ff-7e8aff7427dd"
         },
-        "11": {
+        "12": {
             "varname": "wildfly_gc_status_url",
             "caption": "Wildfly GC Status: URL",
             "description": "WildFly management API URL.",
@@ -306,7 +325,7 @@
             },
             "uuid": "7e5e9d21-1c30-40fd-a582-525f16d3af60"
         },
-        "12": {
+        "13": {
             "varname": "wildfly_gc_status_username",
             "caption": "Wildfly GC Status: Username",
             "description": "WildFly management API username.",

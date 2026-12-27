@@ -39,7 +39,7 @@ A ticket moves through these statuses. The check lists every unclosed ticket and
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/avelon-tickets> |
 | Nagios/Icinga Check Name              | `check_avelon_tickets` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--client-id`, `--client-secret`, `--username` and `--password` are required) |
+| Can be called without parameters      | No (`--client-id`, (`--client-secret` or `--client-secret-file`), `--username` and (`--password` or `--password-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Requirements                          | License for the Avelon Public API |
@@ -49,13 +49,16 @@ A ticket moves through these statuses. The check lists every unclosed ticket and
 
 ```text
 usage: avelon-tickets [-h] [-V] [--always-ok] --client-id CLIENT_ID
-                      --client-secret CLIENT_SECRET [--closed-ticket]
+                      [--client-secret CLIENT_SECRET]
+                      [--client-secret-file CLIENT_SECRET_FILE]
+                      [--closed-ticket]
                       [-c {ACKNOWLEDGED,ACKNOWLEDGED_AND_GONE,EVENT,GONE,OPEN,REOPENED,SUPPRESSED,none}]
                       [--extend-type {ALARM,BUILDING,SYSTEM_MONITOR}]
                       [--extend-warning {ACKNOWLEDGED,ACKNOWLEDGED_AND_GONE,EVENT,GONE,OPEN,REOPENED,SUPPRESSED,none}]
                       [--ignore IGNORE] [--insecure] [--lengthy]
-                      [--match MATCH] [--no-proxy] --password PASSWORD
-                      [--proxy PROXY] [--timeout TIMEOUT]
+                      [--match MATCH] [--no-proxy] [--password PASSWORD]
+                      [--password-file PASSWORD_FILE] [--proxy PROXY]
+                      [--timeout TIMEOUT]
                       [--type {ALARM,BUILDING,SYSTEM_MONITOR}] [--url URL]
                       --username USERNAME
                       [-w {ACKNOWLEDGED,ACKNOWLEDGED_AND_GONE,EVENT,GONE,OPEN,REOPENED,SUPPRESSED,none}]
@@ -76,6 +79,11 @@ options:
   --client-secret CLIENT_SECRET
                         Client secret of the Avelon Public API. Shown in
                         Avelon under Settings > General > Public API.
+  --client-secret-file CLIENT_SECRET_FILE
+                        Path to a file holding the client secret, read from
+                        its first line. Takes precedence over `--client-
+                        secret`. Keep the file readable only by the monitoring
+                        user.
   --closed-ticket       Also list the tickets that were closed within the past
                         seven days. They never change the state of the check.
   -c, --critical {ACKNOWLEDGED,ACKNOWLEDGED_AND_GONE,EVENT,GONE,OPEN,REOPENED,SUPPRESSED,none}
@@ -110,6 +118,14 @@ options:
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   Password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

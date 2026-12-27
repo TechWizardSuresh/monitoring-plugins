@@ -38,7 +38,8 @@ Monitors Jitsi Videobridge performance via the COLIBRI REST API. Reports confere
 ```text
 usage: jitsi-videobridge-stats [-h] [-V] [--always-ok] [--insecure]
                                [--no-perfdata] [--no-proxy] [-p PASSWORD]
-                               [--proxy PROXY] [--timeout TIMEOUT] [--url URL]
+                               [--password-file PASSWORD_FILE] [--proxy PROXY]
+                               [--timeout TIMEOUT] [--url URL]
                                [--username USERNAME]
 
 Monitors Jitsi Videobridge performance via the COLIBRI REST API. Reports
@@ -60,6 +61,14 @@ options:
                         names. Overrides `--proxy`.
   -p, --password PASSWORD
                         Jitsi API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

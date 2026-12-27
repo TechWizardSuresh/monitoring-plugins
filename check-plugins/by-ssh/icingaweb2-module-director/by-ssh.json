@@ -44,6 +44,9 @@
                 "--password": {
                     "value": "$by_ssh_password$"
                 },
+                "--password-file": {
+                    "value": "$by_ssh_password_file$"
+                },
                 "--port": {
                     "value": "$by_ssh_port$"
                 },
@@ -233,6 +236,11 @@
                 },
                 {
                     "datafield_id": 28,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 29,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -568,7 +576,7 @@
         "13": {
             "varname": "by_ssh_password",
             "caption": "By SSH: Password",
-            "description": "SSH: Password authentication. NOT RECOMMENDED. Requires `sshpass`. If you need to use password-based SSH login, run this plugin only on trusted hosts. `ps` will expose the SSH password.",
+            "description": "SSH: Password authentication. NOT RECOMMENDED. Requires `sshpass`. If you need to use password-based SSH login, run this plugin only on trusted hosts. Passing `--password` exposes it in the process list. Falls back to SSHPASS if neither --password-file nor --password is given.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
             "format": null,
             "settings": {
@@ -577,6 +585,17 @@
             "uuid": "607b303b-7b49-4e8f-ab02-d49de4e49d65"
         },
         "14": {
+            "varname": "by_ssh_password_file",
+            "caption": "By SSH: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "42ccc353-37d3-4eb2-8aad-7e00819eccb6"
+        },
+        "15": {
             "varname": "by_ssh_port",
             "caption": "By SSH: Port",
             "description": "SSH: Port to connect to on the remote host. This can be specified on a per-host basis in the configuration file.",
@@ -587,7 +606,7 @@
             },
             "uuid": "607ec03a-c56a-40fd-ab91-cbf5f8cf656a"
         },
-        "15": {
+        "16": {
             "varname": "by_ssh_quiet",
             "caption": "By SSH: Quiet?",
             "description": "SSH: Quiet mode. Causes most warning and diagnostic messages to be suppressed.",
@@ -596,7 +615,7 @@
             "settings": {},
             "uuid": "1dcb73f2-d204-4aae-ba6d-fc5ffaa94d49"
         },
-        "16": {
+        "17": {
             "varname": "by_ssh_severity_retc",
             "caption": "By SSH: Severity Retc",
             "description": "Severity for alerting if there is a return code != 0.",
@@ -609,7 +628,7 @@
             },
             "uuid": "0ed6b632-dc9b-4162-9008-15c0280bf11c"
         },
-        "17": {
+        "18": {
             "varname": "by_ssh_severity_stderr",
             "caption": "By SSH: Severity Stderr",
             "description": "Severity for alerting if there is an output on STDERR.",
@@ -622,7 +641,7 @@
             },
             "uuid": "b2f6632a-f4f2-4936-a679-2af6b252e163"
         },
-        "18": {
+        "19": {
             "varname": "by_ssh_severity_stdout",
             "caption": "By SSH: Severity Stdout",
             "description": "Severity for alerting if there is an output on STDOUT.",
@@ -635,7 +654,7 @@
             },
             "uuid": "f23057af-c9cd-49cc-a9bf-2359bdf56a57"
         },
-        "19": {
+        "20": {
             "varname": "by_ssh_severity_timeout",
             "caption": "By SSH: Severity Timeout",
             "description": "Severity on connection problems, and on a command that does not finish within `--timeout` (WARN if this parameter is not specified). Default: unknown",
@@ -648,7 +667,7 @@
             },
             "uuid": "58325e36-5b04-4bf0-ad8e-b3c2a67b0faa"
         },
-        "20": {
+        "21": {
             "varname": "by_ssh_skip_stderr",
             "caption": "By SSH: Skip Stderr",
             "description": "Ignore all (0) or first n lines on STDERR.",
@@ -659,7 +678,7 @@
             },
             "uuid": "42be1f2f-78a4-42f1-96b6-8dfd5499a3f0"
         },
-        "21": {
+        "22": {
             "varname": "by_ssh_skip_stdout",
             "caption": "By SSH: Skip Stdout",
             "description": "Ignore all (0) or first n lines on STDOUT.",
@@ -670,7 +689,7 @@
             },
             "uuid": "7ce64358-12a0-4e60-b0ec-017dfd5bbdd4"
         },
-        "22": {
+        "23": {
             "varname": "by_ssh_ssh_option",
             "caption": "By SSH: SSH Option",
             "description": "SSH: Can be used to give options in the format used in the configuration file. This is useful for specifying options for which there is no separate command-line flag. For full details of the options, and their possible values, see ssh_config(5). Can be specified multiple times.",
@@ -681,7 +700,7 @@
             },
             "uuid": "5fa74bb2-6d20-4ca0-a81b-e8be5c092cdc"
         },
-        "23": {
+        "24": {
             "varname": "by_ssh_timeout",
             "caption": "By SSH: Timeout",
             "description": "Network timeout in seconds.",
@@ -692,7 +711,7 @@
             },
             "uuid": "83db8501-427d-493f-8f70-e0e966151a03"
         },
-        "24": {
+        "25": {
             "varname": "by_ssh_username",
             "caption": "By SSH: Username",
             "description": "SSH: Username.",
@@ -703,7 +722,7 @@
             },
             "uuid": "20502066-54ba-4a38-8389-b950ef3214ee"
         },
-        "25": {
+        "26": {
             "varname": "by_ssh_verbose",
             "caption": "By SSH: Verbose?",
             "description": "Makes this plugin verbose during the operation. Useful for debugging and seeing what is going on under the hood.",
@@ -712,7 +731,7 @@
             "settings": {},
             "uuid": "524c7bdf-679f-4732-a43f-7f5a5a0b3905"
         },
-        "26": {
+        "27": {
             "varname": "by_ssh_warning",
             "caption": "By SSH: Warning",
             "description": "WARN threshold for single numeric return values. Supports Nagios ranges. Example: `@10:20` alerts if STDOUT is in range 10..20.",
@@ -723,7 +742,7 @@
             },
             "uuid": "efbf026e-210d-452d-98f6-15d7d57b91da"
         },
-        "27": {
+        "28": {
             "varname": "by_ssh_warning_pattern",
             "caption": "By SSH: Warning Pattern",
             "description": "Any line matching this pattern (case-insensitive) will count as a warning. Can be specified multiple times.",
@@ -734,7 +753,7 @@
             },
             "uuid": "08ccf8d8-0d19-4e79-9b58-e6c0503e9865"
         },
-        "28": {
+        "29": {
             "varname": "by_ssh_warning_regex",
             "caption": "By SSH: Warning Regex",
             "description": "Any line matching this Python regex (case-insensitive) will count as a warning. Can be specified multiple times.",

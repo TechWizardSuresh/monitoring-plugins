@@ -29,7 +29,7 @@ import lib.txt
 from lib.globals import STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102402'
+__version__ = '2026122701'
 
 DESCRIPTION = """Runs a lynis security audit across the hosts of a subnet or a host list from
 a single management host, and reports each host's hardening index, its findings (the lynis
@@ -391,9 +391,16 @@ def parse_args():
         '--password',
         help='SSH: Password authentication. NOT RECOMMENDED. Requires `sshpass`. '
         'If you need to use password-based SSH login, run this plugin only on trusted hosts. '
-        '`ps` will expose the SSH password.',
+        'Passing `--password` exposes it in the process list. '
+        'Falls back to SSHPASS if neither --password-file nor --password is given.',
         dest='PASSWORD',
         default=None,
+    )
+
+    parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -980,6 +987,11 @@ def main():
                 STATE_UNKNOWN,
                 always_ok=args.ALWAYS_OK,
             )
+        if args.PASSWORD_FILE is not None:
+            args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
+        elif args.PASSWORD is None:
+            args.PASSWORD = os.environ.get('SSHPASS')
+
         if args.HOST is not None:
             targets = args.HOST
         elif args.NETWORK is not None:

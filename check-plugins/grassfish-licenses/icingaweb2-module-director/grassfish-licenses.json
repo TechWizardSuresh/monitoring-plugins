@@ -32,6 +32,9 @@
                 "--token": {
                     "value": "$grassfish_licenses_token$"
                 },
+                "--token-file": {
+                    "value": "$grassfish_licenses_token_file$"
+                },
                 "--url": {
                     "value": "$grassfish_licenses_url$"
                 }
@@ -86,11 +89,16 @@
                 },
                 {
                     "datafield_id": 10,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 11,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 12,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -265,6 +273,17 @@
             "uuid": "3747402a-a37a-4c35-8217-a8ab0f773ef0"
         },
         "11": {
+            "varname": "grassfish_licenses_token_file",
+            "caption": "Grassfish Licenses: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "b62046fd-fdca-48fa-881b-1150715fc9ae"
+        },
+        "12": {
             "varname": "grassfish_licenses_url",
             "caption": "Grassfish Licenses: URL",
             "description": "Grassfish API URL.",

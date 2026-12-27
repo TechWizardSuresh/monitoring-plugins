@@ -14,7 +14,7 @@ Sends service notifications via email for Icinga/Nagios. Generates an HTML-forma
 
 * All notification data is passed via command-line parameters from the Icinga/Nagios notification system
 * Sends the email via SMTP (`--mail-server`, default: localhost, port 25)
-* Supports SMTP authentication via `--mail-user` and `--mail-password`
+* Supports SMTP authentication via `--mail-user` and `--mail-password-file` or `--mail-password`
 * Encrypts the connection with STARTTLS or implicit TLS (SMTPS) via `--mail-encryption`. The server certificate is verified against the trust store of the host unless `--insecure` is given. Without `--mail-encryption`, the mail and the login are sent in plaintext
 
 
@@ -31,25 +31,23 @@ Sends service notifications via email for Icinga/Nagios. Generates an HTML-forma
 
 ```text
 usage: notify-service-mail [-h] [-V] --datetime DATETIME
-                           [--host-address HOST_ADDRESS]
-                           --host-displayname HOST_DISPLAYNAME
-                           [--hostname HOSTNAME]
+                           [--host-address HOST_ADDRESS] --host-displayname
+                           HOST_DISPLAYNAME [--hostname HOSTNAME]
                            [--icingaweb2-url ICINGAWEB2_URL] [--insecure]
                            [--mail-encryption {none,starttls,tls}]
                            [--mail-password MAIL_PASSWORD]
-                           [--mail-port MAIL_PORT]
-                           --mail-recipient MAIL_RECIPIENT
-                           --mail-sender MAIL_SENDER
+                           [--mail-password-file MAIL_PASSWORD_FILE]
+                           [--mail-port MAIL_PORT] --mail-recipient
+                           MAIL_RECIPIENT --mail-sender MAIL_SENDER
                            [--mail-server MAIL_SERVER] [--mail-user MAIL_USER]
                            [--notes NOTES] [--notes-url NOTES_URL]
                            [--notification-author NOTIFICATION_AUTHOR]
                            [--notification-comment NOTIFICATION_COMMENT]
                            [--notification-type NOTIFICATION_TYPE]
-                           [--perfdata PERFDATA]
-                           --service-displayname SERVICE_DISPLAYNAME
-                           [--service-output SERVICE_OUTPUT]
-                           --service-state SERVICE_STATE
-                           [--servicename SERVICENAME] [--short]
+                           [--perfdata PERFDATA] --service-displayname
+                           SERVICE_DISPLAYNAME
+                           [--service-output SERVICE_OUTPUT] --service-state
+                           SERVICE_STATE [--servicename SERVICENAME] [--short]
 
 Sends notifications for services using mail.
 
@@ -64,8 +62,8 @@ options:
                         ($host.display_name$).
   --hostname HOSTNAME   Set the hostname ($host.name$).
   --icingaweb2-url ICINGAWEB2_URL
-                        Set the Icinga Web 2 URL. Example: `--icingaweb2-
-                        url=https://icinga.example.com/icingaweb2`.
+                        Set the Icinga Web 2 URL. Example: `--icingaweb2-url=h
+                        ttps://icinga.example.com/icingaweb2`.
   --insecure            This option explicitly allows insecure SSL
                         connections.
   --mail-encryption {none,starttls,tls}
@@ -79,6 +77,10 @@ options:
                         encryption=tls --mail-port=465`. Default: none.
   --mail-password MAIL_PASSWORD
                         Set the mail server login password.
+  --mail-password-file MAIL_PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Takes precedence over `--mail-password`.
+                        Keep the file readable only by the monitoring user.
   --mail-port MAIL_PORT
                         Set the mail server port. Default: 25.
   --mail-recipient MAIL_RECIPIENT

@@ -17,7 +17,7 @@ Reports the firmware inventory of a Redfish-compatible server via the Redfish AP
 * Queries `/redfish/v1/UpdateService/FirmwareInventory` to enumerate firmware components
 * For each component, reads the name, installed version, manufacturer, release date and health status
 * Reads each collection in a single request via the Redfish `$expand` query where the controller supports it, otherwise falls back to one request per member
-* Uses HTTP Basic authentication if `--username` and `--password` are provided
+* Uses HTTP Basic authentication if `--username` and either `--password` or `--password-file` are provided
 * Lists every component, since this check doubles as a firmware version inventory
 
 
@@ -42,9 +42,11 @@ usage: redfish-firmwareinventory [-h] [-V] [--always-ok] [--brief]
                                  [--ignore IGNORE] [--insecure] [--inventory]
                                  [--match MATCH] [--no-insecure]
                                  [--no-perfdata] [--no-proxy]
-                                 [--password PASSWORD] [--proxy PROXY]
-                                 [--retries RETRIES] [--timeout TIMEOUT]
-                                 --url URL [--username USERNAME] [--verbose]
+                                 [--password PASSWORD]
+                                 [--password-file PASSWORD_FILE]
+                                 [--proxy PROXY] [--retries RETRIES]
+                                 [--timeout TIMEOUT] --url URL
+                                 [--username USERNAME] [--verbose]
 
 Reports the firmware inventory of a Redfish-compatible server via the Redfish
 API. Lists every firmware component with its installed version and
@@ -93,6 +95,14 @@ options:
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   Redfish API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

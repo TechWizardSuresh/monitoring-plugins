@@ -52,6 +52,9 @@
                 "--token": {
                     "value": "$example_token$"
                 },
+                "--token-file": {
+                    "value": "$example_token_file$"
+                },
                 "--url": {
                     "value": "$example_url$"
                 },
@@ -134,7 +137,7 @@
                 },
                 {
                     "datafield_id": 15,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -144,6 +147,11 @@
                 },
                 {
                     "datafield_id": 17,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 18,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -227,6 +235,9 @@
                 "--token": {
                     "value": "$example_windows_token$"
                 },
+                "--token-file": {
+                    "value": "$example_windows_token_file$"
+                },
                 "--url": {
                     "value": "$example_windows_url$"
                 },
@@ -237,11 +248,6 @@
             "command": "C:\\Program Files\\icinga2\\sbin\\linuxfabrik\\example.exe",
             "disabled": false,
             "fields": [
-                {
-                    "datafield_id": 18,
-                    "is_required": "n",
-                    "var_filter": null
-                },
                 {
                     "datafield_id": 19,
                     "is_required": "n",
@@ -309,7 +315,7 @@
                 },
                 {
                     "datafield_id": 32,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -319,6 +325,16 @@
                 },
                 {
                     "datafield_id": 34,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 35,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 36,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -765,6 +781,17 @@
             "uuid": "0b41d412-ca4c-48d8-8cc7-d916bc7fc6ed"
         },
         "16": {
+            "varname": "example_token_file",
+            "caption": "Example: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "7794bce4-8a65-4504-8dc7-c79602d05ca4"
+        },
+        "17": {
             "varname": "example_url",
             "caption": "Example: URL",
             "description": "URL to the endpoint.",
@@ -775,7 +802,7 @@
             },
             "uuid": "b579155d-3cc3-492f-9723-bf2854da7346"
         },
-        "17": {
+        "18": {
             "varname": "example_warning",
             "caption": "Example: Warning",
             "description": "WARN threshold in percent. Supports Nagios ranges.",
@@ -786,7 +813,7 @@
             },
             "uuid": "e967e6c2-d3e7-4f02-a0c8-bdf5922e6916"
         },
-        "18": {
+        "19": {
             "varname": "example_windows_always_ok",
             "caption": "Example: Always OK?",
             "description": "Always returns OK.",
@@ -795,7 +822,7 @@
             "settings": {},
             "uuid": "bf2de1b7-4a94-4dce-859b-70e27081425d"
         },
-        "19": {
+        "20": {
             "varname": "example_windows_critical",
             "caption": "Example: Critical",
             "description": "CRIT threshold in percent. Supports Nagios ranges.",
@@ -806,7 +833,7 @@
             },
             "uuid": "952137f7-8b29-4fb0-bbda-511ba493ad3b"
         },
-        "20": {
+        "21": {
             "varname": "example_windows_extend_module",
             "caption": "Example: Extend Module",
             "description": "\"modulename\" to check (startswith), appended to the default or the `--module` list. Case-sensitive. Can be specified multiple times. Example: `--extend-module=json`",
@@ -817,7 +844,7 @@
             },
             "uuid": "814b041d-8a65-45c0-8715-e439f41686ad"
         },
-        "21": {
+        "22": {
             "varname": "example_windows_ignore",
             "caption": "Example: Ignore",
             "description": "Any item matching this Python regex will be ignored. Can be specified multiple times. Example: `(?i)linuxfabrik` for a case-insensitive match.",
@@ -828,7 +855,7 @@
             },
             "uuid": "447f797d-733a-47c4-ae5f-c83d150d2ea0"
         },
-        "22": {
+        "23": {
             "varname": "example_windows_insecure",
             "caption": "Example: Insecure?",
             "description": "This option explicitly allows insecure SSL connections.",
@@ -837,7 +864,7 @@
             "settings": {},
             "uuid": "915ba550-8692-404b-9c3e-dc635fcf60d1"
         },
-        "23": {
+        "24": {
             "varname": "example_windows_lengthy",
             "caption": "Example: Lengthy?",
             "description": "Extended reporting.",
@@ -846,7 +873,7 @@
             "settings": {},
             "uuid": "367dff3b-476e-48bd-a660-294e94b3c2df"
         },
-        "24": {
+        "25": {
             "varname": "example_windows_match",
             "caption": "Example: Match",
             "description": "Filter by this Python regular expression. Case-sensitive by default; use `(?i)` for case-insensitive matching. Can be specified multiple times. If both `--match` and `--ignore` are given, an item must match `--match` AND not match `--ignore` to be reported (include first, exclude second). Examples: `(?i)example` to match \"example\" regardless of case. `^(?!.*example).*$` to match any string except \"example\" (negative lookahead).",
@@ -857,7 +884,7 @@
             },
             "uuid": "3b5779b2-c60a-49e1-a11a-9c63013ffb54"
         },
-        "25": {
+        "26": {
             "varname": "example_windows_module",
             "caption": "Example: Module",
             "description": "\"modulename\" to check (startswith). Replaces the default list, use `--extend-module` to append to it. Case-sensitive. Can be specified multiple times. Example: `--module=json --module=mbstring`. Default: calendar, Core, ctype, date.",
@@ -868,7 +895,7 @@
             },
             "uuid": "2d8f06ce-965b-4223-ad23-053ab800acb1"
         },
-        "26": {
+        "27": {
             "varname": "example_windows_name",
             "caption": "Example: Name",
             "description": "Only check items with this name. Case-sensitive. Can be specified multiple times. If not specified, all items are checked.",
@@ -879,7 +906,7 @@
             },
             "uuid": "25663f42-3839-4253-9941-57b52908e0b9"
         },
-        "27": {
+        "28": {
             "varname": "example_windows_no_match_severity",
             "caption": "Example: No Match Severity",
             "description": "State to report when no item matches the filters and nothing is checked.",
@@ -892,7 +919,7 @@
             },
             "uuid": "ed9c7d48-94a3-48f9-931b-4f316dd7c1ef"
         },
-        "28": {
+        "29": {
             "varname": "example_windows_no_perfdata",
             "caption": "Example: No Perfdata?",
             "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
@@ -901,7 +928,7 @@
             "settings": {},
             "uuid": "22130864-cbe9-44ad-993d-db54d2e17291"
         },
-        "29": {
+        "30": {
             "varname": "example_windows_no_proxy",
             "caption": "Example: No Proxy?",
             "description": "Do not use a proxy, not even one the environment names. Overrides `--proxy`.",
@@ -910,7 +937,7 @@
             "settings": {},
             "uuid": "c8594909-508e-4689-a55b-9168c64e13b9"
         },
-        "30": {
+        "31": {
             "varname": "example_windows_proxy",
             "caption": "Example: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -921,7 +948,7 @@
             },
             "uuid": "7e2dd073-49fb-44c3-946e-6b6861079dfe"
         },
-        "31": {
+        "32": {
             "varname": "example_windows_timeout",
             "caption": "Example: Timeout",
             "description": "Network timeout in seconds.",
@@ -932,7 +959,7 @@
             },
             "uuid": "68868bd6-8eb7-4f8f-b42e-1022c383385c"
         },
-        "32": {
+        "33": {
             "varname": "example_windows_token",
             "caption": "Example: Token",
             "description": "Software API token.",
@@ -943,7 +970,18 @@
             },
             "uuid": "84390a4d-acae-43de-95a2-e21a9e01a60c"
         },
-        "33": {
+        "34": {
+            "varname": "example_windows_token_file",
+            "caption": "Example: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "d2ac6d41-c42a-4c78-98bb-059592a426fa"
+        },
+        "35": {
             "varname": "example_windows_url",
             "caption": "Example: URL",
             "description": "URL to the endpoint.",
@@ -954,7 +992,7 @@
             },
             "uuid": "406c21de-fc00-4563-ae63-d93cabbff42b"
         },
-        "34": {
+        "36": {
             "varname": "example_windows_warning",
             "caption": "Example: Warning",
             "description": "WARN threshold in percent. Supports Nagios ranges.",

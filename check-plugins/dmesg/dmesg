@@ -11,6 +11,7 @@
 """See the check's README for more details."""
 
 import argparse
+import os
 import sys
 
 import lib.args
@@ -23,7 +24,7 @@ import lib.txt
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026122201'
+__version__ = '2026122701'
 
 DESCRIPTION = """Checks the kernel ring buffer (dmesg) for messages at severity levels emerg, alert,
 crit, and err. Known false positives and hardware-specific noise are filtered out by default; the
@@ -182,7 +183,9 @@ def parse_args():
 
     parser.add_argument(
         '--icinga-callback',
-        help=lib.args.help('--icinga-callback'),
+        help=lib.args.help('--icinga-callback').replace(
+            '`--icinga-password`', '`--icinga-password` or `--icinga-password-file`'
+        ),
         dest='ICINGA_CALLBACK',
         action='store_true',
         default=DEFAULT_ICINGA_CALLBACK,
@@ -192,6 +195,15 @@ def parse_args():
         '--icinga-password',
         help=lib.args.help('--icinga-password'),
         dest='ICINGA_PASSWORD',
+    )
+
+    parser.add_argument(
+        '--icinga-password-file',
+        help='Path to a file holding the password, read from its first line. '
+        'Takes precedence over `--icinga-password`. '
+        'Only available when running without root privileges. '
+        'Keep the file readable only by the monitoring user.',
+        dest='ICINGA_PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -359,6 +371,13 @@ def main():
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
 
+    if args.ICINGA_PASSWORD_FILE is not None:
+        if hasattr(os, 'geteuid') and os.geteuid() == 0:
+            lib.base.cu('--icinga-password-file cannot be used as root.')
+        args.ICINGA_PASSWORD = lib.args.load_secret(
+            args.ICINGA_PASSWORD_FILE, '--icinga-password-file'
+        )
+
     # set default values for append parameters that were not specified
     if args.EXTEND_IGNORE is None:
         args.EXTEND_IGNORE = []
@@ -376,7 +395,7 @@ def main():
         )
     ):
         lib.base.cu(
-            '`--icinga-callback` requires `--icinga-url`, `--icinga-password`, `--icinga-username` and `--icinga-service-name`.'
+            '`--icinga-callback` requires `--icinga-url`, `--icinga-password` or `--icinga-password-file`, `--icinga-username` and `--icinga-service-name`.'
         )
 
     # compile ignore patterns (one coe per item so we get a per-pattern error message),

@@ -12,7 +12,7 @@ Reports garbage collector activity from a WildFly/JBoss AS server via its HTTP-J
 **Data Collection:**
 
 * Queries the WildFly management API at `/core-service/platform-mbean/type/garbage-collector` using the `read-resource` operation with runtime data
-* Authenticates via HTTP Digest Auth (`--username`, `--password`)
+* Authenticates via HTTP Digest Auth (`--username`, `--password-file` or `--password`)
 
 
 ## Fact Sheet
@@ -22,7 +22,7 @@ Reports garbage collector activity from a WildFly/JBoss AS server via its HTTP-J
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/wildfly-gc-status> |
 | Nagios/Icinga Check Name              | `check_wildfly_gc_status` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--username` and `--password` are required) |
+| Can be called without parameters      | No (`--username` and (`--password` or `--password-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Uses State File                       | `$TEMP/linuxfabrik-monitoring-plugins-wildfly-gc-status.db` |
@@ -34,8 +34,9 @@ Reports garbage collector activity from a WildFly/JBoss AS server via its HTTP-J
 usage: wildfly-gc-status [-h] [-V] [--always-ok] [--insecure]
                          [--instance INSTANCE] [--mode {standalone,domain}]
                          [--no-perfdata] [--no-proxy] [--node NODE]
-                         -p PASSWORD [--proxy PROXY] [--timeout TIMEOUT]
-                         [--url URL] --username USERNAME
+                         [-p PASSWORD] [--password-file PASSWORD_FILE]
+                         [--proxy PROXY] [--timeout TIMEOUT] [--url URL]
+                         --username USERNAME
 
 Reports garbage collector activity from a WildFly/JBoss AS server via its HTTP
 management API, reporting the collection rate and the share of wall-clock time
@@ -61,6 +62,14 @@ options:
   --node NODE           WildFly node (host) when running in domain mode.
   -p, --password PASSWORD
                         WildFly management API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

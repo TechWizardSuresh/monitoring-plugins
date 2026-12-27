@@ -29,6 +29,9 @@
                 "--token": {
                     "value": "$nodebb_cache_token$"
                 },
+                "--token-file": {
+                    "value": "$nodebb_cache_token_file$"
+                },
                 "--url": {
                     "value": "$nodebb_cache_url$"
                 },
@@ -81,7 +84,7 @@
                 },
                 {
                     "datafield_id": 9,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -91,6 +94,11 @@
                 },
                 {
                     "datafield_id": 11,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 12,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -278,6 +286,17 @@
             "uuid": "dff46a9b-28f4-47c2-b1f9-bf8144981011"
         },
         "10": {
+            "varname": "nodebb_cache_token_file",
+            "caption": "Nodebb Cache: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "f35a2541-8d94-40a3-b6de-2e298d73aa36"
+        },
+        "11": {
             "varname": "nodebb_cache_url",
             "caption": "Nodebb Cache: URL",
             "description": "NodeBB API URL.",
@@ -288,7 +307,7 @@
             },
             "uuid": "c21347f8-e13b-4c37-bbba-577521986a2d"
         },
-        "11": {
+        "12": {
             "varname": "nodebb_cache_warning",
             "caption": "Nodebb Cache: Warning",
             "description": "WARN threshold in percent.",

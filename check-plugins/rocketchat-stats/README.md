@@ -23,7 +23,7 @@ Monitors Rocket.Chat server statistics via the API, including total users, activ
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/rocketchat-stats> |
 | Nagios/Icinga Check Name              | `check_rocketchat_stats` |
 | Check Interval Recommendation         | Every 15 minutes |
-| Can be called without parameters      | No (`--username` and `--password` are required) |
+| Can be called without parameters      | No (`--username` and (`--password` or `--password-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Requirements                          | Requires a user with strong password and `view-statistics` permission (only). |
@@ -33,7 +33,8 @@ Monitors Rocket.Chat server statistics via the API, including total users, activ
 
 ```text
 usage: rocketchat-stats [-h] [-V] [--always-ok] [--insecure] [--no-perfdata]
-                        [--no-proxy] -p PASSWORD [--proxy PROXY]
+                        [--no-proxy] [-p PASSWORD]
+                        [--password-file PASSWORD_FILE] [--proxy PROXY]
                         [--timeout TIMEOUT] [--url URL] --username USERNAME
 
 Monitors Rocket.Chat server statistics via the API, including total users,
@@ -55,6 +56,14 @@ options:
                         names. Overrides `--proxy`.
   -p, --password PASSWORD
                         Rocket.Chat API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

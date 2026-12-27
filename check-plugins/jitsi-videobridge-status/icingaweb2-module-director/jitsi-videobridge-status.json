@@ -17,6 +17,9 @@
                 "--password": {
                     "value": "$jitsi_videobridge_status_password$"
                 },
+                "--password-file": {
+                    "value": "$jitsi_videobridge_status_password_file$"
+                },
                 "--proxy": {
                     "value": "$jitsi_videobridge_status_proxy$"
                 },
@@ -83,6 +86,11 @@
                 },
                 {
                     "datafield_id": 10,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 11,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -222,6 +230,17 @@
             "uuid": "d544dc09-fa92-40b5-88a6-29a378686638"
         },
         "6": {
+            "varname": "jitsi_videobridge_status_password_file",
+            "caption": "Jitsi Videobridge Status: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "de4323cf-adb3-4d70-8134-75e16dbc60a1"
+        },
+        "7": {
             "varname": "jitsi_videobridge_status_proxy",
             "caption": "Jitsi Videobridge Status: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -232,7 +251,7 @@
             },
             "uuid": "e0715deb-8dd9-49f5-820c-3dc18cf3580c"
         },
-        "7": {
+        "8": {
             "varname": "jitsi_videobridge_status_severity",
             "caption": "Jitsi Videobridge Status: Severity",
             "description": "Severity for alerting.",
@@ -245,7 +264,7 @@
             },
             "uuid": "cdec4500-5e26-4783-b252-00405ab5757d"
         },
-        "8": {
+        "9": {
             "varname": "jitsi_videobridge_status_timeout",
             "caption": "Jitsi Videobridge Status: Timeout",
             "description": "Network timeout in seconds.",
@@ -256,7 +275,7 @@
             },
             "uuid": "2ae466f1-459b-41a7-aa59-45f6d2c4a64e"
         },
-        "9": {
+        "10": {
             "varname": "jitsi_videobridge_status_url",
             "caption": "Jitsi Videobridge Status: URL",
             "description": "Jitsi API URL.",
@@ -267,7 +286,7 @@
             },
             "uuid": "81804793-5ca4-4edd-92c2-222b5e5c6c48"
         },
-        "10": {
+        "11": {
             "varname": "jitsi_videobridge_status_username",
             "caption": "Jitsi Videobridge Status: Username",
             "description": "Jitsi API username.",

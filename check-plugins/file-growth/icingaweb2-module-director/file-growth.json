@@ -26,6 +26,9 @@
                 "--password": {
                     "value": "$file_growth_password$"
                 },
+                "--password-file": {
+                    "value": "$file_growth_password_file$"
+                },
                 "--pattern": {
                     "value": "$file_growth_pattern$"
                 },
@@ -117,6 +120,11 @@
                     "datafield_id": 14,
                     "is_required": "n",
                     "var_filter": null
+                },
+                {
+                    "datafield_id": 15,
+                    "is_required": "n",
+                    "var_filter": null
                 }
             ],
             "imports": [],
@@ -155,6 +163,9 @@
                 "--password": {
                     "value": "$file_growth_windows_password$"
                 },
+                "--password-file": {
+                    "value": "$file_growth_windows_password_file$"
+                },
                 "--pattern": {
                     "value": "$file_growth_windows_pattern$"
                 },
@@ -177,11 +188,6 @@
             "command": "C:\\Program Files\\icinga2\\sbin\\linuxfabrik\\file-growth.exe",
             "disabled": false,
             "fields": [
-                {
-                    "datafield_id": 15,
-                    "is_required": "n",
-                    "var_filter": null
-                },
                 {
                     "datafield_id": 16,
                     "is_required": "n",
@@ -244,6 +250,16 @@
                 },
                 {
                     "datafield_id": 28,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 29,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 30,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -503,6 +519,17 @@
             "uuid": "e4f2a8e9-eceb-4870-aad5-61af60ddfa85"
         },
         "9": {
+            "varname": "file_growth_password_file",
+            "caption": "File Growth: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "2f19d7db-127f-45eb-a687-6b2d293d97ce"
+        },
+        "10": {
             "varname": "file_growth_pattern",
             "caption": "File Growth: Pattern",
             "description": "Search string to match against SMB directory or file names. Use `*` as a wildcard for multiple characters and `?` for a single character. Does not support regex patterns.",
@@ -513,7 +540,7 @@
             },
             "uuid": "9c8997a6-cfcd-4f21-9964-82dfcec4e29f"
         },
-        "10": {
+        "11": {
             "varname": "file_growth_perfdata_mode",
             "caption": "File Growth: Perfdata Mode",
             "description": "Aggregation mode for performance data across matched files.",
@@ -526,7 +553,7 @@
             },
             "uuid": "fb1e1edf-d966-413b-852c-c6267ccd1dd1"
         },
-        "11": {
+        "12": {
             "varname": "file_growth_timeout",
             "caption": "File Growth: Timeout",
             "description": "Network timeout in seconds.",
@@ -537,7 +564,7 @@
             },
             "uuid": "7329be17-6615-4aa8-94b4-95366c4c5479"
         },
-        "12": {
+        "13": {
             "varname": "file_growth_url",
             "caption": "File Growth: URL",
             "description": "URL of the file to check, starting with `smb://`. Mutually exclusive with `--filename`. Example: `--url=smb://server/share/path`.",
@@ -548,7 +575,7 @@
             },
             "uuid": "b9f54114-aefd-4e44-9d90-4d89182b0054"
         },
-        "13": {
+        "14": {
             "varname": "file_growth_username",
             "caption": "File Growth: Username",
             "description": "Username for SMB authentication.",
@@ -559,7 +586,7 @@
             },
             "uuid": "603252b2-efb7-4673-bb09-32abaee8e5ba"
         },
-        "14": {
+        "15": {
             "varname": "file_growth_warning",
             "caption": "File Growth: Warning",
             "description": "WARN threshold for the rate of change per second, in human-readable format (base is always 1024; valid qualifiers are B, KiB, MiB, GiB etc., see UNITS.md; a value without a qualifier is a number of bytes). A negative bound catches a file that is shrinking. Supports Nagios ranges.",
@@ -570,7 +597,7 @@
             },
             "uuid": "9318def1-78cc-45f2-acdf-d3e67b42a3f7"
         },
-        "15": {
+        "16": {
             "varname": "file_growth_windows_always_ok",
             "caption": "File Growth: Always OK?",
             "description": "Always returns OK.",
@@ -579,7 +606,7 @@
             "settings": {},
             "uuid": "9c6aace7-f4a9-435c-8e81-ac80119f2a0a"
         },
-        "16": {
+        "17": {
             "varname": "file_growth_windows_brief",
             "caption": "File Growth: Brief?",
             "description": "Hide the rows that are within the thresholds and show only those in a WARN or CRIT state. Perfdata and alerting are unaffected: every item still emits performance data and still drives the overall check state, so this is safe to leave on.",
@@ -588,7 +615,7 @@
             "settings": {},
             "uuid": "09709a10-306c-463b-b3d2-d6f7a04621a9"
         },
-        "17": {
+        "18": {
             "varname": "file_growth_windows_count",
             "caption": "File Growth: Count",
             "description": "Number of consecutive checks the threshold must be exceeded before alerting.",
@@ -599,7 +626,7 @@
             },
             "uuid": "4399112a-d6c6-48d3-84a8-ce2ee917aa44"
         },
-        "18": {
+        "19": {
             "varname": "file_growth_windows_critical",
             "caption": "File Growth: Critical",
             "description": "CRIT threshold for the rate of change per second, in human-readable format (base is always 1024; valid qualifiers are B, KiB, MiB, GiB etc., see UNITS.md; a value without a qualifier is a number of bytes). A negative bound catches a file that is shrinking. Supports Nagios ranges.",
@@ -610,7 +637,7 @@
             },
             "uuid": "323ecf99-8de4-46f3-8e9a-7132792691ce"
         },
-        "19": {
+        "20": {
             "varname": "file_growth_windows_filename",
             "caption": "File Growth: Filename",
             "description": "Path of the file to check. Supports glob patterns according to https://docs.python.org/3/library/glob.html. Recursive globs can cause high memory usage. Mutually exclusive with `-u` / `--url`. Example: `--filename=/tmp/*.log`.",
@@ -621,7 +648,7 @@
             },
             "uuid": "eb71e100-f446-4b5c-9dbb-392b71c94bee"
         },
-        "20": {
+        "21": {
             "varname": "file_growth_windows_lengthy",
             "caption": "File Growth: Lengthy?",
             "description": "Extended reporting.",
@@ -630,7 +657,7 @@
             "settings": {},
             "uuid": "1d0eb107-c8bc-4b83-b193-f4907da24e67"
         },
-        "21": {
+        "22": {
             "varname": "file_growth_windows_no_perfdata",
             "caption": "File Growth: No Perfdata?",
             "description": "Suppress the performance data section from the output. The status message and the exit code are unaffected, so alerting keeps working while trending data is dropped.",
@@ -639,7 +666,7 @@
             "settings": {},
             "uuid": "dfac6050-7fbf-47b3-93b0-ec5a39224606"
         },
-        "22": {
+        "23": {
             "varname": "file_growth_windows_password",
             "caption": "File Growth: Password",
             "description": "Password for SMB authentication.",
@@ -650,7 +677,18 @@
             },
             "uuid": "cad41dd7-8599-4217-a841-d968ae03f0c4"
         },
-        "23": {
+        "24": {
+            "varname": "file_growth_windows_password_file",
+            "caption": "File Growth: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "cc28ca43-040f-4bc3-a6e0-9c61f8e521a5"
+        },
+        "25": {
             "varname": "file_growth_windows_pattern",
             "caption": "File Growth: Pattern",
             "description": "Search string to match against SMB directory or file names. Use `*` as a wildcard for multiple characters and `?` for a single character. Does not support regex patterns.",
@@ -661,7 +699,7 @@
             },
             "uuid": "2b174039-dbee-4016-b22a-8d49eb801d38"
         },
-        "24": {
+        "26": {
             "varname": "file_growth_windows_perfdata_mode",
             "caption": "File Growth: Perfdata Mode",
             "description": "Aggregation mode for performance data across matched files.",
@@ -674,7 +712,7 @@
             },
             "uuid": "673df0f5-901a-4e92-8fdd-9fcc2b7532f0"
         },
-        "25": {
+        "27": {
             "varname": "file_growth_windows_timeout",
             "caption": "File Growth: Timeout",
             "description": "Network timeout in seconds.",
@@ -685,7 +723,7 @@
             },
             "uuid": "0a56f2ef-36b2-454b-9fba-5417a9625d63"
         },
-        "26": {
+        "28": {
             "varname": "file_growth_windows_url",
             "caption": "File Growth: URL",
             "description": "URL of the file to check, starting with `smb://`. Mutually exclusive with `--filename`. Example: `--url=smb://server/share/path`.",
@@ -696,7 +734,7 @@
             },
             "uuid": "039404f4-3577-4d87-8c26-71e6e51b677f"
         },
-        "27": {
+        "29": {
             "varname": "file_growth_windows_username",
             "caption": "File Growth: Username",
             "description": "Username for SMB authentication.",
@@ -707,7 +745,7 @@
             },
             "uuid": "463ec364-2d42-46f1-b06b-46eb103df065"
         },
-        "28": {
+        "30": {
             "varname": "file_growth_windows_warning",
             "caption": "File Growth: Warning",
             "description": "WARN threshold for the rate of change per second, in human-readable format (base is always 1024; valid qualifiers are B, KiB, MiB, GiB etc., see UNITS.md; a value without a qualifier is a number of bytes). A negative bound catches a file that is shrinking. Supports Nagios ranges.",

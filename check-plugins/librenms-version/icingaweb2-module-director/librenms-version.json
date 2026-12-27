@@ -23,6 +23,9 @@
                 "--token": {
                     "value": "$librenms_version_token$"
                 },
+                "--token-file": {
+                    "value": "$librenms_version_token_file$"
+                },
                 "--url": {
                     "value": "$librenms_version_url$"
                 }
@@ -62,11 +65,16 @@
                 },
                 {
                     "datafield_id": 7,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 8,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 9,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -206,6 +214,17 @@
             "uuid": "4f881903-2711-4948-985f-f6c196c4869b"
         },
         "8": {
+            "varname": "librenms_version_token_file",
+            "caption": "LibreNMS Version: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "a025f032-d59b-4c98-a4dd-30027794f17d"
+        },
+        "9": {
             "varname": "librenms_version_url",
             "caption": "LibreNMS Version: URL",
             "description": "LibreNMS API URL.",

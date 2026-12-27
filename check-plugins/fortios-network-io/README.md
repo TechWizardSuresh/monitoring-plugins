@@ -24,7 +24,7 @@ Monitors network I/O and link states on all interfaces of FortiGate appliances r
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/fortios-network-io> |
 | Nagios/Icinga Check Name              | `check_fortios_network_io` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--hostname` and `--password` are required) |
+| Can be called without parameters      | No (`--hostname` and (`--password` or `--password-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Handles Periods                       | Yes (values are averaged over `--count` measurements, default 5) |
@@ -34,9 +34,10 @@ Monitors network I/O and link states on all interfaces of FortiGate appliances r
 ## Help
 
 ```text
-usage: fortios-network-io [-h] [-V] [--always-ok] [--count COUNT] [-c CRIT]
-                          -H HOSTNAME [--insecure] [--no-perfdata]
-                          [--no-proxy] --password PASSWORD [--proxy PROXY]
+usage: fortios-network-io [-h] [-V] [--always-ok] [--count COUNT] [-c CRIT] -H
+                          HOSTNAME [--insecure] [--no-perfdata] [--no-proxy]
+                          [--password PASSWORD]
+                          [--password-file PASSWORD_FILE] [--proxy PROXY]
                           [--timeout TIMEOUT] [-w WARN]
 
 Monitors network I/O and link states on all interfaces of FortiGate appliances
@@ -66,6 +67,14 @@ options:
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   FortiOS REST API single-use access token.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

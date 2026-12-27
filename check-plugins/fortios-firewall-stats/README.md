@@ -25,7 +25,7 @@ Summarizes traffic statistics for all IPv4 and IPv6 firewall policies on FortiGa
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/fortios-firewall-stats> |
 | Nagios/Icinga Check Name              | `check_fortios_firewall_stats` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--hostname` and `--password` are required) |
+| Can be called without parameters      | No (`--hostname` and (`--password` or `--password-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 
@@ -34,8 +34,10 @@ Summarizes traffic statistics for all IPv4 and IPv6 firewall policies on FortiGa
 
 ```text
 usage: fortios-firewall-stats [-h] [-V] [--always-ok] -H HOSTNAME [--insecure]
-                              [--no-perfdata] [--no-proxy] --password PASSWORD
-                              [--proxy PROXY] [--timeout TIMEOUT]
+                              [--no-perfdata] [--no-proxy]
+                              [--password PASSWORD]
+                              [--password-file PASSWORD_FILE] [--proxy PROXY]
+                              [--timeout TIMEOUT]
 
 Summarizes traffic statistics for all IPv4 and IPv6 firewall policies on
 FortiGate appliances running FortiOS via the REST API. Reports byte and packet
@@ -59,6 +61,14 @@ options:
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   FortiOS REST API single-use access token.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

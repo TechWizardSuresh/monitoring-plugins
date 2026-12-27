@@ -5,7 +5,7 @@
 
 Monitors an Uninterruptible Power Supply (UPS) managed by [Network UPS Tools](https://networkupstools.org) (NUT). Talks to the upsd daemon over TCP and reports battery charge, remaining runtime, load, input/output voltage, real power, temperature and the aggregated `ups.status` flags.
 
-The NUT daemon abstracts the underlying connection to the UPS (USB, serial, SNMP, ...). The plugin therefore works for any UPS that NUT supports without needing to know the wire protocol of the UPS itself. Optional NUT authentication via `--username` and `--password` for setups that protect their upsd. The status-flag mapping reserves CRIT for situations that warrant an immediate human reaction (battery on the verge of empty, forced shutdown); everything else is WARN. See "States" below.
+The NUT daemon abstracts the underlying connection to the UPS (USB, serial, SNMP, ...). The plugin therefore works for any UPS that NUT supports without needing to know the wire protocol of the UPS itself. Optional NUT authentication via `--username` and `--password-file` or `--password` for setups that protect their upsd. The status-flag mapping reserves CRIT for situations that warrant an immediate human reaction (battery on the verge of empty, forced shutdown); everything else is WARN. See "States" below.
 
 Highlights:
 
@@ -49,7 +49,8 @@ usage: ups-nut [-h] [-V] [--always-ok] [--critical-charge CRITICAL_CHARGE]
                [--critical-runtime CRITICAL_RUNTIME]
                [--critical-temperature CRITICAL_TEMPERATURE] [--device DEVICE]
                [-H HOSTNAME] [--lengthy] [--no-perfdata] [--password PASSWORD]
-               [--port PORT] [--timeout TIMEOUT] [--username USERNAME]
+               [--password-file PASSWORD_FILE] [--port PORT]
+               [--timeout TIMEOUT] [--username USERNAME]
                [--warning-charge WARNING_CHARGE] [--warning-load WARNING_LOAD]
                [--warning-runtime WARNING_RUNTIME]
                [--warning-temperature WARNING_TEMPERATURE]
@@ -65,8 +66,8 @@ abstracts the underlying connection to the UPS (USB, serial, SNMP), so the
 same plugin works for any UPS that NUT supports. Without --device the plugin
 queries upsd and picks the only configured UPS; on a multi-UPS host it picks
 the first entry and surfaces the choice in the plugin output. Optional NUT
-authentication via --username and --password. Supports extended reporting via
---lengthy.
+authentication via --username and either --password-file or --password.
+Supports extended reporting via --lengthy.
 
 options:
   -h, --help            show this help message and exit
@@ -108,6 +109,14 @@ options:
                         so alerting keeps working while trending data is
                         dropped.
   --password PASSWORD   Password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --port PORT           Port number. Default: 3493
   --timeout TIMEOUT     Network timeout in seconds. Default: 3 (seconds)
   --username USERNAME   Username.

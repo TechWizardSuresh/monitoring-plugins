@@ -26,7 +26,7 @@ import lib.url
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026122101'
+__version__ = '2026122701'
 
 DESCRIPTION = """Detects fast-flapping Icinga services by counting state changes per service within a
 configurable lookback interval. Queries the Icinga DB event history and alerts when
@@ -112,6 +112,12 @@ def parse_args():
         '--password',
         help='Icinga Web 2 password. Takes precedence over the value in `--pwfile`.',
         dest='PASSWORD',
+    )
+
+    parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -247,7 +253,7 @@ def check_credentials(args, pwfile_read):
         return
     if not args.PWFILE:
         lib.base.cu(
-            'The three parameters `--url`, `--username` and `--password` are required. '
+            'Provide `--url`, `--username` and either `--password` or `--password-file`. '
             'Alternatively, you can provide a password file for Icinga Web 2 to read '
             'the "url", "user" or "password" from, using `--pwfile`.'
         )
@@ -256,12 +262,12 @@ def check_credentials(args, pwfile_read):
         msg += (
             f' `{args.PWFILE}` does not exist or is not readable by the account'
             ' running this plugin. Create it, or pass `--url`, `--username` and'
-            ' `--password`.'
+            ' `--password` or `--password-file`.'
         )
     else:
         msg += (
             f' Add the missing ones to `{args.PWFILE}`, or pass them with `--url`,'
-            ' `--username` and `--password`.'
+            ' `--username` and `--password` or `--password-file`.'
         )
     lib.base.cu(msg)
 
@@ -313,6 +319,9 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
 
     if args.LOOKBACK < 1:
         lib.base.cu('--lookback must be at least 1 second.')

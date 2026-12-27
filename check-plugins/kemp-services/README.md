@@ -23,7 +23,7 @@ Monitors virtual services on a KEMP LoadMaster appliance via its REST API and al
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/kemp-services> |
 | Nagios/Icinga Check Name              | `check_kemp_services` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--hostname`, `--username`, and `--password` are required) |
+| Can be called without parameters      | No (`--hostname`, `--username`, and (`--password` or `--password-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 
@@ -33,8 +33,9 @@ Monitors virtual services on a KEMP LoadMaster appliance via its REST API and al
 ```text
 usage: kemp-services [-h] [-V] [--always-ok] [--filter FILTER] -H HOSTNAME
                      [--insecure] [--no-perfdata] [--no-proxy]
-                     --password PASSWORD [--port PORT] [--proxy PROXY]
-                     [--severity {warn,crit}] [--timeout TIMEOUT] -u USERNAME
+                     [--password PASSWORD] [--password-file PASSWORD_FILE]
+                     [--port PORT] [--proxy PROXY] [--severity {warn,crit}]
+                     [--timeout TIMEOUT] -u USERNAME
 
 Monitors virtual services on a KEMP LoadMaster appliance via its REST API.
 Alerts when any virtual service or its real servers are in a non-operational
@@ -58,6 +59,14 @@ options:
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   KEMP REST API password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --port PORT           KEMP LoadMaster appliance port. Default: 443
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the

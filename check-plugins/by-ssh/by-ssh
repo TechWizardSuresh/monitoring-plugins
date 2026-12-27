@@ -11,6 +11,7 @@
 """See the check's README for more details."""
 
 import argparse
+import os
 import re
 import sys
 
@@ -23,7 +24,7 @@ import lib.txt
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026102402'
+__version__ = '2026122701'
 
 DESCRIPTION = """Executes a command on a remote host via SSH and evaluates the result. Returns
 STDOUT and, in case of failure, STDERR and the command's exit code. Supports pattern matching
@@ -171,9 +172,16 @@ def parse_args():
         '--password',
         help='SSH: Password authentication. NOT RECOMMENDED. Requires `sshpass`. '
         'If you need to use password-based SSH login, run this plugin only on trusted hosts. '
-        '`ps` will expose the SSH password.',
+        'Passing `--password` exposes it in the process list. '
+        'Falls back to SSHPASS if neither --password-file nor --password is given.',
         dest='PASSWORD',
         default=None,
+    )
+
+    parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
     )
 
     parser.add_argument(
@@ -336,6 +344,11 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
+    elif args.PASSWORD is None:
+        args.PASSWORD = os.environ.get('SSHPASS')
     if args.SEVERITY_CONNTIMEOUT is None:
         timeout_state = STATE_WARN
         args.SEVERITY_CONNTIMEOUT = DEFAULT_SEVERITY_CONNTIMEOUT

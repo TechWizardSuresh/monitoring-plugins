@@ -46,7 +46,7 @@ Monitors the Infomaniak status page for open events and incidents. Alerts when a
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/infomaniak-events> |
 | Nagios/Icinga Check Name              | `check_infomaniak_events` |
 | Check Interval Recommendation         | Every minute |
-| Can be called without parameters      | No (`--token` is required) |
+| Can be called without parameters      | No (`--token` or `--token-file` is required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 
@@ -57,7 +57,8 @@ Monitors the Infomaniak status page for open events and incidents. Alerts when a
 usage: infomaniak-events [-h] [-V] [--always-ok] [--ignore-regex IGNORE_REGEX]
                          [--insecure] [--no-perfdata] [--no-proxy]
                          [--proxy PROXY] [--service SERVICE]
-                         [--timeout TIMEOUT] --token TOKEN
+                         [--timeout TIMEOUT] [--token TOKEN]
+                         [--token-file TOKEN_FILE]
 
 Monitors the Infomaniak status page for open events and incidents. Alerts when
 active events are reported.
@@ -94,6 +95,10 @@ options:
                         swiss_backup --service public_cloud`.
   --timeout TIMEOUT     Network timeout in seconds. Default: 28 (seconds)
   --token TOKEN         Infomaniak API token.
+  --token-file TOKEN_FILE
+                        Path to a file holding the token, read from its first
+                        line. Takes precedence over `--token`. Keep the file
+                        readable only by the monitoring user.
 
 Documentation:
 https://linuxfabrik.github.io/monitoring-plugins/check-plugins/infomaniak-events/

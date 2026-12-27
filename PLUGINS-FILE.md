@@ -70,7 +70,7 @@ Points that apply to every plugin in the group:
 with `--url` instead of `--filename`. The two are mutually exclusive:
 
 ```bash
-./file-size --url=smb://server.example/share/logs --username=monitoring --password=linuxfabrik
+./file-size --url=smb://server.example/share/logs --username=monitoring --password-file=/etc/icinga2/secrets/smb
 ```
 
 * `--pattern` filters the names on the share. It takes `*` and `?` as
@@ -85,10 +85,7 @@ with `--url` instead of `--filename`. The two are mutually exclusive:
 python3 -m pip install PySmbClient smbprotocol
 ```
 
-A password on the command line is visible in `ps auxf` to every user on the
-host. Prefer a service account with read-only access to the share, and set the
-password on the concrete Icinga service object rather than on a template or a
-Service Set, so it is only distributed to the zone that runs the check.
+`--password-file` takes precedence over `--password` and keeps the password out of the process list. Prefer a service account with read-only access to the share, and set the [password file](CREDENTIALS.md) path on the concrete Icinga service object rather than on a template or a Service Set.
 
 
 ## Thresholds and units

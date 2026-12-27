@@ -10,7 +10,7 @@ Fetches an XML document via HTTP(S) and checks for a matching string using XPath
 * Fetches the XML document from the given `--url` via HTTP(S)
 * Evaluates the `--xpath` expression against the parsed XML using lxml
 * Namespace prefix-to-URI mappings can be provided via `--namespace` (repeatable)
-* Supports HTTP Basic Authentication via `--username` and `--password`
+* Supports HTTP Basic Authentication via `--username` and `--password-file` or `--password`
 
 
 ## Fact Sheet
@@ -31,8 +31,8 @@ Fetches an XML document via HTTP(S) and checks for a matching string using XPath
 ```text
 usage: xml [-h] [-V] [--always-ok] [--expect EXPECT] [--insecure]
            [--namespace NAMESPACES] [--no-proxy] [--password PASSWORD]
-           [--proxy PROXY] [--timeout TIMEOUT] --url URL [--username USERNAME]
-           --xpath XPATH
+           [--password-file PASSWORD_FILE] [--proxy PROXY] [--timeout TIMEOUT]
+           --url URL [--username USERNAME] --xpath XPATH
 
 Fetches an XML document via HTTP(S) and checks for a matching string using
 XPath expressions. Supports namespace prefixes and HTTP Basic Authentication.
@@ -48,12 +48,19 @@ options:
                         connections.
   --namespace NAMESPACES
                         Namespace prefix-to-URI mapping for XPath expressions.
-                        Can be specified multiple times. Example: `--
-                        namespace="prefix1:https://schemas.xmlsoap.org/prefix1
-                        /"`.
+                        Can be specified multiple times. Example: `--namespace
+                        ="prefix1:https://schemas.xmlsoap.org/prefix1/"`.
   --no-proxy            Do not use a proxy, not even one the environment
                         names. Overrides `--proxy`.
   --password PASSWORD   HTTP Basic Auth password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

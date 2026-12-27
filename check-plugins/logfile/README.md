@@ -10,7 +10,7 @@ Scans a logfile for matching patterns or regular expressions and alerts based on
 * Requires root or sudo to access most system logfiles
 * On Linux, `--filename` is confined to `/var/log`. The check runs as root via sudo, so it refuses a path that resolves outside the system log directory, which stops it from being turned into an arbitrary root file read. To monitor a log stored elsewhere, bind-mount that location under `/var/log` (a symlink is rejected); see the [Troubleshooting section](https://github.com/Linuxfabrik/monitoring-plugins#troubleshooting). On Windows, where the check runs as the account of the monitoring agent's service and there is no sudo, it reads any path.
 * At least one `--warning-pattern`, `--warning-regex`, `--critical-pattern`, or `--critical-regex` must be specified
-* When using `--icinga-callback`, the parameters `--icinga-url`, `--icinga-password`, `--icinga-username`, and `--icinga-service-name` are all required. Create an Icinga API user like so:
+* When using `--icinga-callback`, the parameters `--icinga-url`, `--icinga-password` or `--icinga-password-file`, `--icinga-username`, and `--icinga-service-name` are all required. Create an Icinga API user like so:
 
 ```text
 object ApiUser "linuxfabrik-check-logfile" {
@@ -56,6 +56,7 @@ usage: logfile [-h] [-V] [--after-context AFTER_CONTEXT]
                [--critical-pattern CRIT_PATTERN] [--critical-regex CRIT_REGEX]
                --filename FILENAME [--icinga-callback]
                [--icinga-password ICINGA_PASSWORD]
+               [--icinga-password-file ICINGA_PASSWORD_FILE]
                [--icinga-service-name ICINGA_SERVICE_NAME]
                [--icinga-url ICINGA_URL] [--icinga-username ICINGA_USERNAME]
                [--ignore IGNORE] [--insecure] [--match MATCH] [--no-insecure]
@@ -130,9 +131,15 @@ options:
                         reports is remembered as already handled, so it no
                         longer raises an alert on the following runs. Requires
                         `--icinga-url`, `--icinga-username`, `--icinga-
-                        password` and `--icinga-service-name`.
+                        password` or `--icinga-password-file` and `--icinga-
+                        service-name`.
   --icinga-password ICINGA_PASSWORD
                         Monitoring server API password.
+  --icinga-password-file ICINGA_PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Takes precedence over `--icinga-password`.
+                        Only available when running without root privileges.
+                        Keep the file readable only by the monitoring user.
   --icinga-service-name ICINGA_SERVICE_NAME
                         Unique name of the service running this check, as the
                         monitoring server knows it. Take it from the `__name`

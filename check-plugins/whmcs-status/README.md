@@ -52,8 +52,8 @@ Note the api_identifier and the api_secret. You will need both to configure this
 **Data Collection:**
 
 * Queries the WHMCS API at `<url>/includes/api.php` using the `GetHealthStatus` action
-* Authenticates via WHMCS API identifier and secret (`--identifier`, `--secret`)
-* Supports optional HTTP Basic Authentication (`--username`, `--password`)
+* Authenticates via WHMCS API identifier and secret (`--identifier`, `--secret-file` or `--secret`)
+* Supports optional HTTP Basic Authentication (`--username`, `--password-file` or `--password`)
 * Reports every check WHMCS grades above a notice, so an installation with nothing to report prints a single line
 
 
@@ -64,7 +64,7 @@ Note the api_identifier and the api_secret. You will need both to configure this
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/whmcs-status> |
 | Nagios/Icinga Check Name              | `check_whmcs_status` |
 | Check Interval Recommendation         | Every 15 minutes |
-| Can be called without parameters      | No (`--identifier`, `--secret` and `--url` are required) |
+| Can be called without parameters      | No (`--identifier`, (`--secret` or `--secret-file`) and `--url` are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 
@@ -74,8 +74,9 @@ Note the api_identifier and the api_secret. You will need both to configure this
 ```text
 usage: whmcs-status [-h] [-V] [--always-ok] --identifier IDENTIFIER
                     [--insecure] [--no-perfdata] [--no-proxy] [-p PASSWORD]
-                    [--proxy PROXY] --secret SECRET [--timeout TIMEOUT]
-                    --url URL [--username USERNAME]
+                    [--password-file PASSWORD_FILE] [--proxy PROXY]
+                    [--secret SECRET] [--secret-file SECRET_FILE]
+                    [--timeout TIMEOUT] --url URL [--username USERNAME]
 
 Monitors the health status of a WHMCS installation via its system status API,
 which reports on the WHMCS version, the PHP and database environment, cron
@@ -98,6 +99,14 @@ options:
                         names. Overrides `--proxy`.
   -p, --password PASSWORD
                         HTTP Basic Auth password.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,
@@ -109,6 +118,10 @@ options:
                         visible to every user on the host. Example:
                         `--proxy=http://proxy.example.com:3128`.
   --secret SECRET       WHMCS API secret.
+  --secret-file SECRET_FILE
+                        Path to a file holding the API secret, read from its
+                        first line. Takes precedence over `--secret`. Keep the
+                        file readable only by the monitoring user.
   --timeout TIMEOUT     Network timeout in seconds. Default: 3 (seconds)
   --url URL             Base URL of the WHMCS installation, without the
                         trailing `/includes/api.php`. Example:

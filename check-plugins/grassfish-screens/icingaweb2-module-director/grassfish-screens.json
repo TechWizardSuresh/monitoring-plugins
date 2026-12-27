@@ -60,6 +60,9 @@
                 "--token": {
                     "value": "$grassfish_screens_token$"
                 },
+                "--token-file": {
+                    "value": "$grassfish_screens_token_file$"
+                },
                 "--transfer-status": {
                     "value": "$grassfish_screens_transfer_status$",
                     "repeat_key": true
@@ -161,7 +164,7 @@
                 },
                 {
                     "datafield_id": 18,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -176,6 +179,11 @@
                 },
                 {
                     "datafield_id": 21,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 22,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -591,6 +599,17 @@
             "uuid": "37756086-2130-461e-ace2-303b6ea27a10"
         },
         "19": {
+            "varname": "grassfish_screens_token_file",
+            "caption": "Grassfish Screens: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "ac63af41-1e1c-4848-8e4d-a8892d036777"
+        },
+        "20": {
             "varname": "grassfish_screens_transfer_status",
             "caption": "Grassfish Screens: Transfer Status",
             "description": "Filter by data transfer status. Can be specified multiple times.",
@@ -603,7 +622,7 @@
             },
             "uuid": "cbf1b57c-dc1a-41c3-abdc-46824ff03893"
         },
-        "20": {
+        "21": {
             "varname": "grassfish_screens_url",
             "caption": "Grassfish Screens: URL",
             "description": "Grassfish API URL.",
@@ -614,7 +633,7 @@
             },
             "uuid": "07176eb5-326f-4ce7-a2be-006571732745"
         },
-        "21": {
+        "22": {
             "varname": "grassfish_screens_warning",
             "caption": "Grassfish Screens: Warning",
             "description": "WARN threshold for last screen update in hours (screen considered off above this value).",

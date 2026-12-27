@@ -7,7 +7,7 @@ Retrieves common analytics values from a Matomo instance, including visits, uniq
 
 **Important Notes:**
 
-* Provide the Matomo `token_auth` via `--password`. This token is as secret as your login and password. To view or regenerate it, go to Personal > Security > Auth Tokens in the Matomo UI
+* Provide the Matomo `token_auth` via `--password-file` or `--password`. This token is as secret as your login and password. To view or regenerate it, go to Personal > Security > Auth Tokens in the Matomo UI
 * See the [Matomo Reporting API documentation](https://developer.matomo.org/api-reference/reporting-api) for details on available metrics, periods, and date formats
 
 **Data Collection:**
@@ -35,8 +35,8 @@ Retrieves common analytics values from a Matomo instance, including visits, uniq
 usage: matomo-reporting [-h] [-V] [--always-ok] [--date DATE]
                         [--idsite IDSITE] [--insecure] [--metric METRIC]
                         [--no-perfdata] [--no-proxy] [--password PASSWORD]
-                        [--period PERIOD] [--proxy PROXY] [--timeout TIMEOUT]
-                        [-u URL]
+                        [--password-file PASSWORD_FILE] [--period PERIOD]
+                        [--proxy PROXY] [--timeout TIMEOUT] [-u URL]
 
 Retrieves common analytics values from a Matomo instance, including visits,
 unique visitors, bounce rate, and actions. Supports one or multiple websites
@@ -44,39 +44,49 @@ and any date range or period. Alerts when a metric named by `--metric` falls
 outside its range; without one, the figures are reported and never alert.
 
 options:
-  -h, --help           show this help message and exit
-  -V, --version        show program's version number and exit
-  --always-ok          Always returns OK.
-  --date DATE          Matomo REST API date parameter. Example: `last10` or
-                       `today`. Default: today
-  --idsite IDSITE      Matomo REST API idSite parameter. Example: `1`, `1,4,5`
-                       or `all`. Default: 1
-  --insecure           This option explicitly allows insecure SSL connections.
-  --metric METRIC      Filter the output and optionally check against
-                       thresholds or ranges. Format:
-                       `metric_name[,warn_range][,crit_range]`. Can be
-                       specified multiple times. Example: `--metric
-                       nb_visits,100:,50:`. Default: None
-  --no-perfdata        Suppress the performance data section from the output.
-                       The status message and the exit code are unaffected, so
-                       alerting keeps working while trending data is dropped.
-  --no-proxy           Do not use a proxy, not even one the environment names.
-                       Overrides `--proxy`.
-  --password PASSWORD  Matomo REST API access token. Default: anonymous
-  --period PERIOD      Matomo REST API period parameter. Example: `range` or
-                       `day`. Default: day
-  --proxy PROXY        Proxy to reach the target through. The scheme defaults
-                       to `http` when omitted. Overrides the proxy the
-                       environment names (`http_proxy`, `https_proxy`,
-                       `all_proxy`) together with the exceptions it lists in
-                       `no_proxy`, and is itself overridden by `--no-proxy`.
-                       Without either parameter the environment applies.
-                       Credentials belong into the environment variable rather
-                       than here, because a command-line argument is visible
-                       to every user on the host. Example:
-                       `--proxy=http://proxy.example.com:3128`.
-  --timeout TIMEOUT    Network timeout in seconds. Default: 3 (seconds)
-  -u, --url URL        Matomo URL. Default: https://demo.matomo.org
+  -h, --help            show this help message and exit
+  -V, --version         show program's version number and exit
+  --always-ok           Always returns OK.
+  --date DATE           Matomo REST API date parameter. Example: `last10` or
+                        `today`. Default: today
+  --idsite IDSITE       Matomo REST API idSite parameter. Example: `1`,
+                        `1,4,5` or `all`. Default: 1
+  --insecure            This option explicitly allows insecure SSL
+                        connections.
+  --metric METRIC       Filter the output and optionally check against
+                        thresholds or ranges. Format:
+                        `metric_name[,warn_range][,crit_range]`. Can be
+                        specified multiple times. Example: `--metric
+                        nb_visits,100:,50:`. Default: None
+  --no-perfdata         Suppress the performance data section from the output.
+                        The status message and the exit code are unaffected,
+                        so alerting keeps working while trending data is
+                        dropped.
+  --no-proxy            Do not use a proxy, not even one the environment
+                        names. Overrides `--proxy`.
+  --password PASSWORD   Matomo REST API access token. Default: anonymous
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
+  --period PERIOD       Matomo REST API period parameter. Example: `range` or
+                        `day`. Default: day
+  --proxy PROXY         Proxy to reach the target through. The scheme defaults
+                        to `http` when omitted. Overrides the proxy the
+                        environment names (`http_proxy`, `https_proxy`,
+                        `all_proxy`) together with the exceptions it lists in
+                        `no_proxy`, and is itself overridden by `--no-proxy`.
+                        Without either parameter the environment applies.
+                        Credentials belong into the environment variable
+                        rather than here, because a command-line argument is
+                        visible to every user on the host. Example:
+                        `--proxy=http://proxy.example.com:3128`.
+  --timeout TIMEOUT     Network timeout in seconds. Default: 3 (seconds)
+  -u, --url URL         Matomo URL. Default: https://demo.matomo.org
 
 Documentation:
 https://linuxfabrik.github.io/monitoring-plugins/check-plugins/matomo-reporting/

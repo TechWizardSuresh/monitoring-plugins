@@ -26,6 +26,9 @@
                 "--token": {
                     "value": "$nodebb_errors_token$"
                 },
+                "--token-file": {
+                    "value": "$nodebb_errors_token_file$"
+                },
                 "--url": {
                     "value": "$nodebb_errors_url$"
                 }
@@ -70,11 +73,16 @@
                 },
                 {
                     "datafield_id": 8,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 9,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 10,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -249,6 +257,17 @@
             "uuid": "00fd856f-614f-4c64-b800-eff68cc4512e"
         },
         "9": {
+            "varname": "nodebb_errors_token_file",
+            "caption": "Nodebb Errors: Token File",
+            "description": "Path to a file holding the token, read from its first line. Takes precedence over `--token`. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "03202f15-b649-4cc2-a666-29efb84b7a24"
+        },
+        "10": {
             "varname": "nodebb_errors_url",
             "caption": "Nodebb Errors: URL",
             "description": "NodeBB API URL.",

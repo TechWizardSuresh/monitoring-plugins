@@ -20,6 +20,9 @@
                 "--password": {
                     "value": "$ipmi_sensor_password$"
                 },
+                "--password-file": {
+                    "value": "$ipmi_sensor_password_file$"
+                },
                 "--port": {
                     "value": "$ipmi_sensor_port$"
                 },
@@ -75,6 +78,11 @@
                 },
                 {
                     "datafield_id": 9,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 10,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -137,7 +145,7 @@
                 "tpl-service-generic"
             ],
             "max_check_attempts": 5,
-            "notes": "Checks IPMI sensor readings (temperature, voltage, fan speed, power, etc.) using ipmitool. Alerts when any sensor reports a non-ok status. Provides detailed output including current values, thresholds, and sensor states. Requires root or sudo.",
+            "notes": "Checks IPMI sensor readings (temperature, voltage, fan speed, power, etc.) using ipmitool. Alerts when any sensor reports a non-ok status. Provides detailed output including current values, thresholds, and sensor states. Local access requires root or sudo. Run remote checks without sudo to use --password-file.",
             "notes_url": "https://linuxfabrik.github.io/monitoring-plugins/check-plugins/ipmi-sensor/",
             "object_name": "tpl-service-ipmi-sensor",
             "object_type": "template",
@@ -352,7 +360,7 @@
         "6": {
             "varname": "ipmi_sensor_password",
             "caption": "IPMI Sensor: Password",
-            "description": "Remote server password.",
+            "description": "Remote server password. Falls back to IPMITOOL_PASSWORD then IPMI_PASSWORD if neither --password-file nor --password is given.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
             "format": null,
             "settings": {
@@ -361,6 +369,17 @@
             "uuid": "8e05986c-5d08-47aa-967a-a69585083a32"
         },
         "7": {
+            "varname": "ipmi_sensor_password_file",
+            "caption": "IPMI Sensor: Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--password`. Only available when running without root privileges. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "4427195e-11b7-4e39-a61b-7a59adccfd64"
+        },
+        "8": {
             "varname": "ipmi_sensor_port",
             "caption": "IPMI Sensor: Port",
             "description": "Remote server UDP port to connect to.",
@@ -371,7 +390,7 @@
             },
             "uuid": "74f322b2-dcaf-49a0-918d-cf831dc6377b"
         },
-        "8": {
+        "9": {
             "varname": "ipmi_sensor_privlevel",
             "caption": "IPMI Sensor: Privlevel",
             "description": "Force session privilege level. Can be CALLBACK, USER, OPERATOR, ADMINISTRATOR.",
@@ -384,7 +403,7 @@
             },
             "uuid": "b882d0a4-dd3d-48b4-bd86-dcf78fcc5fb0"
         },
-        "9": {
+        "10": {
             "varname": "ipmi_sensor_username",
             "caption": "IPMI Sensor: Username",
             "description": "Remote server username.",

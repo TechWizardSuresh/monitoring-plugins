@@ -8,11 +8,16 @@
 
 # https://github.com/Linuxfabrik/monitoring-plugins/blob/main/CONTRIBUTING.md
 
+import contextlib
+import importlib.machinery
+import importlib.util
+import io
+import os
 import sys
+import unittest
+from unittest import mock
 
 sys.path.insert(0, '..')
-
-import unittest
 
 import lib.lftest
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
@@ -21,6 +26,22 @@ BASE_PARAMS = '--token=1234 --url=www.example.com'
 
 
 TESTS = [
+    {
+        'id': 'unknown-empty-first-line-no-fallback',
+        'test': 'stdout/eight-vendors-clean,,0',
+        'params': '--url=www.example.com --token=linuxfabrik --token-file=fixtures/empty-first-line',
+        'assert-retc': STATE_UNKNOWN,
+        'assert-in': ['The file given in --token-file is empty.'],
+        'assert-not-in': ['linuxfabrik', 'ignored'],
+    },
+    {
+        'id': 'unknown-missing-file-no-fallback',
+        'test': 'stdout/eight-vendors-clean,,0',
+        'params': '--url=www.example.com --token=linuxfabrik --token-file=fixtures/missing',
+        'assert-retc': STATE_UNKNOWN,
+        'assert-in': ['Cannot read the file given in --token-file'],
+        'assert-not-in': ['linuxfabrik'],
+    },
     {
         'id': 'warn-webroot-malicious',
         'test': 'stdout/webroot-malicious,,0',
@@ -109,6 +130,60 @@ class TestCheck(unittest.TestCase):
 
 
 lib.lftest.attach_tests(TestCheck, TESTS)
+
+
+class TestToken(unittest.TestCase):
+    def setUp(self):
+        loader = importlib.machinery.SourceFileLoader('vt', TestCheck.check)
+        spec = importlib.util.spec_from_loader('vt', loader)
+        self.plugin = importlib.util.module_from_spec(spec)
+        loader.exec_module(self.plugin)
+
+    def submitted_token(self, *params, env_token='from-env'):
+        argv = [TestCheck.check, '--url=https://example.com', *params]
+        env = {'VTCLI_APIKEY': env_token} if env_token else {}
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.dict(os.environ, env, clear=True))
+            stack.enter_context(mock.patch.object(sys, 'argv', argv))
+            submit = stack.enter_context(
+                mock.patch.object(self.plugin, 'vt_urls', side_effect=SystemExit)
+            )
+            with self.assertRaises(SystemExit):
+                self.plugin.main()
+        submit.assert_called_once()
+        return submit.call_args.args[0]
+
+    def test_token_from_environment(self):
+        self.assertEqual(self.submitted_token(), 'from-env')
+
+    def test_token_still_required(self):
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.dict(os.environ, {}, clear=True))
+            stack.enter_context(
+                mock.patch.object(
+                    sys, 'argv', [TestCheck.check, '--url=https://example.com']
+                )
+            )
+            output = stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            submit = stack.enter_context(mock.patch.object(self.plugin, 'vt_urls'))
+            with self.assertRaises(SystemExit) as result:
+                self.plugin.main()
+        self.assertEqual(result.exception.code, STATE_UNKNOWN)
+        self.assertIn('--token-file', output.getvalue())
+        submit.assert_not_called()
+
+    def test_token_file_alone(self):
+        self.assertEqual(
+            self.submitted_token('--token-file=fixtures/token', env_token=None),
+            'linuxfabrik',
+        )
+
+    def test_token_over_environment(self):
+        self.assertEqual(self.submitted_token('--token=linuxfabrik'), 'linuxfabrik')
+
+    def test_first_line_over_token_and_environment(self):
+        token = self.submitted_token('--token=from-cli', '--token-file=fixtures/token')
+        self.assertEqual(token, 'linuxfabrik')
 
 
 if __name__ == '__main__':

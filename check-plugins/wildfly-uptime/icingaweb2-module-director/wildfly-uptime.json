@@ -29,6 +29,9 @@
                 "--password": {
                     "value": "$wildfly_uptime_password$"
                 },
+                "--password-file": {
+                    "value": "$wildfly_uptime_password_file$"
+                },
                 "--proxy": {
                     "value": "$wildfly_uptime_proxy$"
                 },
@@ -90,7 +93,7 @@
                 },
                 {
                     "datafield_id": 9,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
@@ -110,11 +113,16 @@
                 },
                 {
                     "datafield_id": 13,
-                    "is_required": "y",
+                    "is_required": "n",
                     "var_filter": null
                 },
                 {
                     "datafield_id": 14,
+                    "is_required": "y",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 15,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -303,6 +311,17 @@
             "uuid": "100eed9f-5568-48a5-bc94-5da34b9a2aa1"
         },
         "10": {
+            "varname": "wildfly_uptime_password_file",
+            "caption": "Wildfly Uptime: Password File",
+            "description": "Path to a file holding the password, read from its first line. Keeps the password out of the process list, where a command-line argument is visible to every user on the host. Takes precedence over `--password`. Keep the file readable only by the monitoring user. Example: `--password-file=/etc/icinga2/secrets/storage`.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "2b421514-d7e5-459e-9c22-85de35b48f76"
+        },
+        "11": {
             "varname": "wildfly_uptime_proxy",
             "caption": "Wildfly Uptime: Proxy",
             "description": "Proxy to reach the target through. The scheme defaults to `http` when omitted. Overrides the proxy the environment names (`http_proxy`, `https_proxy`, `all_proxy`) together with the exceptions it lists in `no_proxy`, and is itself overridden by `--no-proxy`. Without either parameter the environment applies. Credentials belong into the environment variable rather than here, because a command-line argument is visible to every user on the host. Example: `--proxy=http://proxy.example.com:3128`.",
@@ -313,7 +332,7 @@
             },
             "uuid": "63cf45dd-495d-4715-8f7c-f220c13d0c4b"
         },
-        "11": {
+        "12": {
             "varname": "wildfly_uptime_timeout",
             "caption": "Wildfly Uptime: Timeout",
             "description": "Network timeout in seconds.",
@@ -324,7 +343,7 @@
             },
             "uuid": "567674c2-f792-4819-bd80-872a4b132c2f"
         },
-        "12": {
+        "13": {
             "varname": "wildfly_uptime_url",
             "caption": "Wildfly Uptime: URL",
             "description": "WildFly management API URL.",
@@ -335,7 +354,7 @@
             },
             "uuid": "d3eace00-e91c-4edc-9ec3-c5f7ab0739f2"
         },
-        "13": {
+        "14": {
             "varname": "wildfly_uptime_username",
             "caption": "Wildfly Uptime: Username",
             "description": "WildFly management API username.",
@@ -346,7 +365,7 @@
             },
             "uuid": "0d645940-01ab-4c57-bf37-4ca886e34d73"
         },
-        "14": {
+        "15": {
             "varname": "wildfly_uptime_warning",
             "caption": "Wildfly Uptime: Warning",
             "description": "WARN threshold in percent.",

@@ -21,6 +21,9 @@
                 "--password": {
                     "value": "$ipmi_sel_password$"
                 },
+                "--password-file": {
+                    "value": "$ipmi_sel_password_file$"
+                },
                 "--port": {
                     "value": "$ipmi_sel_port$"
                 },
@@ -76,6 +79,11 @@
                 },
                 {
                     "datafield_id": 9,
+                    "is_required": "n",
+                    "var_filter": null
+                },
+                {
+                    "datafield_id": 10,
                     "is_required": "n",
                     "var_filter": null
                 }
@@ -138,7 +146,7 @@
                 "tpl-service-generic"
             ],
             "max_check_attempts": 5,
-            "notes": "Checks the IPMI System Event Log (SEL) for entries and alerts when events are found. Entries can be filtered by regex using --ignore. To clear the SEL after resolving issues, run \"ipmitool sel clear\". Requires root or sudo.",
+            "notes": "Checks the IPMI System Event Log (SEL) for entries and alerts when events are found. Entries can be filtered by regex using --ignore. To clear the SEL after resolving issues, run \"ipmitool sel clear\". Local access requires root or sudo. Run remote checks without sudo to use --password-file.",
             "notes_url": "https://linuxfabrik.github.io/monitoring-plugins/check-plugins/ipmi-sel/",
             "object_name": "tpl-service-ipmi-sel",
             "object_type": "template",
@@ -398,7 +406,7 @@
         "6": {
             "varname": "ipmi_sel_password",
             "caption": "IPMI SEL: Password",
-            "description": "Remote server password.",
+            "description": "Remote server password. Falls back to IPMITOOL_PASSWORD then IPMI_PASSWORD if neither --password-file nor --password is given.",
             "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
             "format": null,
             "settings": {
@@ -407,6 +415,17 @@
             "uuid": "b299923e-1264-4706-8983-f689efce91a4"
         },
         "7": {
+            "varname": "ipmi_sel_password_file",
+            "caption": "IPMI SEL: Password File",
+            "description": "Path to a file holding the password, read from its first line. Takes precedence over `--password`. Only available when running without root privileges. Keep the file readable only by the monitoring user.",
+            "datatype": "Icinga\\Module\\Director\\DataType\\DataTypeString",
+            "format": null,
+            "settings": {
+                "visibility": "hidden"
+            },
+            "uuid": "2bc3c12b-147f-4e4e-9a89-2c83e560a256"
+        },
+        "8": {
             "varname": "ipmi_sel_port",
             "caption": "IPMI SEL: Port",
             "description": "Remote server UDP port to connect to.",
@@ -417,7 +436,7 @@
             },
             "uuid": "156a8247-0aad-49f7-8359-2b2ddaaa26e1"
         },
-        "8": {
+        "9": {
             "varname": "ipmi_sel_privlevel",
             "caption": "IPMI SEL: Privlevel",
             "description": "Force session privilege level. Can be CALLBACK, USER, OPERATOR, ADMINISTRATOR.",
@@ -430,7 +449,7 @@
             },
             "uuid": "96203070-8db0-49af-ba82-742d0bcf485f"
         },
-        "9": {
+        "10": {
             "varname": "ipmi_sel_username",
             "caption": "IPMI SEL: Username",
             "description": "Remote server username.",

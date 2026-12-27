@@ -8,10 +8,26 @@ Plugins that log in to a database, an API or a device need a secret. This page c
 | Parameter | Where the secret lives | Used by |
 |---|---|---|
 | `--password`, `--token` | On the command line: in the monitoring configuration and, while the check runs, in the process list of the node that executes it. | Most plugins that log in to an API or a device. |
-| `--password-file`, `--token-file`, `--api-token-file` and similar | In a file on the node that executes the check. The plugins read its first line, `restic-*` hand the whole file to restic. | `huawei-dorado-*`, `huawei-pacific-*`, `icingaweb2-module-updates`, `restic-*` and `wordpress-security-scan`. The plugin's README lists the parameter. |
+| `--password-file`, `--token-file` and similar | In a file on the node that executes the plugin. The plugins read its first line, `restic-*` hand the whole file to restic. | Check, notification and event plugins. Append `-file` to the secret option, e.g. `--winrm-password-file`, `--mail-password-file` or `--key-file`. |
 | `--defaults-file` | In a MySQL option file. | All `mysql-*` plugins, `librenms-alerts`, `librenms-health` and `xca-cert`, see [MySQL Plugins](PLUGINS-MYSQL.md). |
 
 Prefer a file wherever the plugin offers one, and make it readable only by the user that runs the plugins. In the Icinga Director, keep the secret, or the path to its file, on the concrete host or service object, never on a template or a Service Set (see [ICINGA.md](ICINGA.md)).
+
+An explicit secret file takes precedence over the command-line value. Only the line ending is removed; spaces are preserved. An unreadable file or empty first line returns UNKNOWN, without falling back. For example, `--password-file=/etc/icinga2/secrets/storage` overrides `--password`.
+
+The following plugins also accept the vendor's environment variables when neither a file nor a command-line value is supplied. Set them only for the intended checks: other processes running under the same account may read the environment.
+
+| Plugin | Environment variables, in order |
+|---|---|
+| `by-ssh`, `lynis`, `safenet-hsm-state` | `SSHPASS` |
+| `cloudflare-security-level` | `CLOUDFLARE_API_KEY` |
+| `ipmi-sel`, `ipmi-sensor` | `IPMITOOL_PASSWORD`, `IPMI_PASSWORD` |
+| `redis-status` | `REDISCLI_AUTH` |
+| `valkey-status` | `VALKEYCLI_AUTH`, `REDISCLI_AUTH` |
+| `virustotal-scan-url` | `VTCLI_APIKEY` |
+| `wordpress-security-scan` | `WPSCAN_API_TOKEN` and `WPSCAN_ENTERPRISE_DB_TOKEN` for their respective options |
+
+Checks that can run through sudo refuse to read an arbitrary secret file as root (`--icinga-password-file` for log checks and `--password-file` for IPMI). Run them unprivileged to use these options. For `snmp`, prefer `--snmpconf-path`: it overrides the individual credentials and keeps them off the `snmpget` command line.
 
 
 ## Encrypting a Secret File with systemd Credentials

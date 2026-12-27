@@ -7,7 +7,7 @@ Checks the installed FortiOS version against the endoflife.date API and alerts i
 
 **Important Notes:**
 
-* The check reaches a FortiGate appliance over the network, so it needs the FortiOS REST API enabled and an API token, which it passes as `--password`.
+* The check reaches a FortiGate appliance over the network, so it needs the FortiOS REST API enabled and an API token, supplied via `--password` or `--password-file`.
 
 **Data Collection:**
 
@@ -23,7 +23,7 @@ Checks the installed FortiOS version against the endoflife.date API and alerts i
 | Check Plugin Download                 | <https://github.com/Linuxfabrik/monitoring-plugins/tree/main/check-plugins/fortios-version> |
 | Nagios/Icinga Check Name              | `check_fortios_version` |
 | Check Interval Recommendation         | Every day |
-| Can be called without parameters      | No (`--hostname` and `--password` are required) |
+| Can be called without parameters      | No (`--hostname` and (`--password` or `--password-file`) are required) |
 | Runs on                               | Cross-platform |
 | Compiled for Windows                  | No (runs with Python interpreter) |
 | Uses State File                       | `$TEMP/linuxfabrik-lib-version.db` |
@@ -35,7 +35,8 @@ Checks the installed FortiOS version against the endoflife.date API and alerts i
 usage: fortios-version [-h] [-V] [--always-ok] [--check-major] [--check-minor]
                        [--check-patch] -H HOSTNAME [--insecure]
                        [--no-perfdata] [--no-proxy] [--offset-eol OFFSET_EOL]
-                       --password PASSWORD [--proxy PROXY] [--timeout TIMEOUT]
+                       [--password PASSWORD] [--password-file PASSWORD_FILE]
+                       [--proxy PROXY] [--timeout TIMEOUT]
                        [--unreachable-severity {ok,warn,crit,unknown}]
 
 Checks the installed FortiOS version against the endoflife.date API and alerts
@@ -73,6 +74,14 @@ options:
                         Alert n days before ("-30") or after an EOL date ("30"
                         or "+30"). Default: -30 days
   --password PASSWORD   FortiOS REST API access token.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --proxy PROXY         Proxy to reach the target through. The scheme defaults
                         to `http` when omitted. Overrides the proxy the
                         environment names (`http_proxy`, `https_proxy`,

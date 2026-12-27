@@ -24,7 +24,7 @@ import lib.veeam
 from lib.globals import STATE_CRIT, STATE_OK, STATE_UNKNOWN, STATE_WARN
 
 __author__ = 'Linuxfabrik GmbH, Zurich/Switzerland'
-__version__ = '2026083001'
+__version__ = '2026122701'
 
 DESCRIPTION = """Monitors a Veeam Backup & Replication environment via the Veeam Enterprise Manager
 REST API, checking for failed VMs and jobs, jobs running longer than expected, and backup
@@ -156,7 +156,12 @@ def parse_args():
         '--password',
         help='Veeam REST API password.',
         dest='PASSWORD',
-        required=True,
+    )
+
+    parser.add_argument(
+        '--password-file',
+        help=lib.args.help('--password-file'),
+        dest='PASSWORD_FILE',
     )
     parser.add_argument(
         '--proxy',
@@ -227,6 +232,11 @@ def main():
         args = parse_args()
     except SystemExit:
         sys.exit(STATE_UNKNOWN)
+
+    if args.PASSWORD_FILE is not None:
+        args.PASSWORD = lib.args.load_secret(args.PASSWORD_FILE)
+    if not args.PASSWORD:
+        lib.base.cu('Provide the password via --password or --password-file.')
 
     # fetch data
     if args.TEST is None:

@@ -18,7 +18,7 @@ Monitors a Valkey server via the `INFO` command, reporting memory usage, fragmen
 * Reads OS kernel parameters (`/proc/sys/vm/overcommit_memory`, `/sys/kernel/mm/transparent_hugepage/enabled`, `/proc/sys/net/core/somaxconn`, `/proc/sys/net/ipv4/tcp_max_syn_backlog`) to verify system-level configuration
 * Supports TLS connections via `--tls` and `--cacert`
 * Supports Unix socket connections via `--socket`
-* Supports ACL-based authentication via `--username` and `--password`
+* Supports ACL-based authentication via `--username` and `--password-file` or `--password`
 
 
 ## Fact Sheet
@@ -42,8 +42,9 @@ usage: valkey-status [-h] [-V] [--always-ok] [--cacert CACERT] [-c CRIT]
                      [-H HOSTNAME] [--ignore-maxmemory0] [--ignore-overcommit]
                      [--ignore-somaxconn] [--ignore-sync-partial-err]
                      [--ignore-thp] [--no-perfdata] [-p PASSWORD]
-                     [--port PORT] [--socket SOCKET] [--timeout TIMEOUT]
-                     [--tls] [--username USERNAME] [--verbose] [-w WARN]
+                     [--password-file PASSWORD_FILE] [--port PORT]
+                     [--socket SOCKET] [--timeout TIMEOUT] [--tls]
+                     [--username USERNAME] [--verbose] [-w WARN]
 
 Monitors a Valkey server via the INFO command. Reports memory usage,
 fragmentation ratio, keyspace hit rate, connected clients, replication status,
@@ -80,7 +81,17 @@ options:
                         so alerting keeps working while trending data is
                         dropped.
   -p, --password PASSWORD
-                        Password for Valkey server authentication.
+                        Password for Valkey server authentication. Falls back
+                        to VALKEYCLI_AUTH then REDISCLI_AUTH if neither
+                        --password-file nor --password is given.
+  --password-file PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Keeps the password out of the process
+                        list, where a command-line argument is visible to
+                        every user on the host. Takes precedence over
+                        `--password`. Keep the file readable only by the
+                        monitoring user. Example: `--password-
+                        file=/etc/icinga2/secrets/storage`.
   --port PORT           Valkey server port. Default: 6379
   --socket SOCKET       Valkey server Unix socket path. Overrides --hostname
                         and --port.
@@ -130,7 +141,7 @@ not set to 1
 * WARN if replicas were denied a partial resync since the previous check and had to fall back to a full sync, unless suppressed via `--ignore-sync-partial-err`. A denial before the previous check, still counted by the server until its restart, does not warn again.
 * WARN if the server holds memory beyond its data (RSS the data does not explain, client buffers, replica buffers, Lua scripts) of at least 100 MiB and 20% of `maxmemory`, or of the system memory without `maxmemory`.
 * WARN if `valkey-cli` cannot reach the server, or gets no answer within `--timeout`.
-* UNKNOWN if the login fails, because `--password` is missing or Valkey rejects the username or password.
+* UNKNOWN if the login fails, because the password is missing or Valkey rejects the username or password.
 * `--always-ok` suppresses all alerts and always returns OK.
 
 
@@ -184,7 +195,7 @@ Latest info can be found [here](https://valkey.io/commands/info/).
 
 ### `Failed to authenticate`
 
-`valkey-cli` reports a refused login with exit code 0, so the plugin reads the answer. Valkey requires a password (`requirepass` or an ACL user) and none was given: pass it with `--password`, and the account with `--username` if it is an ACL user. Valkey rejected the credentials: check `--username` and `--password` against the `requirepass` or `user` line of the Valkey configuration. The state is UNKNOWN, because the check cannot say anything about the server without logging in.
+`valkey-cli` reports a refused login with exit code 0, so the plugin reads the answer. Valkey requires a password (`requirepass` or an ACL user) and none was given: pass it with `--password-file` or `--password`, and the account with `--username` if it is an ACL user. Valkey rejected the credentials: check `--username` and `--password` against the `requirepass` or `user` line of the Valkey configuration. The state is UNKNOWN, because the check cannot say anything about the server without logging in.
 
 ### `vm.overcommit_memory is not set to 1`
 

@@ -10,7 +10,7 @@ Checks the kernel ring buffer (dmesg) for messages at severity levels emerg, ale
 * The reported timestamps may be inaccurate. The time source used for dmesg is not updated after system SUSPEND/RESUME. Timestamps are adjusted according to the current delta between boottime and monotonic clocks, which only works for messages printed after the last resume
 * The kernel ring buffer is a fixed-size circular buffer. Over time, newer messages overwrite older ones, so errors that have been resolved and whose messages have been overwritten will no longer be reported
 * Without `--icinga-callback`, a reported message keeps alerting until it is overwritten in the ring buffer or the buffer is cleared with `dmesg --clear`
-* When using `--icinga-callback`, the parameters `--icinga-url`, `--icinga-password`, `--icinga-username`, and `--icinga-service-name` are all required. Create an Icinga API user like so:
+* When using `--icinga-callback`, the parameters `--icinga-url`, `--icinga-password` or `--icinga-password-file`, `--icinga-username`, and `--icinga-service-name` are all required. Create an Icinga API user like so:
 
 ```text
 object ApiUser "linuxfabrik-check-dmesg" {
@@ -52,6 +52,7 @@ object ApiUser "linuxfabrik-check-dmesg" {
 ```text
 usage: dmesg [-h] [-V] [--always-ok] [--extend-ignore EXTEND_IGNORE]
              [--icinga-callback] [--icinga-password ICINGA_PASSWORD]
+             [--icinga-password-file ICINGA_PASSWORD_FILE]
              [--icinga-service-name ICINGA_SERVICE_NAME]
              [--icinga-url ICINGA_URL] [--icinga-username ICINGA_USERNAME]
              [--ignore IGNORE] [--insecure] [--match MATCH] [--no-insecure]
@@ -83,9 +84,15 @@ options:
                         reports is remembered as already handled, so it no
                         longer raises an alert on the following runs. Requires
                         `--icinga-url`, `--icinga-username`, `--icinga-
-                        password` and `--icinga-service-name`.
+                        password` or `--icinga-password-file` and `--icinga-
+                        service-name`.
   --icinga-password ICINGA_PASSWORD
                         Monitoring server API password.
+  --icinga-password-file ICINGA_PASSWORD_FILE
+                        Path to a file holding the password, read from its
+                        first line. Takes precedence over `--icinga-password`.
+                        Only available when running without root privileges.
+                        Keep the file readable only by the monitoring user.
   --icinga-service-name ICINGA_SERVICE_NAME
                         Unique name of the service running this check, as the
                         monitoring server knows it. Take it from the `__name`
